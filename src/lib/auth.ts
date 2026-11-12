@@ -3,10 +3,38 @@ import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { nextCookies } from "better-auth/next-js";
 import { prisma } from "./db";
 
+const isProduction = process.env.NODE_ENV === "production";
+
+/**
+ * Extra origins can be provided as a comma-separated list, e.g.
+ * BETTER_AUTH_TRUSTED_ORIGINS="https://staging.example.com,https://foo.vercel.app"
+ */
+const extraTrustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const productionFallback = "https://myfin.dequa.ir";
+
 export const auth = betterAuth({
   appName: "MyFin",
   secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL,
+  /**
+   * Dynamic base URL: the same deployment is served from the custom domain and
+   * from Vercel preview URLs, so the request host is validated against this
+   * allow-list instead of being pinned to a single BETTER_AUTH_URL value.
+   */
+  baseURL: {
+    allowedHosts: [
+      "myfin.dequa.ir",
+      "myfin-bice.vercel.app",
+      "myfin-*.vercel.app",
+      ...(isProduction ? [] : ["localhost:*", "127.0.0.1:*"]),
+    ],
+    protocol: isProduction ? "https" : "auto",
+    fallback: process.env.BETTER_AUTH_URL ?? (isProduction ? productionFallback : "http://localhost:3000"),
+  },
+  trustedOrigins: extraTrustedOrigins,
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: {
     enabled: true,
