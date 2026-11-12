@@ -7,7 +7,9 @@ import { toDisplayInput, toStorageAmount, type Currency } from "@/lib/currency";
 import { parseAmountInput } from "@/lib/validations";
 import { useToast } from "@/components/providers/ToastProvider";
 import { Field } from "@/components/ui/Field";
-import { DateHint, FormAlert, amountLabel } from "./formUtils";
+import { AmountInput } from "@/components/ui/AmountInput";
+import { JalaliDateInput } from "@/components/ui/JalaliDateInput";
+import { FormAlert, amountLabel } from "./formUtils";
 import type { GoalFormData } from "@/components/modals/types";
 
 export function GoalForm({
@@ -74,28 +76,20 @@ export function GoalForm({
         htmlFor="goal-target"
         error={errors.targetAmount}
       >
-        <input
+        <AmountInput
           id="goal-target"
           value={targetAmount}
-          onChange={(event) => setTargetAmount(event.target.value)}
-          inputMode="numeric"
-          placeholder="۰"
-          dir="ltr"
-          style={{ textAlign: "end" }}
+          onChange={setTargetAmount}
         />
       </Field>
 
-      <Field
-        label="تاریخ هدف (اختیاری)"
-        htmlFor="goal-date"
-        error={errors.targetDate}
-        hint={targetDate ? <DateHint value={targetDate} /> : "می‌توانید خالی بگذارید"}
-      >
-        <input
+      <Field label="تاریخ هدف (اختیاری)" htmlFor="goal-date" error={errors.targetDate}>
+        <JalaliDateInput
           id="goal-date"
-          type="date"
           value={targetDate}
-          onChange={(event) => setTargetDate(event.target.value)}
+          onChange={setTargetDate}
+          allowClear
+          placeholder="بدون تاریخ هدف"
         />
       </Field>
 

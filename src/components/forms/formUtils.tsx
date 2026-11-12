@@ -1,20 +1,9 @@
 "use client";
 
 import { AlertTriangle } from "lucide-react";
-import { formatJalali, parseDateInput } from "@/lib/format";
 import type { Currency } from "@/lib/currency";
 import { currencyLabel } from "@/lib/currency";
 import type { ActionResult } from "@/lib/validations";
-
-export function DateHint({ value }: { value: string }) {
-  const parsed = parseDateInput(value);
-  if (!parsed) return null;
-  return (
-    <i className="hint" style={{ fontStyle: "normal" }}>
-      تاریخ شمسی: {formatJalali(parsed)}
-    </i>
-  );
-}
 
 export function FormAlert({ message }: { message: string | null }) {
   if (!message) return null;

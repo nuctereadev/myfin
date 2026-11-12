@@ -7,7 +7,9 @@ import { toDisplayInput, toStorageAmount, type Currency } from "@/lib/currency";
 import { parseAmountInput } from "@/lib/validations";
 import { useToast } from "@/components/providers/ToastProvider";
 import { Field } from "@/components/ui/Field";
-import { DateHint, FormAlert, amountLabel } from "./formUtils";
+import { AmountInput } from "@/components/ui/AmountInput";
+import { JalaliDateInput } from "@/components/ui/JalaliDateInput";
+import { FormAlert, amountLabel } from "./formUtils";
 import type { PaymentFormData } from "@/components/modals/types";
 
 export function PaymentForm({
@@ -72,24 +74,11 @@ export function PaymentForm({
       </Field>
 
       <Field label={amountLabel(currency)} htmlFor="pay-amount" error={errors.amount}>
-        <input
-          id="pay-amount"
-          value={amount}
-          onChange={(event) => setAmount(event.target.value)}
-          inputMode="numeric"
-          placeholder="۰"
-          dir="ltr"
-          style={{ textAlign: "end" }}
-        />
+        <AmountInput id="pay-amount" value={amount} onChange={setAmount} />
       </Field>
 
-      <Field label="سررسید" htmlFor="pay-due" error={errors.dueDate} hint={<DateHint value={dueDate} />}>
-        <input
-          id="pay-due"
-          type="date"
-          value={dueDate}
-          onChange={(event) => setDueDate(event.target.value)}
-        />
+      <Field label="سررسید (شمسی)" htmlFor="pay-due" error={errors.dueDate}>
+        <JalaliDateInput id="pay-due" value={dueDate} onChange={setDueDate} />
       </Field>
 
       <Field label="نوع" htmlFor="pay-kind" error={errors.kind}>

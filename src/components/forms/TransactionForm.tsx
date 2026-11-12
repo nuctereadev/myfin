@@ -14,7 +14,9 @@ import type { Currency } from "@/lib/currency";
 import { parseAmountInput } from "@/lib/validations";
 import { useToast } from "@/components/providers/ToastProvider";
 import { Field } from "@/components/ui/Field";
-import { DateHint, FormAlert, amountLabel } from "./formUtils";
+import { AmountInput } from "@/components/ui/AmountInput";
+import { JalaliDateInput } from "@/components/ui/JalaliDateInput";
+import { FormAlert, amountLabel } from "./formUtils";
 import type { TransactionFormData } from "@/components/modals/types";
 
 export function TransactionForm({
@@ -111,15 +113,7 @@ export function TransactionForm({
       </Field>
 
       <Field label={amountLabel(currency)} htmlFor="tx-amount" error={errors.amount}>
-        <input
-          id="tx-amount"
-          value={amount}
-          onChange={(event) => setAmount(event.target.value)}
-          inputMode="numeric"
-          placeholder="۰"
-          dir="ltr"
-          style={{ textAlign: "end" }}
-        />
+        <AmountInput id="tx-amount" value={amount} onChange={setAmount} />
       </Field>
 
       <Field label="دسته‌بندی" htmlFor="tx-category" error={errors.category}>
@@ -136,18 +130,8 @@ export function TransactionForm({
         </select>
       </Field>
 
-      <Field
-        label="تاریخ"
-        htmlFor="tx-date"
-        error={errors.date}
-        hint={<DateHint value={date} />}
-      >
-        <input
-          id="tx-date"
-          type="date"
-          value={date}
-          onChange={(event) => setDate(event.target.value)}
-        />
+      <Field label="تاریخ" htmlFor="tx-date" error={errors.date}>
+        <JalaliDateInput id="tx-date" value={date} onChange={setDate} />
       </Field>
 
       <Field label="یادداشت (اختیاری)" htmlFor="tx-note" error={errors.note}>

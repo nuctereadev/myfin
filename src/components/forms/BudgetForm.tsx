@@ -12,6 +12,7 @@ import {
 import { parseAmountInput } from "@/lib/validations";
 import { useToast } from "@/components/providers/ToastProvider";
 import { Field } from "@/components/ui/Field";
+import { AmountInput } from "@/components/ui/AmountInput";
 import { FormAlert, amountLabel } from "./formUtils";
 import type { BudgetFormData } from "@/components/modals/types";
 
@@ -82,14 +83,10 @@ export function BudgetForm({
         error={errors.limitAmount}
         hint="سقف هزینه این دسته برای ماه جاری شمسی"
       >
-        <input
+        <AmountInput
           id="budget-limit"
           value={limitAmount}
-          onChange={(event) => setLimitAmount(event.target.value)}
-          inputMode="numeric"
-          placeholder="۰"
-          dir="ltr"
-          style={{ textAlign: "end" }}
+          onChange={setLimitAmount}
         />
       </Field>
 

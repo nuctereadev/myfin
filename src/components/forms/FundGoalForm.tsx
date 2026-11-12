@@ -6,6 +6,7 @@ import { formatMoney, toStorageAmount, type Currency } from "@/lib/currency";
 import { parseAmountInput } from "@/lib/validations";
 import { useToast } from "@/components/providers/ToastProvider";
 import { Field } from "@/components/ui/Field";
+import { AmountInput } from "@/components/ui/AmountInput";
 import { FormAlert, amountLabel } from "./formUtils";
 import type { FundFormData } from "@/components/modals/types";
 
@@ -55,14 +56,10 @@ export function FundGoalForm({
       </div>
 
       <Field label={amountLabel(currency)} htmlFor="fund-amount" error={errors.amount}>
-        <input
+        <AmountInput
           id="fund-amount"
           value={amount}
-          onChange={(event) => setAmount(event.target.value)}
-          inputMode="numeric"
-          placeholder="۰"
-          dir="ltr"
-          style={{ textAlign: "end" }}
+          onChange={setAmount}
           autoFocus
         />
       </Field>

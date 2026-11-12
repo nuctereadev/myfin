@@ -12,7 +12,9 @@ import { toDisplayInput, toStorageAmount, type Currency } from "@/lib/currency";
 import { parseAmountInput } from "@/lib/validations";
 import { useToast } from "@/components/providers/ToastProvider";
 import { Field } from "@/components/ui/Field";
-import { DateHint, FormAlert, amountLabel } from "./formUtils";
+import { AmountInput } from "@/components/ui/AmountInput";
+import { JalaliDateInput } from "@/components/ui/JalaliDateInput";
+import { FormAlert, amountLabel } from "./formUtils";
 import type { InvestmentFormData } from "@/components/modals/types";
 
 export function InvestmentForm({
@@ -99,14 +101,10 @@ export function InvestmentForm({
         htmlFor="inv-invested"
         error={errors.amountInvested}
       >
-        <input
+        <AmountInput
           id="inv-invested"
           value={amountInvested}
-          onChange={(event) => setAmountInvested(event.target.value)}
-          inputMode="numeric"
-          placeholder="۰"
-          dir="ltr"
-          style={{ textAlign: "end" }}
+          onChange={setAmountInvested}
         />
       </Field>
 
@@ -115,28 +113,18 @@ export function InvestmentForm({
         htmlFor="inv-value"
         error={errors.currentValue}
       >
-        <input
+        <AmountInput
           id="inv-value"
           value={currentValue}
-          onChange={(event) => setCurrentValue(event.target.value)}
-          inputMode="numeric"
-          placeholder="۰"
-          dir="ltr"
-          style={{ textAlign: "end" }}
+          onChange={setCurrentValue}
         />
       </Field>
 
-      <Field
-        label="تاریخ خرید"
-        htmlFor="inv-date"
-        error={errors.purchasedAt}
-        hint={<DateHint value={purchasedAt} />}
-      >
-        <input
+      <Field label="تاریخ خرید (شمسی)" htmlFor="inv-date" error={errors.purchasedAt}>
+        <JalaliDateInput
           id="inv-date"
-          type="date"
           value={purchasedAt}
-          onChange={(event) => setPurchasedAt(event.target.value)}
+          onChange={setPurchasedAt}
         />
       </Field>
 
