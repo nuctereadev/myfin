@@ -7,6 +7,7 @@ import { AlertTriangle } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
 import { Field } from "@/components/ui/Field";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 export function RegisterForm() {
   const router = useRouter();
@@ -85,28 +86,24 @@ export function RegisterForm() {
         </Field>
 
         <Field label="رمز عبور" htmlFor="reg-password" hint="حداقل ۸ کاراکتر">
-          <input
+          <PasswordInput
             id="reg-password"
-            type="password"
+            label="رمز عبور"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={setPassword}
             placeholder="••••••••"
             autoComplete="new-password"
-            dir="ltr"
-            style={{ textAlign: "end" }}
           />
         </Field>
 
         <Field label="تکرار رمز عبور" htmlFor="reg-confirm">
-          <input
+          <PasswordInput
             id="reg-confirm"
-            type="password"
+            label="تکرار رمز عبور"
             value={confirm}
-            onChange={(event) => setConfirm(event.target.value)}
+            onChange={setConfirm}
             placeholder="••••••••"
             autoComplete="new-password"
-            dir="ltr"
-            style={{ textAlign: "end" }}
           />
         </Field>
 

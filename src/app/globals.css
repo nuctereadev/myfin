@@ -1205,6 +1205,42 @@
     min-width: 0;
   }
 
+  /* Password field with an RTL-aware visibility toggle (Eye / EyeOff). */
+  .pwd {
+    position: relative;
+    display: block;
+  }
+
+  .pwd input {
+    width: 100%;
+    padding-inline-end: 46px;
+    direction: ltr;
+  }
+
+  .pwd > button {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 5px;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: var(--m);
+    transition: color 0.2s, background 0.2s;
+  }
+
+  .pwd > button:hover {
+    color: var(--p);
+    background: #e7ecff;
+  }
+
+  .pwd > button .lucide {
+    width: 18px;
+    height: 18px;
+  }
+
   .fld input,
   .fld select,
   .fld textarea {

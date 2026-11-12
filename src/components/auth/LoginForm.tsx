@@ -7,6 +7,7 @@ import { AlertTriangle } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
 import { Field } from "@/components/ui/Field";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 export function LoginForm() {
   const router = useRouter();
@@ -61,15 +62,13 @@ export function LoginForm() {
         </Field>
 
         <Field label="رمز عبور" htmlFor="login-password">
-          <input
+          <PasswordInput
             id="login-password"
-            type="password"
+            label="رمز عبور"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={setPassword}
             placeholder="••••••••"
             autoComplete="current-password"
-            dir="ltr"
-            style={{ textAlign: "end" }}
           />
         </Field>
 
