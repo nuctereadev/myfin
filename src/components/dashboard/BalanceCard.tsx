@@ -55,9 +55,7 @@ export function BalanceCard({
           <b>{hidden ? "••••••" : fa(displayAmount(balance, currency))}</b>
           <small>{currencyLabel(currency)}</small>
         </div>
-        {changePercent === null ? (
-          <span className="trend neutral">داده‌ای برای مقایسه با ماه قبل نیست</span>
-        ) : (
+        {changePercent === null ? null : (
           <span className={`trend${isUp ? "" : " down"}`}>
             {isUp ? <TrendingUp /> : <TrendingDown />}
             {isUp ? "+" : ""}

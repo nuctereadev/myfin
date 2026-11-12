@@ -79,8 +79,10 @@ export default async function DashboardPage() {
               <div className="bar">
                 <i style={{ ["--w" as string]: `${clampPercent(expenseShare)}%` }} />
               </div>
-              <span className="pc">
-                {data.monthIncome > 0 ? `${fa(clampPercent(expenseShare))}٪ از درآمد` : "بدون درآمد ثبت‌شده"}
+              <span className="sc-hint">
+                {data.monthIncome > 0
+                  ? `${fa(clampPercent(expenseShare))}٪ از درآمد ماه`
+                  : "درآمدی برای این ماه ثبت نشده است"}
               </span>
             </>
           ) : (
@@ -102,7 +104,7 @@ export default async function DashboardPage() {
               <div className="bar">
                 <i style={{ ["--w" as string]: `${clampPercent(Math.abs(savingsShare))}%` }} />
               </div>
-              <span className="pc">{faPercent(savingsShare)} از درآمد</span>
+              <span className="sc-hint">{faPercent(savingsShare)} از درآمد ماه</span>
             </>
           ) : (
             <span className="sc-hint">برای محاسبه پس‌انداز، درآمد ماه را ثبت کن</span>
@@ -121,7 +123,7 @@ export default async function DashboardPage() {
               <div className="bar">
                 <i style={{ ["--w" as string]: `${clampPercent(goal.progress)}%` }} />
               </div>
-              <span className="pc">{faPercent(goal.progress)}</span>
+              <span className="sc-hint">{faPercent(goal.progress)} از مبلغ هدف</span>
             </>
           ) : (
             <>

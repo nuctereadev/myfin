@@ -515,13 +515,26 @@
 
   .sc {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     column-gap: 12px;
     position: relative;
     overflow: hidden;
+    min-width: 0;
     padding: 18px;
     background: linear-gradient(160deg, #fff 55%, color-mix(in srgb, var(--c) 9%, #fff));
+  }
+
+  /* Stat values and captions must never spill out of the card on narrow screens. */
+  .sc b,
+  .sc em,
+  .sc small,
+  .sc-hint,
+  .sc .pc {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   .sc .ic,
@@ -559,12 +572,20 @@
   }
 
   .sc .pc {
-    position: absolute;
-    top: 16px;
-    inset-inline-start: 18px;
-    font-size: 12px;
+    position: static;
+    grid-column: 1 / -1;
+    display: block;
+    margin-top: 6px;
+    font-size: 11.5px;
+    line-height: 1.7;
     color: var(--m);
     font-weight: 600;
+  }
+
+  .trend {
+    max-width: 100%;
+    flex-wrap: wrap;
+    line-height: 1.8;
   }
 
   .sc svg.mini {
@@ -1998,8 +2019,14 @@
       height: 88px;
     }
 
+    .bal {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .bal b {
-      font-size: 30px;
+      font-size: clamp(24px, 8vw, 30px);
+      overflow-wrap: anywhere;
     }
 
     .bal small {
@@ -2011,12 +2038,36 @@
     }
 
     .sc {
-      padding: 14px;
+      padding: 13px;
+      column-gap: 8px;
     }
 
     .sc b {
-      font-size: 17px;
+      font-size: clamp(14px, 4.4vw, 17px);
       margin-top: 6px;
+      letter-spacing: 0;
+    }
+
+    .sc small {
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .sc .sc-hint,
+    .sc .pc {
+      font-size: 10.5px;
+      line-height: 1.6;
+      margin-top: 6px;
+    }
+
+    .sc .ic {
+      width: 34px;
+      height: 34px;
+    }
+
+    .trend {
+      font-size: 11px;
+      padding: 3px 9px;
     }
 
     .sc .ic {
