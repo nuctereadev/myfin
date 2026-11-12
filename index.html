@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MyFin | داشبورد مالی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60A5FA"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
+    <linearGradient id="gN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26335F"/><stop offset="1" stop-color="#0B1230"/></linearGradient>
+    <radialGradient id="gG"><stop offset="0" stop-color="#60A5FA" stop-opacity=".8"/><stop offset="1" stop-color="#2563EB" stop-opacity="0"/></radialGradient>
+  </defs>
+  <symbol id="logo" viewBox="0 0 34 34"><rect x="2" y="16" width="7" height="14" rx="2.5" fill="url(#gB)"/><rect x="13" y="8" width="7" height="22" rx="2.5" fill="url(#gB)" opacity=".85"/><rect x="24" y="2" width="7" height="28" rx="2.5" fill="url(#gB)" opacity=".65"/></symbol>
+  <symbol id="wallet" viewBox="0 0 200 170">
+    <ellipse cx="100" cy="148" rx="84" ry="16" fill="url(#gG)"/>
+    <rect x="46" y="18" width="104" height="66" rx="10" fill="url(#gB)" transform="rotate(-10 98 51)"/>
+    <rect x="58" y="34" width="40" height="6" rx="3" fill="#fff" opacity=".35" transform="rotate(-10 98 51)"/>
+    <rect x="22" y="46" width="146" height="98" rx="22" fill="url(#gN)" stroke="#4B5CA8" stroke-width="1.5"/>
+    <path d="M30 70h124" stroke="#4B5CA8" stroke-width="1" opacity=".6"/>
+    <rect x="134" y="80" width="42" height="34" rx="14" fill="#141E44" stroke="#5E72C9" stroke-width="1.5"/>
+    <circle cx="152" cy="97" r="6" fill="#8DB1FF"/>
+    <circle cx="178" cy="40" r="9" fill="#1E2A5C" stroke="#60A5FA" stroke-width="2"/><circle cx="16" cy="78" r="6" fill="#1E2A5C" stroke="#60A5FA" stroke-width="2"/>
+  </symbol>
+</svg>
+
+<div class="app">
+  <aside class="side" id="side" aria-label="منوی اصلی">
+    <a class="logo" href="#dashboard"><svg><use href="#logo"/></svg>MyFin</a>
+    <nav class="nav" id="nav"></nav>
+    <div class="gap"></div>
+    <nav class="nav" id="navLow"></nav>
+    <div class="pro"><i data-lucide="crown"></i><b>نسخه حرفه‌ای</b><small>به زودی...</small></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <header class="top">
+      <button class="ib mob" id="menu" aria-label="منو"><i data-lucide="menu"></i></button>
+      <a class="mlogo" href="#dashboard"><svg><use href="#logo"/></svg>MyFin</a>
+      <div class="dwrap user">
+        <button class="who" id="pBtn" aria-haspopup="true"><span class="av">ع</span><b>علی محمدی</b><i data-lucide="chevron-down"></i></button>
+        <div class="dd" id="pDD"><a href="#settings"><i data-lucide="user"></i>پروفایل</a><a href="#settings"><i data-lucide="settings"></i>تنظیمات</a><a href="#" data-toast="از حساب خارج شدید (نمایشی)"><i data-lucide="log-out"></i>خروج</a></div>
+      </div>
+      <div class="dwrap">
+        <button class="ib bell" id="nBtn" aria-label="اعلان‌ها"><i data-lucide="bell"></i><span class="dot"></span></button>
+        <div class="dd" id="nDD"><h4>اعلان‌ها</h4>
+          <p><i data-lucide="calendar-clock"></i><span>قسط گوشی ۲ روز دیگر سررسید می‌شود<small>همین حالا</small></span></p>
+          <p><i data-lucide="trending-up"></i><span>درآمد این ماه ۱۲٪ رشد کرده است<small>۳ ساعت پیش</small></span></p>
+          <p><i data-lucide="target"></i><span>به ۶٫۵٪ هدف بزرگ رسیدی<small>دیروز</small></span></p></div>
+      </div>
+    </header>
+
+    <div id="pages">
+      <section class="page active" id="dashboard">
+        <div class="welcome"><h1>سلام علی!</h1><p>اینجا می‌تونی وضعیت مالی و مسیر رسیدن به اهدافت رو دنبال کنی.</p></div>
+        <article class="hero">
+          <svg class="wallet" aria-hidden="true"><use href="#wallet"/></svg>
+          <div class="hero-in">
+            <div class="lbl">موجودی کل<button id="eye" aria-label="نمایش یا پنهان‌سازی موجودی"><i data-lucide="eye"></i></button></div>
+            <div class="bal"><b id="bal">۳۲٬۵۰۰٬۰۰۰</b><small>تومان</small></div>
+            <span class="trend"><i data-lucide="trending-up"></i>+۱۲٪ نسبت به ماه قبل</span>
+          </div>
+          <svg class="hero-line" viewBox="0 0 200 50" preserveAspectRatio="none" data-spark="20,26,22,30,28,36,32,40,38,46" data-c="#34D399" data-fill="1"></svg>
+        </article>
+
+        <div class="cards">
+          <article class="card sc" style="--c:#10B981"><span class="ic"><i data-lucide="trending-up"></i></span><small>درآمد این ماه</small><b>۳۰٬۰۰۰٬۰۰۰</b><em>تومان</em><svg viewBox="0 0 100 30" preserveAspectRatio="none" data-spark="8,14,10,18,15,22,19,26,24,28"></svg></article>
+          <article class="card sc" style="--c:#F05270"><span class="ic"><i data-lucide="wallet"></i></span><small>هزینه این ماه</small><b>۱۴٬۵۰۰٬۰۰۰</b><em>تومان</em><div class="bar"><i style="--w:48%"></i></div><span class="pc">۴۸٪</span></article>
+          <article class="card sc" style="--c:#14B8A6"><span class="ic"><i data-lucide="piggy-bank"></i></span><small>پس‌انداز این ماه</small><b>۱۵٬۰۰۰٬۰۰۰</b><em>تومان</em><div class="bar"><i style="--w:50%"></i></div><span class="pc">۵۰٪</span></article>
+          <article class="card sc" style="--c:#6D5EF0"><span class="ic"><i data-lucide="target"></i></span><small>هدف مالی</small><b>۵۰۰٬۰۰۰٬۰۰۰</b><em>تومان</em><div class="bar"><i style="--w:6.5%"></i></div><span class="pc">۶٫۵٪</span></article>
+        </div>
+
+        <div class="charts">
+          <article class="card dark trend-card">
+            <div class="ch-h"><h3>روند مالی ۶ ماه اخیر</h3><div class="tabs" id="tTabs"><button data-n="3">۳ ماه</button><button data-n="6" class="on">۶ ماه</button><button data-n="12">۱۲ ماه</button></div></div>
+            <div class="cv"><canvas id="cTrend" aria-label="نمودار روند درآمد و هزینه"></canvas></div>
+          </article>
+          <article class="card donut-card">
+            <h3>دسته‌بندی هزینه‌ها</h3>
+            <div class="dn"><div class="cv"><canvas id="cDonut"></canvas><div class="mid"><b>۱۴٫۵M</b><small>تومان</small></div></div>
+              <ul class="lg" id="lg"></ul></div>
+          </article>
+        </div>
+
+        <div class="lower">
+          <article class="card"><div class="ch-h"><h3>پرداخت‌های پیش رو</h3><a class="lnk" href="#payments">مشاهده همه</a></div><ul class="list" id="dashPay"></ul></article>
+          <article class="card goal"><h3>پیشرفت تا هدف ۵۰۰ میلیون تومانی</h3>
+            <div class="bar lg-bar"><i style="--w:6.5%"></i></div>
+            <div class="gm"><span>۶٫۵٪</span><span>۳۲٫۵M / ۵۰۰M</span></div>
+            <svg class="mount" viewBox="0 0 120 60"><path d="M0 60 40 14 58 34 80 6 120 60Z" fill="#DCE4FF"/><path d="M80 6l-9 13 9-4 8 4z" fill="#fff"/></svg></article>
+          <button class="cta" data-modal="tx"><i data-lucide="zap"></i>ثبت تراکنش جدید</button>
+        </div>
+      </section>
+      <section class="page" id="transactions"></section>
+      <section class="page" id="payments"></section>
+      <section class="page" id="goals"></section>
+      <section class="page" id="budgets"></section>
+      <section class="page" id="investments"></section>
+      <section class="page" id="reports"></section>
+      <section class="page" id="settings"></section>
+    </div>
+  </main>
+</div>
+
+<nav class="bottom" id="bottom" aria-label="ناوبری پایین"></nav>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <header><h3 id="mt"></h3><button class="ib" data-close aria-label="بستن"><i data-lucide="x"></i></button></header>
+    <form id="mf" novalidate></form>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

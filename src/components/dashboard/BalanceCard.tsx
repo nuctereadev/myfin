@@ -1,0 +1,92 @@
+"use client";
+
+import { useState } from "react";
+import { Eye, EyeOff, TrendingDown, TrendingUp } from "lucide-react";
+import { WalletArt } from "@/components/brand/Brand";
+import { fa, faPercent } from "@/lib/format";
+import { currencyLabel, displayAmount, type Currency } from "@/lib/currency";
+
+function sparkPoints(values: number[]): string {
+  if (values.length < 2) return "";
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  return values
+    .map((value, index) => {
+      const x = (index / (values.length - 1)) * 200;
+      const y = 47 - ((value - min) / span) * 40;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+}
+
+export function BalanceCard({
+  balance,
+  changePercent,
+  sparkline,
+  currency,
+  initialHidden,
+}: {
+  balance: number;
+  changePercent: number | null;
+  sparkline: number[] | null;
+  currency: Currency;
+  initialHidden: boolean;
+}) {
+  const [hidden, setHidden] = useState(initialHidden);
+  const points = sparkline ? sparkPoints(sparkline) : "";
+  const isUp = (changePercent ?? 0) >= 0;
+
+  return (
+    <article className="hero">
+      <WalletArt className="wallet" />
+      <div className="hero-in">
+        <div className="lbl">
+          موجودی کل
+          <button
+            type="button"
+            onClick={() => setHidden((value) => !value)}
+            aria-label={hidden ? "نمایش موجودی" : "پنهان‌سازی موجودی"}
+          >
+            {hidden ? <EyeOff /> : <Eye />}
+          </button>
+        </div>
+        <div className="bal">
+          <b>{hidden ? "••••••" : fa(displayAmount(balance, currency))}</b>
+          <small>{currencyLabel(currency)}</small>
+        </div>
+        {changePercent === null ? (
+          <span className="trend neutral">داده‌ای برای مقایسه با ماه قبل نیست</span>
+        ) : (
+          <span className={`trend${isUp ? "" : " down"}`}>
+            {isUp ? <TrendingUp /> : <TrendingDown />}
+            {isUp ? "+" : ""}
+            {faPercent(changePercent)}
+            {" "}نسبت به ماه قبل
+          </span>
+        )}
+      </div>
+      {points ? (
+        <svg
+          className="hero-line"
+          viewBox="0 0 200 50"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <polygon
+            points={`${points} 200,50 0,50`}
+            fill="rgba(52, 211, 153, 0.14)"
+          />
+          <polyline
+            points={points}
+            fill="none"
+            stroke="#34D399"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ) : null}
+    </article>
+  );
+}

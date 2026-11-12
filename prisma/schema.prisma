@@ -1,0 +1,213 @@
+// Prisma schema — MyFin personal finance app.
+// All monetary values are stored as whole Toman (BigInt) and are always
+// derived from records the signed-in user has entered themselves.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Better Auth core models
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions     Session[]
+  accounts     Account[]
+  settings     UserSettings?
+  transactions Transaction[]
+  payments     Payment[]
+  goals        Goal[]
+  budgets      Budget[]
+  investments  Investment[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------------------------------------------------------------------------
+// Application models
+// ---------------------------------------------------------------------------
+
+enum Currency {
+  TOMAN
+  RIAL
+}
+
+model UserSettings {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currency        Currency @default(TOMAN)
+  hideBalance     Boolean  @default(false)
+  reduceMotion    Boolean  @default(false)
+  notifyPayments  Boolean  @default(true)
+  notifyWeekly    Boolean  @default(false)
+  notifyGoals     Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("user_settings")
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+model Transaction {
+  id        String          @id @default(cuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  amount    BigInt
+  type      TransactionType
+  category  String
+  date      DateTime
+  note      String?
+  paymentId String?         @unique
+  payment   Payment?        @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([userId, date])
+  @@index([userId, category])
+  @@map("transaction")
+}
+
+enum PaymentKind {
+  BILL
+  DEBT
+}
+
+model Payment {
+  id          String     @id @default(cuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  amount      BigInt
+  dueDate     DateTime
+  kind        PaymentKind @default(BILL)
+  paidAt      DateTime?
+  note        String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  transaction Transaction?
+
+  @@index([userId, dueDate])
+  @@map("payment")
+}
+
+model Goal {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  targetAmount BigInt
+  savedAmount  BigInt   @default(0)
+  targetDate   DateTime?
+  color        String   @default("#6D5EF0")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId])
+  @@map("goal")
+}
+
+model Budget {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    String
+  limitAmount BigInt
+  month       String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, category, month])
+  @@index([userId, month])
+  @@map("budget")
+}
+
+enum InvestmentKind {
+  GOLD
+  STOCK
+  CRYPTO
+  DEPOSIT
+  OTHER
+}
+
+model Investment {
+  id             String         @id @default(cuid())
+  userId         String
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  kind           InvestmentKind @default(OTHER)
+  amountInvested BigInt
+  currentValue   BigInt
+  purchasedAt    DateTime
+  note           String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([userId, purchasedAt])
+  @@map("investment")
+}

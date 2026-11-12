@@ -1,0 +1,682 @@
+import { prisma } from "./db";
+import {
+  buildMonthSeries,
+  cumulativeSeries,
+  currentMonthSlot,
+  expenseBreakdown,
+  lastJalaliMonths,
+  monthSlotOf,
+  percentChange,
+  ratio,
+  sumByType,
+  type CategorySlice,
+  type MonthSeriesPoint,
+} from "./finance";
+import { daysUntil, formatJalali, relativeDueLabel } from "./format";
+import { toJalali, startOfJalaliMonth, endOfJalaliMonth } from "./jalali";
+import { categoryMeta, PAGE_SIZE, type InvestmentKind, investmentMeta } from "./constants";
+
+const DAY = 86_400_000;
+
+function startOfToday(now = new Date()): Date {
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+}
+
+/* -------------------------------------------------------------------------- */
+/* DTOs                                                                        */
+/* -------------------------------------------------------------------------- */
+
+export type PaymentStatus = "UPCOMING" | "OVERDUE" | "PAID";
+
+export interface TransactionDto {
+  id: string;
+  title: string;
+  amount: number;
+  type: "INCOME" | "EXPENSE";
+  category: string;
+  date: string;
+  note: string | null;
+}
+
+export interface PaymentDto {
+  id: string;
+  title: string;
+  amount: number;
+  dueDate: string;
+  kind: "BILL" | "DEBT";
+  status: PaymentStatus;
+  paidAt: string | null;
+  note: string | null;
+}
+
+export interface GoalDto {
+  id: string;
+  title: string;
+  targetAmount: number;
+  savedAmount: number;
+  progress: number;
+  color: string;
+  targetDate: string | null;
+  createdAt: string;
+}
+
+export interface InvestmentDto {
+  id: string;
+  name: string;
+  kind: InvestmentKind;
+  amountInvested: number;
+  currentValue: number;
+  profit: number;
+  profitPercent: number | null;
+  purchasedAt: string;
+  note: string | null;
+}
+
+export interface NotificationItem {
+  id: string;
+  icon: string;
+  text: string;
+  time: string;
+  tone: "info" | "warn" | "ok";
+}
+
+/* -------------------------------------------------------------------------- */
+/* Helpers                                                                     */
+/* -------------------------------------------------------------------------- */
+
+export function paymentStatus(
+  payment: { paidAt: Date | null; dueDate: Date },
+  now = new Date(),
+): PaymentStatus {
+  if (payment.paidAt) return "PAID";
+  return daysUntil(payment.dueDate, now) < 0 ? "OVERDUE" : "UPCOMING";
+}
+
+function toPaymentDto(
+  payment: {
+    id: string;
+    title: string;
+    amount: bigint;
+    dueDate: Date;
+    kind: "BILL" | "DEBT";
+    paidAt: Date | null;
+    note: string | null;
+  },
+  now = new Date(),
+): PaymentDto {
+  return {
+    id: payment.id,
+    title: payment.title,
+    amount: Number(payment.amount),
+    dueDate: payment.dueDate.toISOString(),
+    kind: payment.kind,
+    status: paymentStatus(payment, now),
+    paidAt: payment.paidAt ? payment.paidAt.toISOString() : null,
+    note: payment.note,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Dashboard                                                                   */
+/* -------------------------------------------------------------------------- */
+
+export interface DashboardData {
+  balance: number;
+  monthLabel: string;
+  monthIncome: number;
+  monthExpense: number;
+  monthSavings: number;
+  balanceChangePct: number | null;
+  previousMonthIncome: number;
+  previousMonthExpense: number;
+  series: MonthSeriesPoint[];
+  sparkline: number[] | null;
+  categories: CategorySlice[];
+  upcoming: PaymentDto[];
+  topGoal: GoalDto | null;
+  hasAnyTransaction: boolean;
+}
+
+export async function getDashboardData(userId: string): Promise<DashboardData> {
+  const now = new Date();
+  const current = currentMonthSlot(now);
+  const months = lastJalaliMonths(12, now);
+  const firstMonth = months[0] ?? current;
+
+  const [transactions, lifetime, payments, goals] = await Promise.all([
+    prisma.transaction.findMany({
+      where: {
+        userId,
+        date: { gte: firstMonth.startsAt, lt: current.endsAt },
+      },
+      select: { amount: true, type: true, category: true, date: true },
+      orderBy: { date: "asc" },
+    }),
+    prisma.transaction.groupBy({
+      by: ["type"],
+      where: { userId },
+      _sum: { amount: true },
+      _count: { _all: true },
+    }),
+    prisma.payment.findMany({
+      where: { userId, paidAt: null },
+      orderBy: { dueDate: "asc" },
+      take: 4,
+    }),
+    prisma.goal.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
+  ]);
+
+  const mapped = transactions.map((tx) => ({
+    amount: Number(tx.amount),
+    type: tx.type,
+    category: tx.category,
+    date: tx.date,
+  }));
+
+  let lifetimeIncome = 0;
+  let lifetimeExpense = 0;
+  let totalCount = 0;
+  for (const group of lifetime) {
+    const sum = Number(group._sum.amount ?? 0);
+    totalCount += group._count._all;
+    if (group.type === "INCOME") lifetimeIncome = sum;
+    else lifetimeExpense = sum;
+  }
+
+  const series = buildMonthSeries(mapped, months);
+  const currentPoints = mapped.filter(
+    (tx) => monthSlotOf(tx.date).key === current.key,
+  );
+  const previousSlot = monthSlotOf(new Date(current.startsAt.getTime() - DAY * 5));
+  const previousPoints = mapped.filter(
+    (tx) => monthSlotOf(tx.date).key === previousSlot.key,
+  );
+
+  const currentTotals = sumByType(currentPoints);
+  const previousTotals = sumByType(previousPoints);
+
+  const balance = lifetimeIncome - lifetimeExpense;
+  const balanceBeforeMonth =
+    balance - (currentTotals.income - currentTotals.expense);
+
+  const activeMonths = series.filter((p) => p.income > 0 || p.expense > 0);
+  const sparkStart = balance - series.reduce((acc, p) => acc + p.net, 0);
+  const sparkline =
+    activeMonths.length >= 2
+      ? cumulativeSeries(series, sparkStart).slice(-8)
+      : null;
+
+  const topGoal = goals[0]
+    ? {
+        id: goals[0].id,
+        title: goals[0].title,
+        targetAmount: Number(goals[0].targetAmount),
+        savedAmount: Number(goals[0].savedAmount),
+        progress: ratio(Number(goals[0].savedAmount), Number(goals[0].targetAmount)),
+        color: goals[0].color,
+        targetDate: goals[0].targetDate ? goals[0].targetDate.toISOString() : null,
+        createdAt: goals[0].createdAt.toISOString(),
+      }
+    : null;
+
+  return {
+    balance,
+    monthLabel: current.label,
+    monthIncome: currentTotals.income,
+    monthExpense: currentTotals.expense,
+    monthSavings: currentTotals.income - currentTotals.expense,
+    balanceChangePct: percentChange(balance, balanceBeforeMonth),
+    previousMonthIncome: previousTotals.income,
+    previousMonthExpense: previousTotals.expense,
+    series,
+    sparkline,
+    categories: expenseBreakdown(currentPoints),
+    upcoming: payments.map((p) => toPaymentDto(p, now)),
+    topGoal,
+    hasAnyTransaction: totalCount > 0,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Transactions                                                                */
+/* -------------------------------------------------------------------------- */
+
+export type RangeKey = "month" | "3m" | "year" | "all";
+
+export interface TransactionFilters {
+  q?: string;
+  category?: string;
+  range?: RangeKey;
+  page?: number;
+}
+
+export interface TransactionListResult {
+  rows: TransactionDto[];
+  total: number;
+  page: number;
+  pageCount: number;
+}
+
+function rangeBounds(range: RangeKey, now = new Date()): { gte?: Date; lt?: Date } {
+  const current = currentMonthSlot(now);
+  if (range === "month") {
+    return { gte: current.startsAt, lt: current.endsAt };
+  }
+  if (range === "3m") {
+    const shifted = lastJalaliMonths(3, now)[0];
+    return { gte: shifted?.startsAt ?? current.startsAt, lt: current.endsAt };
+  }
+  if (range === "year") {
+    const j = toJalali(now);
+    return {
+      gte: startOfJalaliMonth(j.year, 1),
+      lt: endOfJalaliMonth(j.year, 12),
+    };
+  }
+  return {};
+}
+
+export async function getTransactions(
+  userId: string,
+  filters: TransactionFilters = {},
+): Promise<TransactionListResult> {
+  const now = new Date();
+  const page = Math.max(1, Math.floor(filters.page ?? 1));
+  const bounds = rangeBounds(filters.range ?? "all", now);
+  const where = {
+    userId,
+    ...(filters.category ? { category: filters.category } : {}),
+    ...(bounds.gte || bounds.lt
+      ? {
+          date: {
+            ...(bounds.gte ? { gte: bounds.gte } : {}),
+            ...(bounds.lt ? { lt: bounds.lt } : {}),
+          },
+        }
+      : {}),
+    ...(filters.q
+      ? {
+          OR: [
+            { title: { contains: filters.q, mode: "insensitive" as const } },
+            { note: { contains: filters.q, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
+
+  const [rows, total] = await Promise.all([
+    prisma.transaction.findMany({
+      where,
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+    }),
+    prisma.transaction.count({ where }),
+  ]);
+
+  return {
+    rows: rows.map((tx) => ({
+      id: tx.id,
+      title: tx.title,
+      amount: Number(tx.amount),
+      type: tx.type,
+      category: tx.category,
+      date: tx.date.toISOString(),
+      note: tx.note,
+    })),
+    total,
+    page,
+    pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Payments                                                                    */
+/* -------------------------------------------------------------------------- */
+
+export async function getPayments(userId: string): Promise<PaymentDto[]> {
+  const now = new Date();
+  const rows = await prisma.payment.findMany({
+    where: { userId },
+    orderBy: [{ paidAt: "asc" }, { dueDate: "asc" }],
+  });
+  return rows.map((p) => toPaymentDto(p, now));
+}
+
+/* -------------------------------------------------------------------------- */
+/* Goals                                                                      */
+/* -------------------------------------------------------------------------- */
+
+export async function getGoals(userId: string): Promise<GoalDto[]> {
+  const rows = await prisma.goal.findMany({
+    where: { userId },
+    orderBy: [{ createdAt: "asc" }],
+  });
+  return rows.map((goal) => {
+    const target = Number(goal.targetAmount);
+    const saved = Number(goal.savedAmount);
+    return {
+      id: goal.id,
+      title: goal.title,
+      targetAmount: target,
+      savedAmount: saved,
+      progress: ratio(saved, target),
+      color: goal.color,
+      targetDate: goal.targetDate ? goal.targetDate.toISOString() : null,
+      createdAt: goal.createdAt.toISOString(),
+    };
+  });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Budgets                                                                     */
+/* -------------------------------------------------------------------------- */
+
+export interface BudgetRow {
+  id: string;
+  category: string;
+  label: string;
+  color: string;
+  limitAmount: number;
+  spent: number;
+  percent: number;
+}
+
+export interface BudgetsData {
+  monthLabel: string;
+  monthKey: string;
+  rows: BudgetRow[];
+  totalLimit: number;
+  totalSpent: number;
+  unbudgetedSpend: number;
+}
+
+export async function getBudgets(userId: string): Promise<BudgetsData> {
+  const now = new Date();
+  const current = currentMonthSlot(now);
+
+  const [budgets, spend] = await Promise.all([
+    prisma.budget.findMany({
+      where: { userId, month: current.key },
+      orderBy: { createdAt: "asc" },
+    }),
+    prisma.transaction.groupBy({
+      by: ["category"],
+      where: {
+        userId,
+        type: "EXPENSE",
+        date: { gte: current.startsAt, lt: current.endsAt },
+      },
+      _sum: { amount: true },
+    }),
+  ]);
+
+  const spendByCategory = new Map<string, number>();
+  for (const row of spend) {
+    spendByCategory.set(row.category, Number(row._sum.amount ?? 0));
+  }
+
+  const budgetedCategories = new Set(budgets.map((b) => b.category));
+  const rows: BudgetRow[] = budgets.map((budget) => {
+    const meta = categoryMeta(budget.category);
+    const limitAmount = Number(budget.limitAmount);
+    const spent = spendByCategory.get(budget.category) ?? 0;
+    return {
+      id: budget.id,
+      category: budget.category,
+      label: meta.label,
+      color: meta.color,
+      limitAmount,
+      spent,
+      percent: ratio(spent, limitAmount),
+    };
+  });
+
+  let unbudgetedSpend = 0;
+  for (const [category, amount] of spendByCategory) {
+    if (!budgetedCategories.has(category)) unbudgetedSpend += amount;
+  }
+
+  return {
+    monthLabel: current.label,
+    monthKey: current.key,
+    rows,
+    totalLimit: rows.reduce((acc, row) => acc + row.limitAmount, 0),
+    totalSpent: rows.reduce((acc, row) => acc + row.spent, 0),
+    unbudgetedSpend,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Investments                                                                 */
+/* -------------------------------------------------------------------------- */
+
+export interface InvestmentsData {
+  investments: InvestmentDto[];
+  totalInvested: number;
+  totalValue: number;
+  totalProfit: number;
+  totalProfitPercent: number | null;
+  allocation: CategorySlice[];
+}
+
+export async function getInvestments(userId: string): Promise<InvestmentsData> {
+  const rows = await prisma.investment.findMany({
+    where: { userId },
+    orderBy: [{ purchasedAt: "desc" }, { createdAt: "desc" }],
+  });
+
+  const investments: InvestmentDto[] = rows.map((row) => {
+    const invested = Number(row.amountInvested);
+    const value = Number(row.currentValue);
+    const profit = value - invested;
+    return {
+      id: row.id,
+      name: row.name,
+      kind: row.kind,
+      amountInvested: invested,
+      currentValue: value,
+      profit,
+      profitPercent: invested > 0 ? (profit / invested) * 100 : null,
+      purchasedAt: row.purchasedAt.toISOString(),
+      note: row.note,
+    };
+  });
+
+  const totalInvested = investments.reduce((acc, i) => acc + i.amountInvested, 0);
+  const totalValue = investments.reduce((acc, i) => acc + i.currentValue, 0);
+
+  const byKind = new Map<string, number>();
+  for (const investment of investments) {
+    byKind.set(
+      investment.kind,
+      (byKind.get(investment.kind) ?? 0) + investment.currentValue,
+    );
+  }
+
+  const allocation: CategorySlice[] = [...byKind.entries()]
+    .map(([kind, amount]) => {
+      const meta = investmentMeta(kind as InvestmentKind);
+      return {
+        key: kind,
+        label: meta.label,
+        color: meta.color,
+        amount,
+        percent: totalValue > 0 ? (amount / totalValue) * 100 : 0,
+      };
+    })
+    .sort((a, b) => b.amount - a.amount);
+
+  return {
+    investments,
+    totalInvested,
+    totalValue,
+    totalProfit: totalValue - totalInvested,
+    totalProfitPercent:
+      totalInvested > 0 ? ((totalValue - totalInvested) / totalInvested) * 100 : null,
+    allocation,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Reports                                                                     */
+/* -------------------------------------------------------------------------- */
+
+export interface ReportsData {
+  series: MonthSeriesPoint[];
+  monthLabel: string;
+  income: number;
+  expense: number;
+  savings: number;
+  incomeChange: number | null;
+  expenseChange: number | null;
+  savingsChange: number | null;
+  categories: CategorySlice[];
+  hasData: boolean;
+}
+
+export async function getReports(userId: string): Promise<ReportsData> {
+  const now = new Date();
+  const months = lastJalaliMonths(12, now);
+  const first = months[0] ?? currentMonthSlot(now);
+  const current = currentMonthSlot(now);
+
+  const rows = await prisma.transaction.findMany({
+    where: { userId, date: { gte: first.startsAt, lt: current.endsAt } },
+    select: { amount: true, type: true, category: true, date: true },
+    orderBy: { date: "asc" },
+  });
+
+  const mapped = rows.map((tx) => ({
+    amount: Number(tx.amount),
+    type: tx.type,
+    category: tx.category,
+    date: tx.date,
+  }));
+
+  const series = buildMonthSeries(mapped, months);
+  const currentPoint = series[series.length - 1];
+  const previousPoint = series[series.length - 2];
+
+  const income = currentPoint?.income ?? 0;
+  const expense = currentPoint?.expense ?? 0;
+  const previousIncome = previousPoint?.income ?? 0;
+  const previousExpense = previousPoint?.expense ?? 0;
+
+  const currentMonthTx = mapped.filter(
+    (tx) => monthSlotOf(tx.date).key === current.key,
+  );
+
+  return {
+    series,
+    monthLabel: current.label,
+    income,
+    expense,
+    savings: income - expense,
+    incomeChange: percentChange(income, previousIncome),
+    expenseChange: percentChange(expense, previousExpense),
+    savingsChange: percentChange(income - expense, previousIncome - previousExpense),
+    categories: expenseBreakdown(currentMonthTx),
+    hasData: mapped.length > 0,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Notifications                                                               */
+/* -------------------------------------------------------------------------- */
+
+export async function getNotifications(userId: string): Promise<NotificationItem[]> {
+  const now = new Date();
+  const current = currentMonthSlot(now);
+  const previous = monthSlotOf(new Date(current.startsAt.getTime() - DAY * 2));
+
+  const [payments, goals, currentIncome, previousIncome, covered] = await Promise.all([
+    prisma.payment.findMany({
+      where: { userId, paidAt: null },
+      orderBy: { dueDate: "asc" },
+      take: 8,
+    }),
+    prisma.goal.findMany({ where: { userId }, orderBy: { updatedAt: "desc" }, take: 5 }),
+    prisma.transaction.aggregate({
+      where: {
+        userId,
+        type: "INCOME",
+        date: { gte: current.startsAt, lt: current.endsAt },
+      },
+      _sum: { amount: true },
+    }),
+    prisma.transaction.aggregate({
+      where: {
+        userId,
+        type: "INCOME",
+        date: { gte: previous.startsAt, lt: previous.endsAt },
+      },
+      _sum: { amount: true },
+    }),
+    prisma.payment.count({
+      where: { userId, paidAt: { not: null } },
+    }),
+  ]);
+
+  const items: NotificationItem[] = [];
+
+  for (const payment of payments) {
+    const days = daysUntil(payment.dueDate, now);
+    if (days < 0) {
+      items.push({
+        id: `pay-late-${payment.id}`,
+        icon: "CalendarClock",
+        text: `${payment.title} سررسید گذشته — ${formatJalali(payment.dueDate)}`,
+        time: relativeDueLabel(payment.dueDate, now),
+        tone: "warn",
+      });
+    } else if (days <= 7) {
+      items.push({
+        id: `pay-soon-${payment.id}`,
+        icon: "CalendarClock",
+        text: `${payment.title} ${relativeDueLabel(payment.dueDate, now)} سررسید می‌شود`,
+        time: formatJalali(payment.dueDate),
+        tone: "info",
+      });
+    }
+  }
+
+  for (const goal of goals) {
+    if (Number(goal.targetAmount) > 0 && Number(goal.savedAmount) >= Number(goal.targetAmount)) {
+      items.push({
+        id: `goal-${goal.id}`,
+        icon: "Target",
+        text: `هدف «${goal.title}» تکمیل شد`,
+        time: "تکمیل شده",
+        tone: "ok",
+      });
+    }
+  }
+
+  const incomeNow = Number(currentIncome._sum.amount ?? 0);
+  const incomeBefore = Number(previousIncome._sum.amount ?? 0);
+  if (incomeBefore > 0 && incomeNow > 0) {
+    const change = percentChange(incomeNow, incomeBefore);
+    if (change !== null && change >= 1) {
+      items.push({
+        id: "income-growth",
+        icon: "TrendingUp",
+        text: `درآمد ${current.label} نسبت به ماه قبل ${Math.round(change)}٪ رشد کرده است`,
+        time: "این ماه",
+        tone: "ok",
+      });
+    }
+  }
+
+  if (items.length === 0 && covered > 0) {
+    items.push({
+      id: "all-clear",
+      icon: "CheckCircle2",
+      text: "همه پرداخت‌های ثبت‌شده تسویه شده‌اند",
+      time: "امروز",
+      tone: "ok",
+    });
+  }
+
+  return items.slice(0, 6);
+}
