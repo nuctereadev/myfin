@@ -1,12 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  PiggyBank,
-  Target,
-  TrendingUp,
-  Wallet,
-} from "lucide-react";
+import { PiggyBank, Target, TrendingUp, Wallet } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getDashboardData } from "@/lib/data";
 import { fa, faPercent, formatJalali, relativeDueLabel } from "@/lib/format";
@@ -189,11 +183,9 @@ export default async function DashboardPage() {
         </article>
 
         <article className="card goal">
-          <h3>
-            {goal ? `پیشرفت تا هدف ${goal.title}` : "پیشرفت اهداف مالی"}
-          </h3>
           {goal ? (
             <>
+              <h3>پیشرفت تا هدف {goal.title}</h3>
               <div className="bar lg-bar">
                 <i style={{ ["--w" as string]: `${clampPercent(goal.progress)}%` }} />
               </div>
@@ -203,30 +195,23 @@ export default async function DashboardPage() {
                   {formatMoney(goal.savedAmount, currency)} / {formatMoney(goal.targetAmount, currency)}
                 </span>
               </div>
+              <svg className="mount" viewBox="0 0 120 60" aria-hidden="true">
+                <path d="M0 60 40 14 58 34 80 6 120 60Z" fill="#DCE4FF" />
+                <path d="M80 6l-9 13 9-4 8 4z" fill="#fff" />
+              </svg>
             </>
           ) : (
-            <>
-              <div className="bar lg-bar">
-                <i style={{ ["--w" as string]: "0%" }} />
-              </div>
-              <div className="gm">
-                <span>۰٪</span>
-                <span>هدف فعالی وجود ندارد</span>
-              </div>
-              <Link
-                href="/goals"
-                className="btn sm ghost"
-                style={{ marginTop: 12 }}
-              >
+            <div className="goal-empty">
+              <span className="ic" style={{ ["--c" as string]: "#6D5EF0" }}>
+                <Target />
+              </span>
+              <b>هنوز هدف مالی نساخته‌ای</b>
+              <p>یک هدف بساز و مبلغ آن را مشخص کن تا پیشرفتت اینجا نمایش داده شود.</p>
+              <Link href="/goals" className="btn sm">
                 ساخت هدف
-                <ArrowUpRight />
               </Link>
-            </>
+            </div>
           )}
-          <svg className="mount" viewBox="0 0 120 60" aria-hidden="true">
-            <path d="M0 60 40 14 58 34 80 6 120 60Z" fill="#DCE4FF" />
-            <path d="M80 6l-9 13 9-4 8 4z" fill="#fff" />
-          </svg>
         </article>
 
         <NewTransactionButton />
