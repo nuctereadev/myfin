@@ -15,6 +15,21 @@ function failure(message: string): ActionResult {
   return { ok: false, error: message };
 }
 
+async function safeAdminMutation(
+  label: string,
+  run: () => Promise<unknown>,
+): Promise<ActionResult | null> {
+  try {
+    await run();
+    return null;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    // Keep the full error in server logs; never leak DB details to the client.
+    console.error(`[admin:${label}]`, message);
+    return failure("عملیات مدیریتی انجام نشد. جزئیات در لاگ سرور ثبت شد.");
+  }
+}
+
 async function logAdminAction(
   actor: { id: string; email: string },
   action: string,
@@ -74,14 +89,25 @@ export async function adminUpdateUser(input: unknown): Promise<ActionResult> {
         return failure("آخرین مدیر ارشد فعال را نمی‌توان تعلیق کرد");
       }
     }
-    await prisma.user.update({ where: { id: target.id }, data: { status } });
-    if (status === "SUSPENDED") {
-      await prisma.session.deleteMany({ where: { userId: target.id } });
-    }
-    await logAdminAction(user, action, "user", target.id, {
-      email: target.email,
-      note: note ?? null,
-    });
+    const failed = await safeAdminMutation("set_status", () =>
+      prisma.$transaction(async (tx) => {
+        await tx.user.update({ where: { id: target.id }, data: { status } });
+        if (status === "SUSPENDED") {
+          await tx.session.deleteMany({ where: { userId: target.id } });
+        }
+        await tx.auditLog.create({
+          data: {
+            actorId: user.id,
+            actorEmail: user.email,
+            action,
+            targetType: "user",
+            targetId: target.id,
+            metadata: { email: target.email, note: note ?? null },
+          },
+        });
+      }),
+    );
+    if (failed) return failed;
     revalidatePath("/admin");
     return { ok: true };
   }
@@ -91,7 +117,8 @@ export async function adminUpdateUser(input: unknown): Promise<ActionResult> {
     const startsAt = new Date();
     const endsAt = new Date(startsAt.getTime() + duration * DAY);
 
-    await prisma.$transaction(async (tx) => {
+    const failed = await safeAdminMutation("grant_pro", () =>
+      prisma.$transaction(async (tx) => {
       await tx.subscription.updateMany({
         where: { userId: target.id, status: { in: ["ACTIVE", "GRACE"] } },
         data: { status: "EXPIRED" },
@@ -130,7 +157,9 @@ export async function adminUpdateUser(input: unknown): Promise<ActionResult> {
           metadata: { email: target.email, days: duration, endsAt: endsAt.toISOString() },
         },
       });
-    });
+      }),
+    );
+    if (failed) return failed;
 
     revalidatePath("/admin");
     revalidatePath("/billing");
@@ -138,7 +167,8 @@ export async function adminUpdateUser(input: unknown): Promise<ActionResult> {
   }
 
   if (action === "REVOKE_PRO") {
-    await prisma.$transaction(async (tx) => {
+    const failed = await safeAdminMutation("revoke_pro", () =>
+      prisma.$transaction(async (tx) => {
       await tx.subscription.updateMany({
         where: { userId: target.id, status: { in: ["ACTIVE", "GRACE"] } },
         data: { status: "CANCELED" },
@@ -162,7 +192,9 @@ export async function adminUpdateUser(input: unknown): Promise<ActionResult> {
           metadata: { email: target.email },
         },
       });
-    });
+      }),
+    );
+    if (failed) return failed;
 
     revalidatePath("/admin");
     revalidatePath("/billing");
@@ -182,12 +214,22 @@ export async function adminUpdateUser(input: unknown): Promise<ActionResult> {
       }
     }
 
-    await prisma.user.update({ where: { id: target.id }, data: { role } });
-    await logAdminAction(user, "user.role", "user", target.id, {
-      email: target.email,
-      from: target.role,
-      to: role,
-    });
+    const failed = await safeAdminMutation("set_role", () =>
+      prisma.$transaction(async (tx) => {
+        await tx.user.update({ where: { id: target.id }, data: { role } });
+        await tx.auditLog.create({
+          data: {
+            actorId: user.id,
+            actorEmail: user.email,
+            action: "user.role",
+            targetType: "user",
+            targetId: target.id,
+            metadata: { email: target.email, from: target.role, to: role },
+          },
+        });
+      }),
+    );
+    if (failed) return failed;
     revalidatePath("/admin");
     return { ok: true };
   }

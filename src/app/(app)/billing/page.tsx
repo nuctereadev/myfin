@@ -13,7 +13,10 @@ export const metadata: Metadata = {
 export default async function BillingPage() {
   const { user } = await requireUser();
   const { entitlements, subscription } = await getEntitlements(user.id, user.role);
-  const isPro = entitlements.plan === "PRO";
+  // Subscription is the single source of truth for the displayed plan. Admin
+  // roles grant tool access but are not a Pro subscription.
+  const isPro = subscription?.plan === "PRO";
+  const planName = subscription?.plan ?? "FREE";
 
   return (
     <div>
@@ -29,14 +32,14 @@ export default async function BillingPage() {
               <Crown />
             </span>
             <span className={`pill ${isPro ? "g" : "n"}`}>
-              {PLAN_LABELS[entitlements.plan]}
+              {PLAN_LABELS[planName]}
             </span>
           </div>
-          <h3 style={{ marginTop: 12 }}>پلن فعلی: {PLAN_LABELS[entitlements.plan]}</h3>
+          <h3 style={{ marginTop: 12 }}>پلن فعلی: {PLAN_LABELS[planName]}</h3>
           {isPro ? (
             <p className="muted" style={{ fontSize: 13, lineHeight: 2 }}>
               {user.role !== "USER"
-                ? "مدیران پلتفرم به‌صورت پیش‌فرض به تمام امکانات حرفه‌ای دسترسی دارند."
+                ? "دسترسی مدیریتی شما به ابزارهای حرفه‌ای فعال است، اما این دسترسی اشتراک Pro محسوب نمی‌شود."
                 : subscription?.endsAt
                   ? `اشتراک شما تا ${formatJalali(subscription.endsAt.toISOString())} فعال است.`
                   : "اشتراک شما بدون تاریخ پایان فعال است."}

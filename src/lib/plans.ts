@@ -110,20 +110,14 @@ export async function getEntitlements(
   userId: string,
   role: "USER" | "ADMIN" | "SUPER_ADMIN",
 ): Promise<{ entitlements: Entitlements; subscription: ActiveSubscriptionInfo | null }> {
+  // Admins can use Pro tooling for support, but their *subscription* stays an
+  // independent fact: it is only PRO when a real Subscription row exists.
+  const subscription = await getActiveSubscription(userId);
+
   if (role === "ADMIN" || role === "SUPER_ADMIN") {
-    return {
-      entitlements: PLAN_ENTITLEMENTS.PRO,
-      subscription: {
-        plan: "PRO",
-        status: "ACTIVE",
-        startsAt: null,
-        endsAt: null,
-        source: "MANUAL",
-      },
-    };
+    return { entitlements: PLAN_ENTITLEMENTS.PRO, subscription };
   }
 
-  const subscription = await getActiveSubscription(userId);
   const plan: PlanName = subscription?.plan ?? "FREE";
   return { entitlements: PLAN_ENTITLEMENTS[plan], subscription };
 }

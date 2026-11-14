@@ -27,9 +27,21 @@ export function AdminUserActions({
 
   function run(input: Parameters<typeof adminUpdateUser>[0], message: string) {
     startTransition(async () => {
-      const result = await adminUpdateUser(input);
-      toast(result.ok ? message : result.error, result.ok ? "success" : "error");
-      if (result.ok) router.refresh();
+      try {
+        const result = await adminUpdateUser(input);
+        toast(result.ok ? message : result.error, result.ok ? "success" : "error");
+        if (result.ok) router.refresh();
+      } catch (error) {
+        console.error(error);
+        const stale = error instanceof Error && /Server Action/i.test(error.message);
+        toast(
+          stale
+            ? "این صفحه از نسخه قدیمی برنامه باز شده است؛ یک‌بار صفحه را رفرش کنید."
+            : "عملیات انجام نشد؛ دوباره تلاش کنید.",
+          "error",
+        );
+        router.refresh();
+      }
     });
   }
 
