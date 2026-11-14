@@ -361,6 +361,38 @@
     color: #b6c1e2;
   }
 
+  /* Notification panel opens inward from the bell, which sits at the
+     inline-end edge of the header in RTL. */
+  .notif-dd {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    width: min(340px, calc(100vw - 2rem));
+    min-width: 0;
+    max-width: calc(100vw - 2rem);
+  }
+
+  .notif-list {
+    max-height: min(60vh, 360px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .notif-dd p {
+    line-height: 1.8;
+  }
+
+  .notif-dd p > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .notif-dd p small {
+    margin-top: 3px;
+    color: var(--m);
+    font-size: 10.5px;
+    line-height: 1.6;
+  }
+
   /* ---- pages ---- */
   .page {
     animation: in 0.4s var(--ease);

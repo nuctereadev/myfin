@@ -220,24 +220,26 @@ export function AppShell({
                 <Bell />
                 {notifications.length > 0 ? <span className="dot" /> : null}
               </button>
-              <div className={`dd${notifMenu ? " open" : ""}`}>
+              <div className={`dd notif-dd${notifMenu ? " open" : ""}`}>
                 <h4>اعلان‌ها</h4>
-                {notifications.length === 0 ? (
-                  <div className="dd-empty">
-                    <Bell />
-                    <span>هیچ اعلانی ندارید</span>
-                  </div>
-                ) : (
-                  notifications.map((item) => (
-                    <p key={item.id}>
-                      <NamedIcon name={item.icon} />
-                      <span>
-                        {item.text}
-                        <small>{item.time}</small>
-                      </span>
-                    </p>
-                  ))
-                )}
+                <div className="notif-list">
+                  {notifications.length === 0 ? (
+                    <div className="dd-empty">
+                      <Bell />
+                      <span>هیچ اعلانی ندارید</span>
+                    </div>
+                  ) : (
+                    notifications.map((item) => (
+                      <p key={item.id}>
+                        <NamedIcon name={item.icon} />
+                        <span>
+                          {item.text}
+                          <small>{item.time}</small>
+                        </span>
+                      </p>
+                    ))
+                  )}
+                </div>
               </div>
             </div>
           </header>
