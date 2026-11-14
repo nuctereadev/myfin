@@ -185,6 +185,12 @@ export function AppShell({
                 <ChevronDown />
               </button>
               <div className={`dd${userMenu ? " open" : ""}`}>
+                {user.role !== "USER" ? (
+                  <Link href="/admin">
+                    <ShieldCheck />
+                    پنل مدیریت
+                  </Link>
+                ) : null}
                 <Link href="/settings">
                   <UserIcon />
                   پروفایل

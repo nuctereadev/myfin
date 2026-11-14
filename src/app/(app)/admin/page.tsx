@@ -100,10 +100,15 @@ export default async function AdminPage({
         title="پنل مدیریت پلتفرم"
         subtitle="دسترسی به داده مالی کاربران به‌صورت پیش‌فرض بسته است؛ این پنل فقط وضعیت حساب و اشتراک را نشان می‌دهد."
         actions={
-          <Link className="btn ghost" href="/admin/audit">
-            <ShieldCheck size={16} />
-            گزارش رویدادها
-          </Link>
+          <div className="row" style={{ gap: 8 }}>
+            <Link className="btn ghost" href="/dashboard">
+              داشبورد من
+            </Link>
+            <Link className="btn ghost" href="/admin/audit">
+              <ShieldCheck size={16} />
+              گزارش رویدادها
+            </Link>
+          </div>
         }
       />
 
