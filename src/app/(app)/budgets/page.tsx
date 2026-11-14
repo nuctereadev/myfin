@@ -25,12 +25,12 @@ export default async function BudgetsPage() {
     data.totalAllocated > 0 ? (data.totalSpent / data.totalAllocated) * 100 : 0;
 
   return (
-    <div>
+    <div className="budget-page">
       <PageHeader
         title="بودجه‌بندی پاکتی"
         subtitle={`${data.monthLabel} — ${fa(data.rows.length)} پاکت فعال`}
         actions={
-          <div className="row" style={{ gap: 8 }}>
+          <div className="budget-page-actions">
             <OpenModalButton state={{ kind: "category" }} className="btn ghost">
               <Sparkles />
               دسته سفارشی
@@ -43,33 +43,30 @@ export default async function BudgetsPage() {
         }
       />
 
-      <div className="g3" style={{ marginBottom: 16 }}>
+      <div className="g3 budget-wallet">
         <article className="card">
           <small className="muted">موجودی کل</small>
-          <b className="big" style={{ display: "block", marginTop: 8 }}>
+          <b className="big budget-wallet-value">
             {formatMoney(data.balance, currency)}
           </b>
-          <small>{unit}</small>
+          <small className="muted">{unit}</small>
         </article>
         <article className="card">
           <small className="muted">تخصیص‌یافته به پاکت‌ها</small>
-          <b className="big" style={{ display: "block", marginTop: 8 }}>
+          <b className="big budget-wallet-value">
             {formatMoney(data.totalAllocated, currency)}
           </b>
-          <small>
-            {data.rows.length} پاکت + {formatMoney(data.goalCommitted, currency)}{" "}
+          <small className="muted">
+            {fa(data.rows.length)} پاکت + {formatMoney(data.goalCommitted, currency)}{" "}
             پس‌انداز هدف
           </small>
         </article>
         <article className="card">
           <small className="muted">موجودی آزاد</small>
-          <b
-            className={`big ${data.available < 0 ? "neg" : ""}`}
-            style={{ display: "block", marginTop: 8 }}
-          >
+          <b className={`big budget-wallet-value ${data.available < 0 ? "neg" : ""}`}>
             {formatMoney(data.available, currency)}
           </b>
-          <small>{unit} قابل تخصیص</small>
+          <small className="muted">{unit} قابل تخصیص</small>
         </article>
       </div>
 
@@ -89,38 +86,41 @@ export default async function BudgetsPage() {
         </div>
       ) : (
         <>
-          <article className="card" style={{ marginBottom: 16 }}>
-            <div className="spread">
+          <article className="card budget-summary">
+            <div className="budget-summary-head">
               <h3>مصرف کل پاکت‌ها</h3>
-              <Link href="#budget-list" className="pill n">
-                <ArrowLeftRight size={13} />
-                انتقال بین پاکت‌ها
+              <Link className="budget-transfer-link" href="#budget-list">
+                <ArrowLeftRight size={14} aria-hidden="true" />
+                <span>انتقال بین پاکت‌ها</span>
               </Link>
             </div>
-            <div className="gm" style={{ marginTop: 14 }}>
-              <span>{formatMoney(data.totalSpent, currency)}</span>
+
+            <div className="budget-summary-values">
+              <b>{formatMoney(data.totalSpent, currency)}</b>
               <span className="muted">
                 از {formatMoney(data.totalAllocated, currency)} {unit}
               </span>
             </div>
+
             <div
-              className="bar"
+              className="bar budget-summary-bar"
               style={{
-                marginTop: 10,
                 ["--bc" as string]: overallPercent > 100 ? "#F05270" : "#2563EB",
               }}
             >
               <i style={{ ["--w" as string]: `${clampPercent(overallPercent)}%` }} />
             </div>
-            <div className="spread" style={{ marginTop: 10 }}>
-              <small>مصرف‌شده: {faPercent(overallPercent)}</small>
+
+            <div className="budget-summary-meta">
+              <small className="muted">مصرف‌شده: {faPercent(overallPercent)}</small>
               <small className={data.totalRemaining < 0 ? "neg" : "pos"}>
                 {data.totalRemaining < 0 ? "کمبود: " : "باقی‌مانده پاکت‌ها: "}
                 {formatMoney(Math.abs(data.totalRemaining), currency)} {unit}
               </small>
             </div>
+
             {data.overspent > 0 || data.warning > 0 ? (
-              <div className="alert" style={{ marginTop: 12 }}>
+              <div className="alert budget-summary-alert">
                 <span>
                   {data.overspent > 0
                     ? `${fa(data.overspent)} پاکت از بودجه عبور کرده`
@@ -140,53 +140,89 @@ export default async function BudgetsPage() {
               const over = budget.remaining < 0;
               const warn = !over && budget.percent >= 80;
               return (
-                <article className="card flat" key={budget.id} style={{ padding: 16 }}>
-                  <div className="spread">
-                    <div className="c">
-                      <span className="ic" style={{ ["--c" as string]: budget.color }}>
+                <article className="card flat env-card" key={budget.id}>
+                  <header className="env-head">
+                    <div className="env-title">
+                      <span
+                        className="ic"
+                        style={{ ["--c" as string]: budget.color }}
+                      >
                         <NamedIcon name={budget.icon || "PieChart"} />
                       </span>
-                      <div>
+                      <div className="env-title-text">
                         <b>{budget.label}</b>
-                        <small>
-                          تخصیص {formatMoney(budget.allocated, currency)} {unit}
+                        <small className="muted">
+                          {budget.limit > 0
+                            ? `سقف هشدار ${formatMoney(budget.limit, currency)} ${unit}`
+                            : "بدون سقف هشدار"}
                         </small>
                       </div>
                     </div>
                     <BudgetActions budget={budget} siblings={data.rows} />
+                  </header>
+
+                  <div className="env-progress">
+                    <div
+                      className="bar"
+                      style={{
+                        ["--bc" as string]: over
+                          ? "#F05270"
+                          : warn
+                            ? "#F5A524"
+                            : budget.color,
+                      }}
+                    >
+                      <i
+                        style={{ ["--w" as string]: `${clampPercent(budget.percent)}%` }}
+                      />
+                    </div>
+                    <div className="env-progress-row">
+                      <small className="muted">مصرف این دوره</small>
+                      <span className={`pill ${over ? "r" : warn ? "n" : "b"}`}>
+                        {faPercent(budget.percent)}
+                      </span>
+                    </div>
                   </div>
 
-                  <div
-                    className="bar"
-                    style={{
-                      marginTop: 12,
-                      ["--bc" as string]: over
-                        ? "#F05270"
-                        : warn
-                          ? "#F5A524"
-                          : budget.color,
-                    }}
-                  >
-                    <i style={{ ["--w" as string]: `${clampPercent(budget.percent)}%` }} />
+                  <div className="env-amounts">
+                    <div className="env-amount">
+                      <small>تخصیص‌یافته</small>
+                      <b>
+                        <span className="env-value">
+                          {formatMoney(budget.allocated, currency)}
+                        </span>
+                        <span className="env-unit">{unit}</span>
+                      </b>
+                    </div>
+                    <div className="env-amount">
+                      <small>هزینه‌شده</small>
+                      <b>
+                        <span className="env-value">
+                          {formatMoney(budget.spent, currency)}
+                        </span>
+                        <span className="env-unit">{unit}</span>
+                      </b>
+                    </div>
+                    <div className="env-amount">
+                      <small>{over ? "کمبود" : "باقی‌مانده"}</small>
+                      <b className={over ? "neg" : "pos"}>
+                        <span className="env-value">
+                          {formatMoney(Math.abs(budget.remaining), currency)}
+                        </span>
+                        <span className="env-unit">{unit}</span>
+                      </b>
+                    </div>
                   </div>
 
-                  <div className="spread" style={{ marginTop: 8 }}>
-                    <small>
-                      هزینه {formatMoney(budget.spent, currency)} {unit}
-                    </small>
-                    <span className={`pill ${over ? "r" : "n"}`}>
-                      {faPercent(budget.percent)}
-                    </span>
-                  </div>
-                  <div className="spread" style={{ marginTop: 6 }}>
-                    <small className={over ? "neg" : "pos"}>
-                      {over ? "کمبود: " : "باقی‌مانده: "}
-                      {formatMoney(Math.abs(budget.remaining), currency)} {unit}
-                    </small>
-                    {budget.rollover ? <span className="pill n">انتقال باقی‌مانده</span> : null}
-                  </div>
-                  {budget.isRecurring ? (
-                    <small className="muted">تکرار خودکار در دوره بعد</small>
+                  {budget.rollover || budget.isRecurring ? (
+                    <div className="env-flags">
+                      {budget.rollover ? (
+                        <span className="pill n">انتقال باقی‌مانده</span>
+                      ) : null}
+                      {budget.isRecurring ? (
+                        <span className="pill n">تکرار خودکار</span>
+                      ) : null}
+                    </div>
                   ) : null}
                 </article>
               );
@@ -195,9 +231,9 @@ export default async function BudgetsPage() {
         </>
       )}
 
-      <div className="card flat" style={{ marginTop: 16 }}>
+      <div className="card flat budget-explainer">
         <h3>چرا تخصیص بودجه هزینه نیست؟</h3>
-        <p className="muted" style={{ fontSize: 12.5, lineHeight: 2, marginTop: 6 }}>
+        <p className="muted">
           وقتی ۱٬۰۰۰٬۰۰۰ تومان در پاکت اینترنت می‌گذاری، موجودی آزادت کم می‌شود اما
           هزینه‌ای ثبت نمی‌شود. فقط زمانی که از پاکت خرج کنی، موجودی کل و باقی‌مانده
           پاکت هر دو یک‌بار کم می‌شوند. انتقال بین پاکت‌ها هم نه درآمد است نه هزینه.
