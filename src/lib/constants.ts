@@ -68,6 +68,9 @@ export function investmentMeta(kind: InvestmentKind): InvestmentKindMeta {
 export const PAYMENT_KINDS = {
   BILL: { label: "قبض و پرداخت", icon: "ReceiptText" },
   DEBT: { label: "بدهی", icon: "HandCoins" },
+  INSTALLMENT: { label: "قسط", icon: "CalendarClock" },
+  SUBSCRIPTION: { label: "اشتراک", icon: "ReceiptText" },
+  RECEIVABLE: { label: "طلب از دیگران", icon: "HandCoins" },
 } as const;
 
 export type PaymentKind = keyof typeof PAYMENT_KINDS;

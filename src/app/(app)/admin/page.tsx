@@ -1,0 +1,258 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
+import { prisma } from "@/lib/db";
+import { requireAdmin } from "@/lib/session";
+import { formatJalali } from "@/lib/format";
+import { isSubscriptionUsable } from "@/lib/plans";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { AdminUserActions } from "@/components/admin/AdminUserActions";
+
+export const metadata: Metadata = {
+  title: "پنل مدیریت",
+};
+
+const ROLE_LABEL = {
+  USER: "کاربر",
+  ADMIN: "مدیر",
+  SUPER_ADMIN: "مدیر ارشد",
+} as const;
+
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { user } = await requireAdmin();
+  const params = await searchParams;
+  const rawQuery = Array.isArray(params.q) ? params.q[0] : params.q;
+  const query = (rawQuery ?? "").trim().slice(0, 80);
+  const rawStatus = Array.isArray(params.status) ? params.status[0] : params.status;
+  const status =
+    rawStatus === "ACTIVE" || rawStatus === "SUSPENDED" ? rawStatus : undefined;
+
+  const where = {
+    ...(status ? { status: status as "ACTIVE" | "SUSPENDED" } : {}),
+    ...(query
+      ? {
+          OR: [
+            { email: { contains: query, mode: "insensitive" as const } },
+            { name: { contains: query, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
+
+  const now = new Date();
+  const [users, total, active, suspended, proRows, proSubscriptions] =
+    await Promise.all([
+      prisma.user.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        take: 50,
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          status: true,
+          createdAt: true,
+          subscriptions: {
+            where: { plan: "PRO", status: { in: ["ACTIVE", "GRACE"] } },
+            orderBy: { startsAt: "desc" },
+            take: 1,
+            select: { endsAt: true, status: true },
+          },
+        },
+      }),
+      prisma.user.count(),
+      prisma.user.count({ where: { status: "ACTIVE" } }),
+      prisma.user.count({ where: { status: "SUSPENDED" } }),
+      prisma.subscription.findMany({
+        where: {
+          plan: "PRO",
+          status: { in: ["ACTIVE", "GRACE"] },
+          OR: [{ endsAt: null }, { endsAt: { gt: now } }],
+        },
+        distinct: ["userId"],
+        select: { userId: true },
+      }),
+      prisma.subscription.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 8,
+        select: {
+          id: true,
+          plan: true,
+          status: true,
+          startsAt: true,
+          endsAt: true,
+          user: { select: { email: true } },
+        },
+      }),
+    ]);
+
+  const isSuper = user.role === "SUPER_ADMIN";
+
+  return (
+    <div>
+      <PageHeader
+        title="پنل مدیریت پلتفرم"
+        subtitle="دسترسی به داده مالی کاربران به‌صورت پیش‌فرض بسته است؛ این پنل فقط وضعیت حساب و اشتراک را نشان می‌دهد."
+        actions={
+          <Link className="btn ghost" href="/admin/audit">
+            <ShieldCheck size={16} />
+            گزارش رویدادها
+          </Link>
+        }
+      />
+
+      <div className="g4" style={{ marginBottom: 16 }}>
+        {[
+          { label: "کل کاربران", value: total, color: "#2563EB" },
+          { label: "فعال", value: active, color: "#10B981" },
+          { label: "حرفه‌ای", value: proRows.length, color: "#6D5EF0" },
+          { label: "تعلیق‌شده", value: suspended, color: "#F05270" },
+        ].map((stat) => (
+          <article className="card flat" key={stat.label}>
+            <small className="muted">{stat.label}</small>
+            <b
+              className="big"
+              style={{ display: "block", marginTop: 8, color: stat.color }}
+            >
+              {stat.value.toLocaleString("fa-IR")}
+            </b>
+          </article>
+        ))}
+      </div>
+
+      <form className="tools" method="get" action="/admin">
+        <div className="filters" style={{ flex: 1 }}>
+          <input
+            name="q"
+            defaultValue={query}
+            placeholder="جستجوی نام یا ایمیل"
+            aria-label="جستجوی کاربر"
+            style={{ maxWidth: 280 }}
+          />
+          <select
+            name="status"
+            defaultValue={status ?? ""}
+            aria-label="وضعیت حساب"
+            style={{ maxWidth: 160 }}
+          >
+            <option value="">همه وضعیت‌ها</option>
+            <option value="ACTIVE">فعال</option>
+            <option value="SUSPENDED">تعلیق‌شده</option>
+          </select>
+          <button type="submit" className="btn sm">
+            اعمال فیلتر
+          </button>
+        </div>
+      </form>
+
+      {users.length === 0 ? (
+        <div className="card flat">
+          <EmptyState
+            icon="Users"
+            title="کاربری پیدا نشد"
+            description="عبارت جستجو یا فیلتر وضعیت را تغییر بده."
+          />
+        </div>
+      ) : (
+        <div className="card flat" style={{ overflowX: "auto" }}>
+          <table className="tbl" style={{ minWidth: 760 }}>
+            <thead>
+              <tr>
+                <th>کاربر</th>
+                <th>نقش</th>
+                <th>وضعیت</th>
+                <th>عضویت</th>
+                <th>اشتراک</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((row) => {
+                const subscription = row.subscriptions[0];
+                const isPro = Boolean(
+                  subscription && isSubscriptionUsable(subscription, now),
+                );
+                return (
+                  <tr key={row.id}>
+                    <td>
+                      <b>{row.name}</b>
+                      <br />
+                      <small className="muted">{row.email}</small>
+                    </td>
+                    <td>
+                      <span className="pill n">{ROLE_LABEL[row.role]}</span>
+                    </td>
+                    <td>
+                      <span className={`pill ${row.status === "ACTIVE" ? "g" : "r"}`}>
+                        {row.status === "ACTIVE" ? "فعال" : "تعلیق‌شده"}
+                      </span>
+                    </td>
+                    <td>
+                      <small>{formatJalali(row.createdAt.toISOString())}</small>
+                    </td>
+                    <td>
+                      {isPro ? (
+                        <small>
+                          حرفه‌ای
+                          <br />
+                          {subscription?.endsAt
+                            ? `تا ${formatJalali(subscription.endsAt.toISOString())}`
+                            : "بی‌پایان"}
+                        </small>
+                      ) : (
+                        <span className="pill">رایگان</span>
+                      )}
+                    </td>
+                    <td>
+                      <AdminUserActions
+                        userId={row.id}
+                        role={row.role}
+                        status={row.status}
+                        isPro={isPro}
+                        isSuper={isSuper}
+                        isSelf={row.id === user.id}
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <article className="card" style={{ marginTop: 16 }}>
+        <h3>آخرین اشتراک‌ها</h3>
+        {proSubscriptions.length === 0 ? (
+          <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>
+            هنوز اشتراکی ثبت نشده است.
+          </p>
+        ) : (
+          <ul className="list" style={{ marginTop: 10 }}>
+            {proSubscriptions.map((item) => (
+              <li className="row" key={item.id}>
+                <div>
+                  <b>{item.user.email}</b>
+                  <small>
+                    {item.plan} — {item.status}
+                  </small>
+                </div>
+                <small className="muted">
+                  {item.endsAt
+                    ? `تا ${formatJalali(item.endsAt.toISOString())}`
+                    : "بدون تاریخ پایان"}
+                </small>
+              </li>
+            ))}
+          </ul>
+        )}
+      </article>
+    </div>
+  );
+}

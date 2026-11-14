@@ -8,6 +8,7 @@ type CreateModalState =
   | { kind: "payment" }
   | { kind: "goal" }
   | { kind: "budget" }
+  | { kind: "category" }
   | { kind: "investment" };
 
 export function OpenModalButton({

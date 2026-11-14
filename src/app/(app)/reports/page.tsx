@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PiggyBank, TrendingUp, Wallet } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getReports } from "@/lib/data";
+import { getEntitlements } from "@/lib/plans";
 import { faPercent } from "@/lib/format";
 import { currencyLabel, formatMoney } from "@/lib/currency";
 import { savingsRate } from "@/lib/finance";
@@ -37,7 +38,8 @@ function Change({
 
 export default async function ReportsPage() {
   const { user, preferences } = await requireUser();
-  const data = await getReports(user.id);
+  const { entitlements } = await getEntitlements(user.id, user.role);
+  const data = await getReports(user.id, entitlements.historyMonths);
   const currency = preferences.currency;
   const unit = currencyLabel(currency);
   const rate = savingsRate(data.income, data.expense);
@@ -47,6 +49,17 @@ export default async function ReportsPage() {
       <PageHeader
         title="گزارش‌ها"
         subtitle={`تحلیل ماه ${data.monthLabel} و مقایسه ۱۲ ماه اخیر`}
+        actions={
+          entitlements.exports ? (
+            <a className="btn ghost" href="/api/export">
+              خروجی CSV
+            </a>
+          ) : (
+            <a className="btn ghost" href="/billing">
+              خروجی CSV (حرفه‌ای)
+            </a>
+          )
+        }
       />
 
       {!data.hasData ? (

@@ -10,13 +10,29 @@ export interface TransactionFormData {
   note: string | null;
 }
 
+export type PaymentKindValue =
+  | "BILL"
+  | "DEBT"
+  | "INSTALLMENT"
+  | "SUBSCRIPTION"
+  | "RECEIVABLE";
+
 export interface PaymentFormData {
   id: string;
   title: string;
   amount: number;
   dueDate: string;
-  kind: "BILL" | "DEBT";
+  kind: PaymentKindValue;
+  recurring: boolean;
   note: string | null;
+}
+
+export interface PayPaymentFormData {
+  id: string;
+  title: string;
+  amount: number;
+  paidAmount: number;
+  remaining: number;
 }
 
 export interface GoalFormData {
@@ -25,18 +41,30 @@ export interface GoalFormData {
   targetAmount: number;
   targetDate: string | null;
   color: string;
+  monthlyTarget: number | null;
+  priority: number;
+  description: string | null;
 }
 
 export interface FundFormData {
   goalId: string;
   title: string;
   remaining: number;
+  saved?: number;
+  direction?: "DEPOSIT" | "WITHDRAW";
 }
+
+export type BudgetPeriodValue = "WEEKLY" | "MONTHLY" | "YEARLY";
 
 export interface BudgetFormData {
   id: string;
   category: string;
   limitAmount: number;
+  allocatedAmount: number;
+  periodType: BudgetPeriodValue;
+  rollover: boolean;
+  isRecurring: boolean;
+  note: string | null;
 }
 
 export interface InvestmentFormData {
@@ -55,21 +83,38 @@ export interface DeleteFormData {
   run: () => Promise<ActionResult>;
 }
 
+export interface TransferFormData {
+  fromBudgetId: string;
+  budgets: { id: string; label: string; remaining: number }[];
+}
+
+export interface CategoryFormState {
+  type: "INCOME" | "EXPENSE";
+}
+
 export type ModalState =
   | { kind: "transaction"; data?: TransactionFormData }
   | { kind: "payment"; data?: PaymentFormData }
+  | { kind: "pay"; data: PayPaymentFormData }
   | { kind: "goal"; data?: GoalFormData }
   | { kind: "fund"; data: FundFormData }
+  | { kind: "withdraw"; data: FundFormData }
   | { kind: "budget"; data?: BudgetFormData }
+  | { kind: "transfer"; data: TransferFormData }
+  | { kind: "category" }
   | { kind: "investment"; data?: InvestmentFormData }
   | { kind: "delete"; data: DeleteFormData };
 
 export const MODAL_TITLES: Record<ModalState["kind"], string> = {
   transaction: "ثبت تراکنش",
   payment: "ثبت پرداخت",
+  pay: "پرداخت قسط",
   goal: "هدف مالی جدید",
   fund: "ثبت پس‌انداز",
+  withdraw: "برداشت از هدف",
   budget: "بودجه ماهانه",
+  transfer: "انتقال بین بودجه‌ها",
+  category: "دسته‌بندی سفارشی",
   investment: "سرمایه‌گذاری جدید",
   delete: "تأیید حذف",
 };

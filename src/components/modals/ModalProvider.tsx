@@ -20,11 +20,16 @@ import { FundGoalForm } from "@/components/forms/FundGoalForm";
 import { BudgetForm } from "@/components/forms/BudgetForm";
 import { InvestmentForm } from "@/components/forms/InvestmentForm";
 import { DeleteForm } from "@/components/forms/DeleteForm";
+import { PayPaymentForm } from "@/components/forms/PayPaymentForm";
+import { TransferForm } from "@/components/forms/TransferForm";
+import { CategoryForm } from "@/components/forms/CategoryForm";
+import type { CategoryOption } from "@/lib/categories";
 
 interface ModalContextValue {
   open: (state: ModalState) => void;
   close: () => void;
   currency: Currency;
+  categories: CategoryOption[];
 }
 
 const ModalContext = createContext<ModalContextValue | null>(null);
@@ -53,9 +58,11 @@ function modalTitle(state: ModalState | null): string {
 
 export function ModalProvider({
   currency,
+  categories,
   children,
 }: {
   currency: Currency;
+  categories: CategoryOption[];
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -82,8 +89,8 @@ export function ModalProvider({
   }, [state]);
 
   const value = useMemo<ModalContextValue>(
-    () => ({ open: setState, close, currency }),
-    [close, currency],
+    () => ({ open: setState, close, currency, categories }),
+    [categories, close, currency],
   );
 
   return (
@@ -115,11 +122,25 @@ export function ModalProvider({
           {state?.kind === "payment" ? (
             <PaymentForm initial={state.data} currency={currency} onDone={finish} />
           ) : null}
+          {state?.kind === "pay" ? (
+            <PayPaymentForm data={state.data} currency={currency} onDone={finish} />
+          ) : null}
+          {state?.kind === "transfer" ? (
+            <TransferForm data={state.data} currency={currency} onDone={finish} />
+          ) : null}
+          {state?.kind === "category" ? <CategoryForm onDone={finish} /> : null}
           {state?.kind === "goal" ? (
             <GoalForm initial={state.data} currency={currency} onDone={finish} />
           ) : null}
           {state?.kind === "fund" ? (
             <FundGoalForm data={state.data} currency={currency} onDone={finish} />
+          ) : null}
+          {state?.kind === "withdraw" ? (
+            <FundGoalForm
+              data={{ ...state.data, direction: "WITHDRAW" }}
+              currency={currency}
+              onDone={finish}
+            />
           ) : null}
           {state?.kind === "budget" ? (
             <BudgetForm initial={state.data} currency={currency} onDone={finish} />

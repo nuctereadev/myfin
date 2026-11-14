@@ -5,11 +5,15 @@ import { auth } from "./auth";
 import { prisma } from "./db";
 import type { Currency } from "@/generated/prisma/enums";
 
+export type UserRole = "USER" | "ADMIN" | "SUPER_ADMIN";
+
 export interface CurrentUser {
   id: string;
   name: string;
   email: string;
   image: string | null;
+  role: UserRole;
+  status: "ACTIVE" | "SUSPENDED";
   createdAt: Date;
 }
 
@@ -52,12 +56,14 @@ export const getOptionalUser = cache(async (): Promise<UserContext | null> => {
       name: true,
       email: true,
       image: true,
+      role: true,
+      status: true,
       createdAt: true,
       settings: true,
     },
   });
 
-  if (!user) return null;
+  if (!user || user.status !== "ACTIVE") return null;
 
   const settings = user.settings;
   return {
@@ -66,6 +72,8 @@ export const getOptionalUser = cache(async (): Promise<UserContext | null> => {
       name: user.name,
       email: user.email,
       image: user.image,
+      role: user.role as UserRole,
+      status: user.status,
       createdAt: user.createdAt,
     },
     preferences: settings
@@ -85,5 +93,20 @@ export const getOptionalUser = cache(async (): Promise<UserContext | null> => {
 export async function requireUser(): Promise<UserContext> {
   const context = await getOptionalUser();
   if (!context) redirect("/login");
+  return context;
+}
+
+/** Admin area guard. Authorization is re-checked from the database row. */
+export async function requireAdmin(): Promise<UserContext> {
+  const context = await requireUser();
+  if (context.user.role !== "ADMIN" && context.user.role !== "SUPER_ADMIN") {
+    redirect("/dashboard");
+  }
+  return context;
+}
+
+export async function requireSuperAdmin(): Promise<UserContext> {
+  const context = await requireAdmin();
+  if (context.user.role !== "SUPER_ADMIN") redirect("/admin");
   return context;
 }

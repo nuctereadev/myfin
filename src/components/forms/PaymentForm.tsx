@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { createPayment, updatePayment } from "@/lib/actions";
+import { PAYMENT_KINDS, type PaymentKind } from "@/lib/constants";
 import { todayInput } from "@/lib/format";
 import { toDisplayInput, toStorageAmount, type Currency } from "@/lib/currency";
 import { parseAmountInput } from "@/lib/validations";
@@ -30,7 +31,8 @@ export function PaymentForm({
     initial ? toDisplayInput(initial.amount, currency) : "",
   );
   const [dueDate, setDueDate] = useState(initial?.dueDate ?? todayInput());
-  const [kind, setKind] = useState<"BILL" | "DEBT">(initial?.kind ?? "BILL");
+  const [kind, setKind] = useState<PaymentKind>(initial?.kind ?? "BILL");
+  const [recurring, setRecurring] = useState(initial?.recurring ?? false);
   const [note, setNote] = useState(initial?.note ?? "");
 
   function submit(event: React.FormEvent) {
@@ -43,6 +45,7 @@ export function PaymentForm({
       amount: toStorageAmount(parseAmountInput(amount), currency),
       dueDate,
       kind,
+      recurring,
       note,
     };
 
@@ -85,11 +88,29 @@ export function PaymentForm({
         <select
           id="pay-kind"
           value={kind}
-          onChange={(event) => setKind(event.target.value as "BILL" | "DEBT")}
+          onChange={(event) => setKind(event.target.value as PaymentKind)}
         >
-          <option value="BILL">قبض و پرداخت</option>
-          <option value="DEBT">بدهی</option>
+          {Object.entries(PAYMENT_KINDS).map(([value, option]) => (
+            <option key={value} value={value}>
+              {option.label}
+            </option>
+          ))}
         </select>
+      </Field>
+
+      <Field label="تکرار خودکار">
+        <div className="row" style={{ padding: "4px 0" }}>
+          <span>یادآوری این پرداخت در دوره‌های بعد</span>
+          <span className="sw">
+            <input
+              type="checkbox"
+              checked={recurring}
+              onChange={(event) => setRecurring(event.target.checked)}
+              aria-label="پرداخت تکرارشونده"
+            />
+            <i />
+          </span>
+        </div>
       </Field>
 
       <Field label="یادداشت (اختیاری)" htmlFor="pay-note" error={errors.note}>

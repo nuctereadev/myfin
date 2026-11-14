@@ -1,16 +1,27 @@
 "use client";
 
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { useTransition } from "react";
+import { Check, Minus, Pause, Pencil, Plus, Trash2 } from "lucide-react";
 import { useModal } from "@/components/modals/ModalProvider";
-import { deleteGoal } from "@/lib/actions";
-import { faPercent, formatJalali } from "@/lib/format";
-import {
-  currencyLabel,
-  formatMoney,
-  type Currency,
-} from "@/lib/currency";
+import { useToast } from "@/components/providers/ToastProvider";
+import { deleteGoal, setGoalStatus } from "@/lib/actions";
+import { fa, faPercent, formatJalali } from "@/lib/format";
+import { currencyLabel, formatMoney, type Currency } from "@/lib/currency";
 import { clampPercent } from "@/lib/finance";
 import type { GoalDto } from "@/lib/data";
+
+const STATUS_LABEL: Record<GoalDto["status"], string> = {
+  ACTIVE: "فعال",
+  COMPLETED: "تکمیل‌شده",
+  PAUSED: "متوقف",
+  ARCHIVED: "بایگانی",
+};
+
+const PRIORITY_LABEL: Record<number, string> = {
+  1: "اولویت بالا",
+  2: "اولویت متوسط",
+  3: "اولویت پایین",
+};
 
 export function GoalCard({
   goal,
@@ -20,9 +31,22 @@ export function GoalCard({
   currency: Currency;
 }) {
   const { open } = useModal();
+  const { toast } = useToast();
+  const [pending, startTransition] = useTransition();
   const unit = currencyLabel(currency);
   const remaining = Math.max(0, goal.targetAmount - goal.savedAmount);
-  const completed = goal.savedAmount >= goal.targetAmount;
+  const completed = goal.savedAmount >= goal.targetAmount || goal.status === "COMPLETED";
+  const monthsLeft =
+    goal.monthlyTarget && goal.monthlyTarget > 0 && remaining > 0
+      ? Math.ceil(remaining / goal.monthlyTarget)
+      : null;
+
+  function changeStatus(status: GoalDto["status"]) {
+    startTransition(async () => {
+      const result = await setGoalStatus({ id: goal.id, status });
+      toast(result.ok ? "وضعیت هدف به‌روزرسانی شد" : result.error, result.ok ? "success" : "error");
+    });
+  }
 
   return (
     <article className="card gc">
@@ -37,15 +61,44 @@ export function GoalCard({
             onClick={() =>
               open({
                 kind: "fund",
-                data: {
-                  goalId: goal.id,
-                  title: goal.title,
-                  remaining,
-                },
+                data: { goalId: goal.id, title: goal.title, remaining },
               })
             }
           >
             <Plus />
+          </button>
+          {goal.savedAmount > 0 ? (
+            <button
+              type="button"
+              className="tact"
+              title="برداشت از هدف"
+              aria-label="برداشت از هدف"
+              onClick={() =>
+                open({
+                  kind: "withdraw",
+                  data: {
+                    goalId: goal.id,
+                    title: goal.title,
+                    remaining,
+                    saved: goal.savedAmount,
+                  },
+                })
+              }
+            >
+              <Minus />
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="tact"
+            title={goal.status === "PAUSED" ? "فعال‌سازی هدف" : "توقف هدف"}
+            aria-label="تغییر وضعیت هدف"
+            disabled={pending}
+            onClick={() =>
+              changeStatus(goal.status === "PAUSED" ? "ACTIVE" : "PAUSED")
+            }
+          >
+            {goal.status === "PAUSED" ? <Check /> : <Pause />}
           </button>
           <button
             type="button"
@@ -63,6 +116,9 @@ export function GoalCard({
                     ? new Date(goal.targetDate).toISOString().slice(0, 10)
                     : null,
                   color: goal.color,
+                  monthlyTarget: goal.monthlyTarget,
+                  priority: goal.priority,
+                  description: goal.description,
                 },
               })
             }
@@ -90,6 +146,18 @@ export function GoalCard({
         </div>
       </div>
 
+      <div className="row" style={{ gap: 6, marginTop: 4, flexWrap: "wrap" }}>
+        <span className={`pill ${completed ? "g" : goal.status === "PAUSED" ? "n" : "b"}`}>
+          {STATUS_LABEL[goal.status]}
+        </span>
+        <span className="pill n">{PRIORITY_LABEL[goal.priority] ?? "اولویت متوسط"}</span>
+        {goal.monthlyTarget ? (
+          <span className="pill">
+            ماهانه {formatMoney(goal.monthlyTarget, currency)} {unit}
+          </span>
+        ) : null}
+      </div>
+
       <div
         className="bar"
         style={{
@@ -104,37 +172,67 @@ export function GoalCard({
       <div className="gm">
         <span>{faPercent(goal.progress)}</span>
         <span>
-          {formatMoney(goal.savedAmount, currency)} /{" "}
-          {formatMoney(goal.targetAmount, currency)} {unit}
+          {formatMoney(goal.savedAmount, currency)} / {formatMoney(goal.targetAmount, currency)}{" "}
+          {unit}
         </span>
       </div>
 
       <div className="spread" style={{ marginTop: 10 }}>
         <small className="muted">
-          {goal.targetDate
-            ? `تاریخ هدف: ${formatJalali(goal.targetDate)}`
-            : "بدون تاریخ هدف"}
+          {goal.targetDate ? `تاریخ هدف: ${formatJalali(goal.targetDate)}` : "بدون تاریخ هدف"}
         </small>
         <span className={`pill ${completed ? "g" : ""}`}>
-          {completed
-            ? "تکمیل شده"
-            : `باقی‌مانده ${formatMoney(remaining, currency)}`}
+          {completed ? "تکمیل شده" : `باقی‌مانده ${formatMoney(remaining, currency)}`}
         </span>
       </div>
 
-      <button
-        type="button"
-        className="btn sm ghost"
-        style={{ width: "100%", marginTop: 12 }}
-        onClick={() =>
-          open({
-            kind: "fund",
-            data: { goalId: goal.id, title: goal.title, remaining },
-          })
-        }
-      >
-        ثبت پس‌انداز
-      </button>
+      {monthsLeft ? (
+        <small className="muted" style={{ display: "block", marginTop: 6 }}>
+          با این پس‌انداز ماهانه، حدود {fa(monthsLeft)} ماه تا هدف باقی است.
+        </small>
+      ) : null}
+
+      {goal.description ? (
+        <p className="muted" style={{ fontSize: 12, marginTop: 8 }}>
+          {goal.description}
+        </p>
+      ) : null}
+
+      {goal.contributions.length > 0 ? (
+        <div style={{ marginTop: 10 }}>
+          <small className="muted">آخرین مشارکت‌ها</small>
+          <ul className="list" style={{ marginTop: 6 }}>
+            {goal.contributions.slice(0, 3).map((contribution) => (
+              <li className="row" key={contribution.id}>
+                <small>
+                  {contribution.direction === "DEPOSIT" ? "واریز" : "برداشت"} —{" "}
+                  {formatJalali(contribution.date)}
+                </small>
+                <b className={contribution.direction === "DEPOSIT" ? "pos" : "neg"}>
+                  {contribution.direction === "DEPOSIT" ? "+" : "−"}
+                  {formatMoney(contribution.amount, currency)}
+                </b>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {!completed ? (
+        <button
+          type="button"
+          className="btn sm ghost"
+          style={{ width: "100%", marginTop: 12 }}
+          onClick={() =>
+            open({
+              kind: "fund",
+              data: { goalId: goal.id, title: goal.title, remaining },
+            })
+          }
+        >
+          ثبت پس‌انداز
+        </button>
+      ) : null}
     </article>
   );
 }

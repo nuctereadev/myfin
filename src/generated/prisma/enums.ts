@@ -27,7 +27,10 @@ export type TransactionType = (typeof TransactionType)[keyof typeof TransactionT
 
 export const PaymentKind = {
   BILL: 'BILL',
-  DEBT: 'DEBT'
+  DEBT: 'DEBT',
+  INSTALLMENT: 'INSTALLMENT',
+  SUBSCRIPTION: 'SUBSCRIPTION',
+  RECEIVABLE: 'RECEIVABLE'
 } as const
 
 export type PaymentKind = (typeof PaymentKind)[keyof typeof PaymentKind]
@@ -42,3 +45,73 @@ export const InvestmentKind = {
 } as const
 
 export type InvestmentKind = (typeof InvestmentKind)[keyof typeof InvestmentKind]
+
+
+export const Role = {
+  USER: 'USER',
+  ADMIN: 'ADMIN',
+  SUPER_ADMIN: 'SUPER_ADMIN'
+} as const
+
+export type Role = (typeof Role)[keyof typeof Role]
+
+
+export const AccountStatus = {
+  ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED'
+} as const
+
+export type AccountStatus = (typeof AccountStatus)[keyof typeof AccountStatus]
+
+
+export const Plan = {
+  FREE: 'FREE',
+  PRO: 'PRO'
+} as const
+
+export type Plan = (typeof Plan)[keyof typeof Plan]
+
+
+export const SubscriptionStatus = {
+  ACTIVE: 'ACTIVE',
+  GRACE: 'GRACE',
+  EXPIRED: 'EXPIRED',
+  CANCELED: 'CANCELED'
+} as const
+
+export type SubscriptionStatus = (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus]
+
+
+export const SubscriptionSource = {
+  MANUAL: 'MANUAL',
+  GATEWAY: 'GATEWAY'
+} as const
+
+export type SubscriptionSource = (typeof SubscriptionSource)[keyof typeof SubscriptionSource]
+
+
+export const GoalStatus = {
+  ACTIVE: 'ACTIVE',
+  COMPLETED: 'COMPLETED',
+  PAUSED: 'PAUSED',
+  ARCHIVED: 'ARCHIVED'
+} as const
+
+export type GoalStatus = (typeof GoalStatus)[keyof typeof GoalStatus]
+
+
+export const BudgetPeriod = {
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY',
+  YEARLY: 'YEARLY'
+} as const
+
+export type BudgetPeriod = (typeof BudgetPeriod)[keyof typeof BudgetPeriod]
+
+
+export const ContributionDirection = {
+  DEPOSIT: 'DEPOSIT',
+  WITHDRAW: 'WITHDRAW'
+} as const
+
+export type ContributionDirection = (typeof ContributionDirection)[keyof typeof ContributionDirection]

@@ -28,10 +28,12 @@ export type AggregatePayment = {
 
 export type PaymentAvgAggregateOutputType = {
   amount: number | null
+  paidAmount: number | null
 }
 
 export type PaymentSumAggregateOutputType = {
   amount: bigint | null
+  paidAmount: bigint | null
 }
 
 export type PaymentMinAggregateOutputType = {
@@ -42,6 +44,9 @@ export type PaymentMinAggregateOutputType = {
   dueDate: Date | null
   kind: $Enums.PaymentKind | null
   paidAt: Date | null
+  paidAmount: bigint | null
+  cancelledAt: Date | null
+  recurring: boolean | null
   note: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -55,6 +60,9 @@ export type PaymentMaxAggregateOutputType = {
   dueDate: Date | null
   kind: $Enums.PaymentKind | null
   paidAt: Date | null
+  paidAmount: bigint | null
+  cancelledAt: Date | null
+  recurring: boolean | null
   note: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -68,6 +76,9 @@ export type PaymentCountAggregateOutputType = {
   dueDate: number
   kind: number
   paidAt: number
+  paidAmount: number
+  cancelledAt: number
+  recurring: number
   note: number
   createdAt: number
   updatedAt: number
@@ -77,10 +88,12 @@ export type PaymentCountAggregateOutputType = {
 
 export type PaymentAvgAggregateInputType = {
   amount?: true
+  paidAmount?: true
 }
 
 export type PaymentSumAggregateInputType = {
   amount?: true
+  paidAmount?: true
 }
 
 export type PaymentMinAggregateInputType = {
@@ -91,6 +104,9 @@ export type PaymentMinAggregateInputType = {
   dueDate?: true
   kind?: true
   paidAt?: true
+  paidAmount?: true
+  cancelledAt?: true
+  recurring?: true
   note?: true
   createdAt?: true
   updatedAt?: true
@@ -104,6 +120,9 @@ export type PaymentMaxAggregateInputType = {
   dueDate?: true
   kind?: true
   paidAt?: true
+  paidAmount?: true
+  cancelledAt?: true
+  recurring?: true
   note?: true
   createdAt?: true
   updatedAt?: true
@@ -117,6 +136,9 @@ export type PaymentCountAggregateInputType = {
   dueDate?: true
   kind?: true
   paidAt?: true
+  paidAmount?: true
+  cancelledAt?: true
+  recurring?: true
   note?: true
   createdAt?: true
   updatedAt?: true
@@ -217,6 +239,9 @@ export type PaymentGroupByOutputType = {
   dueDate: Date
   kind: $Enums.PaymentKind
   paidAt: Date | null
+  paidAmount: bigint
+  cancelledAt: Date | null
+  recurring: boolean
   note: string | null
   createdAt: Date
   updatedAt: Date
@@ -253,11 +278,14 @@ export type PaymentWhereInput = {
   dueDate?: Prisma.DateTimeFilter<"Payment"> | Date | string
   kind?: Prisma.EnumPaymentKindFilter<"Payment"> | $Enums.PaymentKind
   paidAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  paidAmount?: Prisma.BigIntFilter<"Payment"> | bigint | number
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  recurring?: Prisma.BoolFilter<"Payment"> | boolean
   note?: Prisma.StringNullableFilter<"Payment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  transaction?: Prisma.XOR<Prisma.TransactionNullableScalarRelationFilter, Prisma.TransactionWhereInput> | null
+  transactions?: Prisma.TransactionListRelationFilter
 }
 
 export type PaymentOrderByWithRelationInput = {
@@ -268,11 +296,14 @@ export type PaymentOrderByWithRelationInput = {
   dueDate?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  paidAmount?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  recurring?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
-  transaction?: Prisma.TransactionOrderByWithRelationInput
+  transactions?: Prisma.TransactionOrderByRelationAggregateInput
 }
 
 export type PaymentWhereUniqueInput = Prisma.AtLeast<{
@@ -286,11 +317,14 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   dueDate?: Prisma.DateTimeFilter<"Payment"> | Date | string
   kind?: Prisma.EnumPaymentKindFilter<"Payment"> | $Enums.PaymentKind
   paidAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  paidAmount?: Prisma.BigIntFilter<"Payment"> | bigint | number
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  recurring?: Prisma.BoolFilter<"Payment"> | boolean
   note?: Prisma.StringNullableFilter<"Payment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  transaction?: Prisma.XOR<Prisma.TransactionNullableScalarRelationFilter, Prisma.TransactionWhereInput> | null
+  transactions?: Prisma.TransactionListRelationFilter
 }, "id">
 
 export type PaymentOrderByWithAggregationInput = {
@@ -301,6 +335,9 @@ export type PaymentOrderByWithAggregationInput = {
   dueDate?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  paidAmount?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  recurring?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -322,6 +359,9 @@ export type PaymentScalarWhereWithAggregatesInput = {
   dueDate?: Prisma.DateTimeWithAggregatesFilter<"Payment"> | Date | string
   kind?: Prisma.EnumPaymentKindWithAggregatesFilter<"Payment"> | $Enums.PaymentKind
   paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
+  paidAmount?: Prisma.BigIntWithAggregatesFilter<"Payment"> | bigint | number
+  cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
+  recurring?: Prisma.BoolWithAggregatesFilter<"Payment"> | boolean
   note?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Payment"> | Date | string
@@ -334,11 +374,14 @@ export type PaymentCreateInput = {
   dueDate: Date | string
   kind?: $Enums.PaymentKind
   paidAt?: Date | string | null
+  paidAmount?: bigint | number
+  cancelledAt?: Date | string | null
+  recurring?: boolean
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPaymentsInput
-  transaction?: Prisma.TransactionCreateNestedOneWithoutPaymentInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutPaymentInput
 }
 
 export type PaymentUncheckedCreateInput = {
@@ -349,10 +392,13 @@ export type PaymentUncheckedCreateInput = {
   dueDate: Date | string
   kind?: $Enums.PaymentKind
   paidAt?: Date | string | null
+  paidAmount?: bigint | number
+  cancelledAt?: Date | string | null
+  recurring?: boolean
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  transaction?: Prisma.TransactionUncheckedCreateNestedOneWithoutPaymentInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutPaymentInput
 }
 
 export type PaymentUpdateInput = {
@@ -362,11 +408,14 @@ export type PaymentUpdateInput = {
   dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPaymentsNestedInput
-  transaction?: Prisma.TransactionUpdateOneWithoutPaymentNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutPaymentNestedInput
 }
 
 export type PaymentUncheckedUpdateInput = {
@@ -377,10 +426,13 @@ export type PaymentUncheckedUpdateInput = {
   dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  transaction?: Prisma.TransactionUncheckedUpdateOneWithoutPaymentNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutPaymentNestedInput
 }
 
 export type PaymentCreateManyInput = {
@@ -391,6 +443,9 @@ export type PaymentCreateManyInput = {
   dueDate: Date | string
   kind?: $Enums.PaymentKind
   paidAt?: Date | string | null
+  paidAmount?: bigint | number
+  cancelledAt?: Date | string | null
+  recurring?: boolean
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -403,6 +458,9 @@ export type PaymentUpdateManyMutationInput = {
   dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -416,6 +474,9 @@ export type PaymentUncheckedUpdateManyInput = {
   dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -444,6 +505,9 @@ export type PaymentCountOrderByAggregateInput = {
   dueDate?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
+  paidAmount?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
+  recurring?: Prisma.SortOrder
   note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -451,6 +515,7 @@ export type PaymentCountOrderByAggregateInput = {
 
 export type PaymentAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  paidAmount?: Prisma.SortOrder
 }
 
 export type PaymentMaxOrderByAggregateInput = {
@@ -461,6 +526,9 @@ export type PaymentMaxOrderByAggregateInput = {
   dueDate?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
+  paidAmount?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
+  recurring?: Prisma.SortOrder
   note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -474,6 +542,9 @@ export type PaymentMinOrderByAggregateInput = {
   dueDate?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
+  paidAmount?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
+  recurring?: Prisma.SortOrder
   note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -481,6 +552,7 @@ export type PaymentMinOrderByAggregateInput = {
 
 export type PaymentSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  paidAmount?: Prisma.SortOrder
 }
 
 export type PaymentCreateNestedManyWithoutUserInput = {
@@ -525,20 +597,20 @@ export type PaymentUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.PaymentScalarWhereInput | Prisma.PaymentScalarWhereInput[]
 }
 
-export type PaymentCreateNestedOneWithoutTransactionInput = {
-  create?: Prisma.XOR<Prisma.PaymentCreateWithoutTransactionInput, Prisma.PaymentUncheckedCreateWithoutTransactionInput>
-  connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutTransactionInput
+export type PaymentCreateNestedOneWithoutTransactionsInput = {
+  create?: Prisma.XOR<Prisma.PaymentCreateWithoutTransactionsInput, Prisma.PaymentUncheckedCreateWithoutTransactionsInput>
+  connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutTransactionsInput
   connect?: Prisma.PaymentWhereUniqueInput
 }
 
-export type PaymentUpdateOneWithoutTransactionNestedInput = {
-  create?: Prisma.XOR<Prisma.PaymentCreateWithoutTransactionInput, Prisma.PaymentUncheckedCreateWithoutTransactionInput>
-  connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutTransactionInput
-  upsert?: Prisma.PaymentUpsertWithoutTransactionInput
+export type PaymentUpdateOneWithoutTransactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.PaymentCreateWithoutTransactionsInput, Prisma.PaymentUncheckedCreateWithoutTransactionsInput>
+  connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutTransactionsInput
+  upsert?: Prisma.PaymentUpsertWithoutTransactionsInput
   disconnect?: Prisma.PaymentWhereInput | boolean
   delete?: Prisma.PaymentWhereInput | boolean
   connect?: Prisma.PaymentWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.PaymentUpdateToOneWithWhereWithoutTransactionInput, Prisma.PaymentUpdateWithoutTransactionInput>, Prisma.PaymentUncheckedUpdateWithoutTransactionInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PaymentUpdateToOneWithWhereWithoutTransactionsInput, Prisma.PaymentUpdateWithoutTransactionsInput>, Prisma.PaymentUncheckedUpdateWithoutTransactionsInput>
 }
 
 export type EnumPaymentKindFieldUpdateOperationsInput = {
@@ -552,10 +624,13 @@ export type PaymentCreateWithoutUserInput = {
   dueDate: Date | string
   kind?: $Enums.PaymentKind
   paidAt?: Date | string | null
+  paidAmount?: bigint | number
+  cancelledAt?: Date | string | null
+  recurring?: boolean
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  transaction?: Prisma.TransactionCreateNestedOneWithoutPaymentInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutPaymentInput
 }
 
 export type PaymentUncheckedCreateWithoutUserInput = {
@@ -565,10 +640,13 @@ export type PaymentUncheckedCreateWithoutUserInput = {
   dueDate: Date | string
   kind?: $Enums.PaymentKind
   paidAt?: Date | string | null
+  paidAmount?: bigint | number
+  cancelledAt?: Date | string | null
+  recurring?: boolean
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  transaction?: Prisma.TransactionUncheckedCreateNestedOneWithoutPaymentInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutPaymentInput
 }
 
 export type PaymentCreateOrConnectWithoutUserInput = {
@@ -608,25 +686,31 @@ export type PaymentScalarWhereInput = {
   dueDate?: Prisma.DateTimeFilter<"Payment"> | Date | string
   kind?: Prisma.EnumPaymentKindFilter<"Payment"> | $Enums.PaymentKind
   paidAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  paidAmount?: Prisma.BigIntFilter<"Payment"> | bigint | number
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  recurring?: Prisma.BoolFilter<"Payment"> | boolean
   note?: Prisma.StringNullableFilter<"Payment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
 }
 
-export type PaymentCreateWithoutTransactionInput = {
+export type PaymentCreateWithoutTransactionsInput = {
   id?: string
   title: string
   amount: bigint | number
   dueDate: Date | string
   kind?: $Enums.PaymentKind
   paidAt?: Date | string | null
+  paidAmount?: bigint | number
+  cancelledAt?: Date | string | null
+  recurring?: boolean
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPaymentsInput
 }
 
-export type PaymentUncheckedCreateWithoutTransactionInput = {
+export type PaymentUncheckedCreateWithoutTransactionsInput = {
   id?: string
   userId: string
   title: string
@@ -634,41 +718,47 @@ export type PaymentUncheckedCreateWithoutTransactionInput = {
   dueDate: Date | string
   kind?: $Enums.PaymentKind
   paidAt?: Date | string | null
+  paidAmount?: bigint | number
+  cancelledAt?: Date | string | null
+  recurring?: boolean
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
-export type PaymentCreateOrConnectWithoutTransactionInput = {
+export type PaymentCreateOrConnectWithoutTransactionsInput = {
   where: Prisma.PaymentWhereUniqueInput
-  create: Prisma.XOR<Prisma.PaymentCreateWithoutTransactionInput, Prisma.PaymentUncheckedCreateWithoutTransactionInput>
+  create: Prisma.XOR<Prisma.PaymentCreateWithoutTransactionsInput, Prisma.PaymentUncheckedCreateWithoutTransactionsInput>
 }
 
-export type PaymentUpsertWithoutTransactionInput = {
-  update: Prisma.XOR<Prisma.PaymentUpdateWithoutTransactionInput, Prisma.PaymentUncheckedUpdateWithoutTransactionInput>
-  create: Prisma.XOR<Prisma.PaymentCreateWithoutTransactionInput, Prisma.PaymentUncheckedCreateWithoutTransactionInput>
+export type PaymentUpsertWithoutTransactionsInput = {
+  update: Prisma.XOR<Prisma.PaymentUpdateWithoutTransactionsInput, Prisma.PaymentUncheckedUpdateWithoutTransactionsInput>
+  create: Prisma.XOR<Prisma.PaymentCreateWithoutTransactionsInput, Prisma.PaymentUncheckedCreateWithoutTransactionsInput>
   where?: Prisma.PaymentWhereInput
 }
 
-export type PaymentUpdateToOneWithWhereWithoutTransactionInput = {
+export type PaymentUpdateToOneWithWhereWithoutTransactionsInput = {
   where?: Prisma.PaymentWhereInput
-  data: Prisma.XOR<Prisma.PaymentUpdateWithoutTransactionInput, Prisma.PaymentUncheckedUpdateWithoutTransactionInput>
+  data: Prisma.XOR<Prisma.PaymentUpdateWithoutTransactionsInput, Prisma.PaymentUncheckedUpdateWithoutTransactionsInput>
 }
 
-export type PaymentUpdateWithoutTransactionInput = {
+export type PaymentUpdateWithoutTransactionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPaymentsNestedInput
 }
 
-export type PaymentUncheckedUpdateWithoutTransactionInput = {
+export type PaymentUncheckedUpdateWithoutTransactionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -676,6 +766,9 @@ export type PaymentUncheckedUpdateWithoutTransactionInput = {
   dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -688,6 +781,9 @@ export type PaymentCreateManyUserInput = {
   dueDate: Date | string
   kind?: $Enums.PaymentKind
   paidAt?: Date | string | null
+  paidAmount?: bigint | number
+  cancelledAt?: Date | string | null
+  recurring?: boolean
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -700,10 +796,13 @@ export type PaymentUpdateWithoutUserInput = {
   dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  transaction?: Prisma.TransactionUpdateOneWithoutPaymentNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutPaymentNestedInput
 }
 
 export type PaymentUncheckedUpdateWithoutUserInput = {
@@ -713,10 +812,13 @@ export type PaymentUncheckedUpdateWithoutUserInput = {
   dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  transaction?: Prisma.TransactionUncheckedUpdateOneWithoutPaymentNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutPaymentNestedInput
 }
 
 export type PaymentUncheckedUpdateManyWithoutUserInput = {
@@ -726,11 +828,43 @@ export type PaymentUncheckedUpdateManyWithoutUserInput = {
   dueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   kind?: Prisma.EnumPaymentKindFieldUpdateOperationsInput | $Enums.PaymentKind
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paidAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type PaymentCountOutputType
+ */
+
+export type PaymentCountOutputType = {
+  transactions: number
+}
+
+export type PaymentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  transactions?: boolean | PaymentCountOutputTypeCountTransactionsArgs
+}
+
+/**
+ * PaymentCountOutputType without action
+ */
+export type PaymentCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentCountOutputType
+   */
+  select?: Prisma.PaymentCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * PaymentCountOutputType without action
+ */
+export type PaymentCountOutputTypeCountTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TransactionWhereInput
+}
 
 
 export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -741,11 +875,15 @@ export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   dueDate?: boolean
   kind?: boolean
   paidAt?: boolean
+  paidAmount?: boolean
+  cancelledAt?: boolean
+  recurring?: boolean
   note?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  transaction?: boolean | Prisma.Payment$transactionArgs<ExtArgs>
+  transactions?: boolean | Prisma.Payment$transactionsArgs<ExtArgs>
+  _count?: boolean | Prisma.PaymentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["payment"]>
 
 export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -756,6 +894,9 @@ export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   dueDate?: boolean
   kind?: boolean
   paidAt?: boolean
+  paidAmount?: boolean
+  cancelledAt?: boolean
+  recurring?: boolean
   note?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -770,6 +911,9 @@ export type PaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   dueDate?: boolean
   kind?: boolean
   paidAt?: boolean
+  paidAmount?: boolean
+  cancelledAt?: boolean
+  recurring?: boolean
   note?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -784,15 +928,19 @@ export type PaymentSelectScalar = {
   dueDate?: boolean
   kind?: boolean
   paidAt?: boolean
+  paidAmount?: boolean
+  cancelledAt?: boolean
+  recurring?: boolean
   note?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "amount" | "dueDate" | "kind" | "paidAt" | "note" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>
+export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "amount" | "dueDate" | "kind" | "paidAt" | "paidAmount" | "cancelledAt" | "recurring" | "note" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>
 export type PaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  transaction?: boolean | Prisma.Payment$transactionArgs<ExtArgs>
+  transactions?: boolean | Prisma.Payment$transactionsArgs<ExtArgs>
+  _count?: boolean | Prisma.PaymentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PaymentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -805,7 +953,7 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   name: "Payment"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
-    transaction: Prisma.$TransactionPayload<ExtArgs> | null
+    transactions: Prisma.$TransactionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -815,6 +963,9 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     dueDate: Date
     kind: $Enums.PaymentKind
     paidAt: Date | null
+    paidAmount: bigint
+    cancelledAt: Date | null
+    recurring: boolean
     note: string | null
     createdAt: Date
     updatedAt: Date
@@ -1213,7 +1364,7 @@ readonly fields: PaymentFieldRefs;
 export interface Prisma__PaymentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  transaction<T extends Prisma.Payment$transactionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$transactionArgs<ExtArgs>>): Prisma.Prisma__TransactionClient<runtime.Types.Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  transactions<T extends Prisma.Payment$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1250,6 +1401,9 @@ export interface PaymentFieldRefs {
   readonly dueDate: Prisma.FieldRef<"Payment", 'DateTime'>
   readonly kind: Prisma.FieldRef<"Payment", 'PaymentKind'>
   readonly paidAt: Prisma.FieldRef<"Payment", 'DateTime'>
+  readonly paidAmount: Prisma.FieldRef<"Payment", 'BigInt'>
+  readonly cancelledAt: Prisma.FieldRef<"Payment", 'DateTime'>
+  readonly recurring: Prisma.FieldRef<"Payment", 'Boolean'>
   readonly note: Prisma.FieldRef<"Payment", 'String'>
   readonly createdAt: Prisma.FieldRef<"Payment", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Payment", 'DateTime'>
@@ -1654,9 +1808,9 @@ export type PaymentDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
- * Payment.transaction
+ * Payment.transactions
  */
-export type Payment$transactionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Payment$transactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Transaction
    */
@@ -1670,6 +1824,11 @@ export type Payment$transactionArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   include?: Prisma.TransactionInclude<ExtArgs> | null
   where?: Prisma.TransactionWhereInput
+  orderBy?: Prisma.TransactionOrderByWithRelationInput | Prisma.TransactionOrderByWithRelationInput[]
+  cursor?: Prisma.TransactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TransactionScalarFieldEnum | Prisma.TransactionScalarFieldEnum[]
 }
 
 /**

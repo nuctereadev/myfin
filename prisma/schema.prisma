@@ -32,6 +32,15 @@ model User {
   goals        Goal[]
   budgets      Budget[]
   investments  Investment[]
+  categories   Category[]
+  subscriptions Subscription[]
+  subscriptionEvents SubscriptionEvent[]
+  auditLogs    AuditLog[]
+  goalContributions GoalContribution[]
+  budgetTransfers BudgetTransfer[]
+
+  role   Role          @default(USER)
+  status AccountStatus @default(ACTIVE)
 
   @@map("user")
 }
@@ -123,19 +132,25 @@ model Transaction {
   category  String
   date      DateTime
   note      String?
-  paymentId String?         @unique
+  paymentId String?
   payment   Payment?        @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  budgetId  String?
+  budget    Budget?         @relation(fields: [budgetId], references: [id], onDelete: SetNull)
   createdAt DateTime        @default(now())
   updatedAt DateTime        @updatedAt
 
   @@index([userId, date])
   @@index([userId, category])
+  @@index([userId, budgetId])
   @@map("transaction")
 }
 
 enum PaymentKind {
   BILL
   DEBT
+  INSTALLMENT
+  SUBSCRIPTION
+  RECEIVABLE
 }
 
 model Payment {
@@ -147,10 +162,13 @@ model Payment {
   dueDate     DateTime
   kind        PaymentKind @default(BILL)
   paidAt      DateTime?
+  paidAmount  BigInt      @default(0)
+  cancelledAt DateTime?
+  recurring   Boolean     @default(false)
   note        String?
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
-  transaction Transaction?
+  transactions Transaction[]
 
   @@index([userId, dueDate])
   @@map("payment")
@@ -165,8 +183,14 @@ model Goal {
   savedAmount  BigInt   @default(0)
   targetDate   DateTime?
   color        String   @default("#6D5EF0")
+  status       GoalStatus @default(ACTIVE)
+  priority     Int        @default(2)
+  monthlyTarget BigInt?
+  description  String?
+  archivedAt   DateTime?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  contributions GoalContribution[]
 
   @@index([userId])
   @@map("goal")
@@ -178,9 +202,20 @@ model Budget {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   category    String
   limitAmount BigInt
+  allocatedAmount BigInt @default(0)
   month       String
+  periodType  BudgetPeriod @default(MONTHLY)
+  periodStart DateTime?
+  periodEnd   DateTime?
+  rollover    Boolean  @default(false)
+  isRecurring Boolean  @default(false)
+  note        String?
+  archivedAt  DateTime?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  transactions Transaction[]
+  transfersFrom BudgetTransfer[] @relation("FromBudget")
+  transfersTo   BudgetTransfer[] @relation("ToBudget")
 
   @@unique([userId, category, month])
   @@index([userId, month])
@@ -193,6 +228,155 @@ enum InvestmentKind {
   CRYPTO
   DEPOSIT
   OTHER
+}
+
+// ---------------------------------------------------------------------------
+// Platform: roles, subscriptions, envelopes, audit
+// ---------------------------------------------------------------------------
+
+enum Role {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  GRACE
+  EXPIRED
+  CANCELED
+}
+
+enum SubscriptionSource {
+  MANUAL
+  GATEWAY
+}
+
+enum GoalStatus {
+  ACTIVE
+  COMPLETED
+  PAUSED
+  ARCHIVED
+}
+
+enum BudgetPeriod {
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+enum ContributionDirection {
+  DEPOSIT
+  WITHDRAW
+}
+
+model Category {
+  id        String          @id @default(cuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  icon      String          @default("MoreHorizontal")
+  color     String          @default("#78839B")
+  type      TransactionType @default(EXPENSE)
+  createdAt DateTime        @default(now())
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("category")
+}
+
+model Subscription {
+  id        String             @id @default(cuid())
+  userId    String
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan      Plan               @default(PRO)
+  status    SubscriptionStatus @default(ACTIVE)
+  startsAt  DateTime           @default(now())
+  endsAt    DateTime?
+  source    SubscriptionSource @default(MANUAL)
+  note      String?
+  createdBy String?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  @@index([userId, status])
+  @@map("subscription")
+}
+
+model SubscriptionEvent {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscriptionId String?
+  actorId        String?
+  action         String
+  plan           Plan
+  startsAt       DateTime?
+  endsAt         DateTime?
+  note           String?
+  createdAt      DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("subscription_event")
+}
+
+model GoalContribution {
+  id        String                @id @default(cuid())
+  goalId    String
+  goal      Goal                  @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount    BigInt
+  direction ContributionDirection @default(DEPOSIT)
+  note      String?
+  date      DateTime              @default(now())
+  createdAt DateTime              @default(now())
+
+  @@index([goalId, date])
+  @@index([userId, date])
+  @@map("goal_contribution")
+}
+
+model BudgetTransfer {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fromBudgetId String?
+  fromBudget   Budget?  @relation("FromBudget", fields: [fromBudgetId], references: [id], onDelete: SetNull)
+  toBudgetId   String?
+  toBudget     Budget?  @relation("ToBudget", fields: [toBudgetId], references: [id], onDelete: SetNull)
+  amount       BigInt
+  note         String?
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("budget_transfer")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorEmail String?
+  action     String
+  targetType String?
+  targetId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+  @@map("audit_log")
 }
 
 model Investment {

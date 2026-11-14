@@ -13,8 +13,18 @@ import {
   type MonthSeriesPoint,
 } from "./finance";
 import { daysUntil, formatJalali, relativeDueLabel } from "./format";
+import { paymentStatus, type PaymentStatus } from "./payment-status";
+
+export { paymentStatus };
+export type { PaymentStatus };
 import { toJalali, startOfJalaliMonth, endOfJalaliMonth } from "./jalali";
 import { categoryMeta, PAGE_SIZE, type InvestmentKind, investmentMeta } from "./constants";
+import { getWalletSnapshot, loadEnvelopeData, type EnvelopeRow } from "./envelopes";
+import {
+  getCategoryMap,
+  resolveCategory,
+  type CategoryOption,
+} from "./categories";
 
 const DAY = 86_400_000;
 
@@ -26,7 +36,12 @@ function startOfToday(now = new Date()): Date {
 /* DTOs                                                                        */
 /* -------------------------------------------------------------------------- */
 
-export type PaymentStatus = "UPCOMING" | "OVERDUE" | "PAID";
+export type PaymentKind =
+  | "BILL"
+  | "DEBT"
+  | "INSTALLMENT"
+  | "SUBSCRIPTION"
+  | "RECEIVABLE";
 
 export interface TransactionDto {
   id: string;
@@ -34,6 +49,10 @@ export interface TransactionDto {
   amount: number;
   type: "INCOME" | "EXPENSE";
   category: string;
+  categoryLabel: string;
+  categoryColor: string;
+  categoryIcon: string;
+  budgetId: string | null;
   date: string;
   note: string | null;
 }
@@ -42,10 +61,24 @@ export interface PaymentDto {
   id: string;
   title: string;
   amount: number;
+  paidAmount: number;
+  remaining: number;
   dueDate: string;
-  kind: "BILL" | "DEBT";
+  kind: PaymentKind;
   status: PaymentStatus;
   paidAt: string | null;
+  cancelledAt: string | null;
+  recurring: boolean;
+  note: string | null;
+}
+
+export type GoalStatus = "ACTIVE" | "COMPLETED" | "PAUSED" | "ARCHIVED";
+
+export interface GoalContributionDto {
+  id: string;
+  amount: number;
+  direction: "DEPOSIT" | "WITHDRAW";
+  date: string;
   note: string | null;
 }
 
@@ -57,7 +90,12 @@ export interface GoalDto {
   progress: number;
   color: string;
   targetDate: string | null;
+  status: GoalStatus;
+  priority: number;
+  monthlyTarget: number | null;
+  description: string | null;
   createdAt: string;
+  contributions: GoalContributionDto[];
 }
 
 export interface InvestmentDto {
@@ -84,34 +122,35 @@ export interface NotificationItem {
 /* Helpers                                                                     */
 /* -------------------------------------------------------------------------- */
 
-export function paymentStatus(
-  payment: { paidAt: Date | null; dueDate: Date },
-  now = new Date(),
-): PaymentStatus {
-  if (payment.paidAt) return "PAID";
-  return daysUntil(payment.dueDate, now) < 0 ? "OVERDUE" : "UPCOMING";
-}
-
 function toPaymentDto(
   payment: {
     id: string;
     title: string;
     amount: bigint;
+    paidAmount: bigint;
     dueDate: Date;
-    kind: "BILL" | "DEBT";
+    kind: string;
     paidAt: Date | null;
+    cancelledAt: Date | null;
+    recurring: boolean;
     note: string | null;
   },
   now = new Date(),
 ): PaymentDto {
+  const amount = Number(payment.amount);
+  const paid = payment.paidAt ? amount : Number(payment.paidAmount);
   return {
     id: payment.id,
     title: payment.title,
-    amount: Number(payment.amount),
+    amount,
+    paidAmount: paid,
+    remaining: Math.max(0, amount - paid),
     dueDate: payment.dueDate.toISOString(),
-    kind: payment.kind,
+    kind: payment.kind as PaymentKind,
     status: paymentStatus(payment, now),
     paidAt: payment.paidAt ? payment.paidAt.toISOString() : null,
+    cancelledAt: payment.cancelledAt ? payment.cancelledAt.toISOString() : null,
+    recurring: payment.recurring,
     note: payment.note,
   };
 }
@@ -135,6 +174,11 @@ export interface DashboardData {
   upcoming: PaymentDto[];
   topGoal: GoalDto | null;
   hasAnyTransaction: boolean;
+  allocatedTotal: number;
+  budgetCommitted: number;
+  goalCommitted: number;
+  availableBalance: number;
+  activeBudgets: number;
 }
 
 export async function getDashboardData(userId: string): Promise<DashboardData> {
@@ -143,7 +187,7 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
   const months = lastJalaliMonths(12, now);
   const firstMonth = months[0] ?? current;
 
-  const [transactions, lifetime, payments, goals] = await Promise.all([
+  const [transactions, lifetime, payments, goals, wallet] = await Promise.all([
     prisma.transaction.findMany({
       where: {
         userId,
@@ -159,11 +203,12 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
       _count: { _all: true },
     }),
     prisma.payment.findMany({
-      where: { userId, paidAt: null },
+      where: { userId, paidAt: null, cancelledAt: null },
       orderBy: { dueDate: "asc" },
       take: 4,
     }),
     prisma.goal.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
+    getWalletSnapshot(userId),
   ]);
 
   const mapped = transactions.map((tx) => ({
@@ -215,7 +260,12 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
         progress: ratio(Number(goals[0].savedAmount), Number(goals[0].targetAmount)),
         color: goals[0].color,
         targetDate: goals[0].targetDate ? goals[0].targetDate.toISOString() : null,
+        status: goals[0].status,
+        priority: goals[0].priority,
+        monthlyTarget: goals[0].monthlyTarget ? Number(goals[0].monthlyTarget) : null,
+        description: goals[0].description,
         createdAt: goals[0].createdAt.toISOString(),
+        contributions: [],
       }
     : null;
 
@@ -234,6 +284,11 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
     upcoming: payments.map((p) => toPaymentDto(p, now)),
     topGoal,
     hasAnyTransaction: totalCount > 0,
+    allocatedTotal: wallet.allocated,
+    budgetCommitted: wallet.budgetCommitted,
+    goalCommitted: wallet.goalCommitted,
+    availableBalance: wallet.available,
+    activeBudgets: wallet.activeBudgets,
   };
 }
 
@@ -304,7 +359,7 @@ export async function getTransactions(
       : {}),
   };
 
-  const [rows, total] = await Promise.all([
+  const [rows, total, categoryMap] = await Promise.all([
     prisma.transaction.findMany({
       where,
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
@@ -312,18 +367,26 @@ export async function getTransactions(
       take: PAGE_SIZE,
     }),
     prisma.transaction.count({ where }),
+    getCategoryMap(userId),
   ]);
 
   return {
-    rows: rows.map((tx) => ({
-      id: tx.id,
-      title: tx.title,
-      amount: Number(tx.amount),
-      type: tx.type,
-      category: tx.category,
-      date: tx.date.toISOString(),
-      note: tx.note,
-    })),
+    rows: rows.map((tx) => {
+      const meta = resolveCategory(categoryMap, tx.category);
+      return {
+        id: tx.id,
+        title: tx.title,
+        amount: Number(tx.amount),
+        type: tx.type,
+        category: tx.category,
+        categoryLabel: meta.label,
+        categoryColor: meta.color,
+        categoryIcon: meta.icon,
+        budgetId: tx.budgetId,
+        date: tx.date.toISOString(),
+        note: tx.note,
+      };
+    }),
     total,
     page,
     pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),
@@ -350,7 +413,8 @@ export async function getPayments(userId: string): Promise<PaymentDto[]> {
 export async function getGoals(userId: string): Promise<GoalDto[]> {
   const rows = await prisma.goal.findMany({
     where: { userId },
-    orderBy: [{ createdAt: "asc" }],
+    orderBy: [{ status: "asc" }, { priority: "asc" }, { createdAt: "asc" }],
+    include: { contributions: { orderBy: { date: "desc" } } },
   });
   return rows.map((goal) => {
     const target = Number(goal.targetAmount);
@@ -363,7 +427,18 @@ export async function getGoals(userId: string): Promise<GoalDto[]> {
       progress: ratio(saved, target),
       color: goal.color,
       targetDate: goal.targetDate ? goal.targetDate.toISOString() : null,
+      status: goal.status,
+      priority: goal.priority,
+      monthlyTarget: goal.monthlyTarget ? Number(goal.monthlyTarget) : null,
+      description: goal.description,
       createdAt: goal.createdAt.toISOString(),
+      contributions: goal.contributions.map((contribution) => ({
+        id: contribution.id,
+        amount: Number(contribution.amount),
+        direction: contribution.direction,
+        date: contribution.date.toISOString(),
+        note: contribution.note,
+      })),
     };
   });
 }
@@ -372,78 +447,40 @@ export async function getGoals(userId: string): Promise<GoalDto[]> {
 /* Budgets                                                                     */
 /* -------------------------------------------------------------------------- */
 
-export interface BudgetRow {
-  id: string;
-  category: string;
-  label: string;
-  color: string;
-  limitAmount: number;
-  spent: number;
-  percent: number;
-}
+export type BudgetRow = EnvelopeRow;
 
 export interface BudgetsData {
   monthLabel: string;
-  monthKey: string;
   rows: BudgetRow[];
-  totalLimit: number;
+  totalAllocated: number;
   totalSpent: number;
-  unbudgetedSpend: number;
+  totalRemaining: number;
+  balance: number;
+  available: number;
+  goalCommitted: number;
+  categoryOptions: CategoryOption[];
+  overspent: number;
+  warning: number;
 }
 
 export async function getBudgets(userId: string): Promise<BudgetsData> {
-  const now = new Date();
-  const current = currentMonthSlot(now);
-
-  const [budgets, spend] = await Promise.all([
-    prisma.budget.findMany({
-      where: { userId, month: current.key },
-      orderBy: { createdAt: "asc" },
-    }),
-    prisma.transaction.groupBy({
-      by: ["category"],
-      where: {
-        userId,
-        type: "EXPENSE",
-        date: { gte: current.startsAt, lt: current.endsAt },
-      },
-      _sum: { amount: true },
-    }),
-  ]);
-
-  const spendByCategory = new Map<string, number>();
-  for (const row of spend) {
-    spendByCategory.set(row.category, Number(row._sum.amount ?? 0));
-  }
-
-  const budgetedCategories = new Set(budgets.map((b) => b.category));
-  const rows: BudgetRow[] = budgets.map((budget) => {
-    const meta = categoryMeta(budget.category);
-    const limitAmount = Number(budget.limitAmount);
-    const spent = spendByCategory.get(budget.category) ?? 0;
-    return {
-      id: budget.id,
-      category: budget.category,
-      label: meta.label,
-      color: meta.color,
-      limitAmount,
-      spent,
-      percent: ratio(spent, limitAmount),
-    };
-  });
-
-  let unbudgetedSpend = 0;
-  for (const [category, amount] of spendByCategory) {
-    if (!budgetedCategories.has(category)) unbudgetedSpend += amount;
-  }
+  const data = await loadEnvelopeData(userId);
+  const label = currentMonthSlot(new Date()).label;
 
   return {
-    monthLabel: current.label,
-    monthKey: current.key,
-    rows,
-    totalLimit: rows.reduce((acc, row) => acc + row.limitAmount, 0),
-    totalSpent: rows.reduce((acc, row) => acc + row.spent, 0),
-    unbudgetedSpend,
+    monthLabel: label,
+    rows: data.rows,
+    totalAllocated: data.totalAllocated,
+    totalSpent: data.totalSpent,
+    totalRemaining: data.totalRemaining,
+    balance: data.balance,
+    available: data.available,
+    goalCommitted: data.goalCommitted,
+    categoryOptions: [...data.categoryOptions.values()],
+    overspent: data.rows.filter((row) => row.remaining < 0).length,
+    warning: data.rows.filter(
+      (row) => row.remaining >= 0 && row.allocated > 0 && row.percent >= 80,
+    ).length,
   };
 }
 
@@ -535,9 +572,15 @@ export interface ReportsData {
   hasData: boolean;
 }
 
-export async function getReports(userId: string): Promise<ReportsData> {
+export async function getReports(
+  userId: string,
+  historyMonths = 12,
+): Promise<ReportsData> {
   const now = new Date();
-  const months = lastJalaliMonths(12, now);
+  const months = lastJalaliMonths(
+    Math.max(2, Math.min(historyMonths, 12)),
+    now,
+  );
   const first = months[0] ?? currentMonthSlot(now);
   const current = currentMonthSlot(now);
 
@@ -592,7 +635,7 @@ export async function getNotifications(userId: string): Promise<NotificationItem
 
   const [payments, goals, currentIncome, previousIncome, covered] = await Promise.all([
     prisma.payment.findMany({
-      where: { userId, paidAt: null },
+      where: { userId, paidAt: null, cancelledAt: null },
       orderBy: { dueDate: "asc" },
       take: 8,
     }),

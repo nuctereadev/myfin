@@ -10,6 +10,8 @@ const PROTECTED_PREFIXES = [
   "/investments",
   "/reports",
   "/settings",
+  "/billing",
+  "/admin",
 ];
 
 const AUTH_PATHS = ["/login", "/register"];

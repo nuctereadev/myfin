@@ -87,6 +87,36 @@ export type Goal = Prisma.GoalModel
  */
 export type Budget = Prisma.BudgetModel
 /**
+ * Model Category
+ * 
+ */
+export type Category = Prisma.CategoryModel
+/**
+ * Model Subscription
+ * 
+ */
+export type Subscription = Prisma.SubscriptionModel
+/**
+ * Model SubscriptionEvent
+ * 
+ */
+export type SubscriptionEvent = Prisma.SubscriptionEventModel
+/**
+ * Model GoalContribution
+ * 
+ */
+export type GoalContribution = Prisma.GoalContributionModel
+/**
+ * Model BudgetTransfer
+ * 
+ */
+export type BudgetTransfer = Prisma.BudgetTransferModel
+/**
+ * Model AuditLog
+ * 
+ */
+export type AuditLog = Prisma.AuditLogModel
+/**
  * Model Investment
  * 
  */

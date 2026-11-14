@@ -46,7 +46,24 @@ export const auth = betterAuth({
     expiresIn: 60 * 60 * 24 * 30,
     updateAge: 60 * 60 * 24,
   },
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 20,
+  },
   databaseHooks: {
+    session: {
+      create: {
+        before: async (session) => {
+          const user = await prisma.user.findUnique({
+            where: { id: session.userId },
+            select: { status: true },
+          });
+          if (!user || user.status !== "ACTIVE") return false;
+          return { data: session };
+        },
+      },
+    },
     user: {
       create: {
         after: async (user) => {

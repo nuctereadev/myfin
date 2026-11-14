@@ -2,10 +2,11 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { Ban, Check, CreditCard, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { useModal } from "@/components/modals/ModalProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import {
+  cancelPayment,
   deletePayment,
   markPaymentPaid,
   markPaymentUnpaid,
@@ -32,30 +33,78 @@ export function PaymentActions({ payment }: { payment: PaymentDto }) {
     });
   }
 
+  const settled = payment.status === "PAID";
+  const cancelled = payment.status === "CANCELLED";
+
   return (
     <div className="tacts">
-      {payment.status === "PAID" ? (
+      {cancelled ? null : settled ? (
         <button
           type="button"
           className="tact"
           title="لغو تسویه"
           aria-label="لغو تسویه"
           disabled={pending}
-          onClick={() => run(() => markPaymentUnpaid(payment.id), "تسویه لغو شد")}
+          onClick={() =>
+            open({
+              kind: "delete",
+              data: {
+                title: "لغو تسویه پرداخت",
+                message: `تسویه «${payment.title}» لغو شود؟ تراکنش‌های ثبت‌شده بابت این پرداخت حذف می‌شوند.`,
+                run: () => markPaymentUnpaid(payment.id),
+              },
+            })
+          }
         >
           <RotateCcw />
         </button>
       ) : (
-        <button
-          type="button"
-          className="tact"
-          title="تسویه شد"
-          aria-label="تسویه شد"
-          disabled={pending}
-          onClick={() => run(() => markPaymentPaid(payment.id), "پرداخت تسویه شد")}
-        >
-          <Check />
-        </button>
+        <>
+          <button
+            type="button"
+            className="tact"
+            title={payment.paidAmount > 0 ? "ادامه پرداخت" : "پرداخت"}
+            aria-label="پرداخت"
+            disabled={pending}
+            onClick={() =>
+              open({
+                kind: "pay",
+                data: {
+                  id: payment.id,
+                  title: payment.title,
+                  amount: payment.amount,
+                  paidAmount: payment.paidAmount,
+                  remaining: payment.remaining,
+                },
+              })
+            }
+          >
+            <CreditCard />
+          </button>
+          {payment.paidAmount === 0 ? (
+            <button
+              type="button"
+              className="tact"
+              title="تسویه کامل"
+              aria-label="تسویه کامل"
+              disabled={pending}
+              onClick={() => run(() => markPaymentPaid(payment.id), "پرداخت تسویه شد")}
+            >
+              <Check />
+              <span className="sr-only">تسویه</span>
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="tact"
+            title="لغو پرداخت"
+            aria-label="لغو پرداخت"
+            disabled={pending}
+            onClick={() => run(() => cancelPayment(payment.id), "پرداخت لغو شد")}
+          >
+            <Ban />
+          </button>
+        </>
       )}
 
       <button
@@ -72,6 +121,7 @@ export function PaymentActions({ payment }: { payment: PaymentDto }) {
               amount: payment.amount,
               dueDate: toISODateInput(new Date(payment.dueDate)),
               kind: payment.kind,
+              recurring: payment.recurring,
               note: payment.note,
             },
           })
@@ -91,8 +141,8 @@ export function PaymentActions({ payment }: { payment: PaymentDto }) {
             data: {
               title: "حذف پرداخت",
               message: `پرداخت «${payment.title}» حذف شود؟ ${
-                payment.status === "PAID"
-                  ? "هزینه ثبت‌شده بابت تسویه آن هم حذف خواهد شد."
+                payment.paidAmount > 0
+                  ? "تراکنش‌های ثبت‌شده بابت تسویه آن هم حذف خواهند شد."
                   : ""
               }`,
               run: () => deletePayment(payment.id),

@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Crown,
   LogOut,
+  ShieldCheck,
   Menu,
   Settings,
   User as UserIcon,
@@ -37,11 +38,13 @@ export interface ShellPreferences {
 
 export function AppShell({
   user,
+  plan,
   preferences,
   notifications,
   children,
 }: {
-  user: { name: string; email: string };
+  user: { name: string; email: string; role: "USER" | "ADMIN" | "SUPER_ADMIN" };
+  plan: "FREE" | "PRO";
   preferences: ShellPreferences;
   notifications: ShellNotification[];
   children: ReactNode;
@@ -121,6 +124,12 @@ export function AppShell({
           <div className="gap" />
 
           <nav className="nav">
+            {user.role !== "USER" ? (
+              <Link href="/admin" className={isActive("/admin") ? "on" : undefined}>
+                <ShieldCheck />
+                پنل مدیریت
+              </Link>
+            ) : null}
             <Link
               href="/settings"
               className={isActive("/settings") ? "on" : undefined}
@@ -134,11 +143,11 @@ export function AppShell({
             </button>
           </nav>
 
-          <div className="pro">
+          <Link className="pro" href="/billing">
             <Crown />
-            <b>نسخه حرفه‌ای</b>
-            <small>به زودی...</small>
-          </div>
+            <b>{plan === "PRO" ? "اشتراک حرفه‌ای فعال" : "ارتقا به حرفه‌ای"}</b>
+            <small>{plan === "PRO" ? "مدیریت اشتراک" : "امکانات بیشتر و نامحدود"}</small>
+          </Link>
         </aside>
 
         <div

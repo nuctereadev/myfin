@@ -20,6 +20,7 @@ const FILTERS = [
   { key: "all", label: "همه" },
   { key: "upcoming", label: "پیش رو" },
   { key: "overdue", label: "سررسید گذشته" },
+  { key: "partial", label: "پرداخت جزئی" },
   { key: "paid", label: "تسویه شده" },
 ] as const;
 
@@ -27,28 +28,73 @@ type FilterKey = (typeof FILTERS)[number]["key"];
 
 const STATUS_LABEL: Record<PaymentStatus, string> = {
   UPCOMING: "پیش رو",
+  DUE_SOON: "نزدیک سررسید",
   OVERDUE: "سررسید گذشته",
+  PARTIAL: "پرداخت جزئی",
   PAID: "تسویه شده",
+  CANCELLED: "لغو شده",
 };
 
 const EMPTY_TEXT: Record<FilterKey, { title: string; description: string }> = {
   all: {
     title: "هیچ پرداختی ثبت نشده است",
-    description: "قبض‌ها و بدهی‌هایت را ثبت کن تا سررسیدها را از دست ندهی.",
+    description: "قبض‌ها، اقساط و بدهی‌هایت را ثبت کن تا سررسیدها را از دست ندهی.",
   },
   upcoming: {
     title: "پرداخت پیش‌رویی نداری",
-    description: "همه پرداخت‌های تسویه‌نشده در این بخش نمایش داده می‌شوند.",
+    description: "پرداخت‌های تسویه‌نشده و نزدیک سررسید اینجا نمایش داده می‌شوند.",
   },
   overdue: {
     title: "پرداخت سررسیدگذشته‌ای نداری",
     description: "پرداخت‌هایی که از تاریخ سررسید گذشته‌اند اینجا هشدار می‌دهند.",
+  },
+  partial: {
+    title: "پرداخت جزئی نداری",
+    description: "پرداخت‌هایی که بخشی از مبلغشان تسویه شده اینجا دیده می‌شوند.",
   },
   paid: {
     title: "پرداخت تسویه‌شده‌ای نداری",
     description: "با تسویه هر پرداخت، یک هزینه واقعی ثبت و در این بخش نمایش داده می‌شود.",
   },
 };
+
+function statusColor(status: PaymentStatus): string {
+  switch (status) {
+    case "PAID":
+      return "#10B981";
+    case "OVERDUE":
+      return "#F05270";
+    case "DUE_SOON":
+    case "PARTIAL":
+      return "#F5A524";
+    case "CANCELLED":
+      return "#78839B";
+    default:
+      return "#2563EB";
+  }
+}
+
+function statusPill(status: PaymentStatus): string {
+  switch (status) {
+    case "PAID":
+      return "g";
+    case "OVERDUE":
+      return "r";
+    case "DUE_SOON":
+    case "PARTIAL":
+      return "n";
+    default:
+      return "b";
+  }
+}
+
+function matchesFilter(payment: { status: PaymentStatus }, filter: FilterKey) {
+  if (filter === "all") return true;
+  if (filter === "upcoming") {
+    return payment.status === "UPCOMING" || payment.status === "DUE_SOON";
+  }
+  return payment.status === filter.toUpperCase();
+}
 
 export default async function PaymentsPage({
   searchParams,
@@ -66,13 +112,12 @@ export default async function PaymentsPage({
   const currency = preferences.currency;
   const unit = currencyLabel(currency);
 
-  const visible =
-    filter === "all"
-      ? payments
-      : payments.filter((payment) => payment.status === filter.toUpperCase());
+  const visible = payments.filter((payment) => matchesFilter(payment, filter));
 
-  const unpaid = payments.filter((payment) => payment.status !== "PAID");
-  const unpaidTotal = unpaid.reduce((acc, payment) => acc + payment.amount, 0);
+  const unpaid = payments.filter(
+    (payment) => payment.status !== "PAID" && payment.status !== "CANCELLED",
+  );
+  const unpaidTotal = unpaid.reduce((acc, payment) => acc + payment.remaining, 0);
   const overdueCount = payments.filter((payment) => payment.status === "OVERDUE").length;
 
   return (
@@ -82,7 +127,7 @@ export default async function PaymentsPage({
         subtitle={
           payments.length === 0
             ? "هنوز پرداختی ثبت نکرده‌ای"
-            : `${fa(unpaid.length)} پرداخت تسویه‌نشده • ${formatMoney(unpaidTotal, currency)} ${unit} در انتظار پرداخت`
+            : `${fa(unpaid.length)} پرداخت تسویه‌نشده • ${formatMoney(unpaidTotal, currency)} ${unit} مانده`
         }
         actions={
           <OpenModalButton state={{ kind: "payment" }}>
@@ -139,33 +184,29 @@ export default async function PaymentsPage({
       ) : (
         <div className="g3">
           {visible.map((payment) => {
-            const isPaid = payment.status === "PAID";
-            const color = isPaid
-              ? "#10B981"
-              : payment.status === "OVERDUE"
-                ? "#F05270"
-                : "#2563EB";
+            const color = statusColor(payment.status);
             return (
               <article className="card" key={payment.id}>
                 <div className="spread" style={{ alignItems: "flex-start" }}>
                   <div className="row">
                     <span className="ic" style={{ ["--c" as string]: color }}>
                       <NamedIcon
-                        name={payment.kind === "DEBT" ? "HandCoins" : "ReceiptText"}
+                        name={
+                          payment.kind === "DEBT" || payment.kind === "INSTALLMENT"
+                            ? "HandCoins"
+                            : "ReceiptText"
+                        }
                       />
                     </span>
                     <div>
                       <b>{payment.title}</b>
                       <small style={{ display: "block" }}>
                         {PAYMENT_KINDS[payment.kind].label}
+                        {payment.recurring ? " • تکرارشونده" : ""}
                       </small>
                     </div>
                   </div>
-                  <span
-                    className={`pill ${
-                      isPaid ? "g" : payment.status === "OVERDUE" ? "r" : "b"
-                    }`}
-                  >
+                  <span className={`pill ${statusPill(payment.status)}`}>
                     {STATUS_LABEL[payment.status]}
                   </span>
                 </div>
@@ -175,18 +216,34 @@ export default async function PaymentsPage({
                 <div className="spread">
                   <div>
                     <b style={{ fontSize: 20 }}>
-                      {formatMoney(payment.amount, currency)}
+                      {formatMoney(payment.remaining, currency)}
                     </b>{" "}
-                    <small>{unit}</small>
+                    <small>مانده از {formatMoney(payment.amount, currency)}</small>
                   </div>
                   <small>{formatJalali(payment.dueDate)}</small>
                 </div>
 
+                {payment.paidAmount > 0 && payment.status !== "PAID" ? (
+                  <div className="bar" style={{ marginTop: 8 }}>
+                    <i
+                      style={{
+                        ["--w" as string]: `${
+                          payment.amount > 0
+                            ? Math.min(100, (payment.paidAmount / payment.amount) * 100)
+                            : 0
+                        }%`,
+                      }}
+                    />
+                  </div>
+                ) : null}
+
                 <div className="spread" style={{ marginTop: 8 }}>
                   <small className="muted">
-                    {isPaid
+                    {payment.status === "PAID"
                       ? `تسویه شده در ${formatJalali(payment.paidAt ?? payment.dueDate)}`
-                      : `سررسید: ${relativeDueLabel(new Date(payment.dueDate))}`}
+                      : payment.status === "CANCELLED"
+                        ? "این پرداخت لغو شده است"
+                        : `سررسید: ${relativeDueLabel(new Date(payment.dueDate))}`}
                   </small>
                   <PaymentActions payment={payment} />
                 </div>

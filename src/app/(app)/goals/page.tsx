@@ -15,7 +15,10 @@ export const metadata: Metadata = {
 export default async function GoalsPage() {
   const { user, preferences } = await requireUser();
   const goals = await getGoals(user.id);
-  const completed = goals.filter((goal) => goal.savedAmount >= goal.targetAmount).length;
+  const completed = goals.filter(
+    (goal) => goal.status === "COMPLETED" || goal.savedAmount >= goal.targetAmount,
+  ).length;
+  const active = goals.filter((goal) => goal.status === "ACTIVE").length;
 
   return (
     <div>
@@ -24,7 +27,7 @@ export default async function GoalsPage() {
         subtitle={
           goals.length === 0
             ? "هنوز هدفی نساخته‌ای"
-            : `${fa(goals.length)} هدف • ${fa(completed)} تکمیل‌شده`
+            : `${fa(active)} هدف فعال • ${fa(completed)} تکمیل‌شده`
         }
         actions={
           <OpenModalButton state={{ kind: "goal" }}>

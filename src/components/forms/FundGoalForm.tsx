@@ -33,12 +33,17 @@ export function FundGoalForm({
     const payload = {
       goalId: data.goalId,
       amount: toStorageAmount(parseAmountInput(amount), currency),
+      direction: data.direction ?? "DEPOSIT",
     };
 
     startTransition(async () => {
       const result = await addGoalFunds(payload);
       if (result.ok) {
-        toast("پس‌انداز هدف ثبت شد");
+        toast(
+          data.direction === "WITHDRAW"
+            ? "برداشت از هدف ثبت شد"
+            : "پس‌انداز هدف ثبت شد",
+        );
         onDone();
         return;
       }
@@ -51,7 +56,15 @@ export function FundGoalForm({
     <form onSubmit={submit} noValidate>
       <div className="alert ok" style={{ marginBottom: 4 }}>
         <span>
-          باقی‌مانده تا «{data.title}»: {formatMoney(data.remaining, currency)} تومان
+          {data.direction === "WITHDRAW"
+            ? `پس‌انداز قابل برداشت «${data.title}»: ${formatMoney(
+                data.saved ?? 0,
+                currency,
+              )} تومان`
+            : `باقی‌مانده تا «${data.title}»: ${formatMoney(
+                data.remaining,
+                currency,
+              )} تومان`}
         </span>
       </div>
 
@@ -68,7 +81,7 @@ export function FundGoalForm({
 
       <button type="submit" className="btn" disabled={pending}>
         {pending ? <span className="spinner" /> : null}
-        ثبت پس‌انداز
+        {data.direction === "WITHDRAW" ? "ثبت برداشت" : "ثبت پس‌انداز"}
       </button>
     </form>
   );

@@ -31,6 +31,11 @@ export function GoalForm({
   );
   const [targetDate, setTargetDate] = useState(initial?.targetDate ?? "");
   const [color, setColor] = useState(initial?.color ?? GOAL_COLORS[0]);
+  const [monthlyTarget, setMonthlyTarget] = useState(
+    initial?.monthlyTarget ? toDisplayInput(initial.monthlyTarget, currency) : "",
+  );
+  const [priority, setPriority] = useState(initial?.priority ?? 2);
+  const [description, setDescription] = useState(initial?.description ?? "");
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -42,6 +47,11 @@ export function GoalForm({
       targetAmount: toStorageAmount(parseAmountInput(targetAmount), currency),
       targetDate: targetDate || undefined,
       color,
+      monthlyTarget: monthlyTarget
+        ? toStorageAmount(parseAmountInput(monthlyTarget), currency)
+        : undefined,
+      priority,
+      description,
     };
 
     startTransition(async () => {
@@ -90,6 +100,44 @@ export function GoalForm({
           onChange={setTargetDate}
           allowClear
           placeholder="بدون تاریخ هدف"
+        />
+      </Field>
+
+      <Field
+        label="پس‌انداز ماهانه هدف (اختیاری)"
+        htmlFor="goal-monthly"
+        error={errors.monthlyTarget}
+        hint="برای تخمین زمان رسیدن به هدف استفاده می‌شود."
+      >
+        <AmountInput
+          id="goal-monthly"
+          value={monthlyTarget}
+          onChange={setMonthlyTarget}
+        />
+      </Field>
+
+      <Field label="اولویت" htmlFor="goal-priority" error={errors.priority}>
+        <select
+          id="goal-priority"
+          value={priority}
+          onChange={(event) => setPriority(Number(event.target.value))}
+        >
+          <option value={1}>بالا</option>
+          <option value={2}>متوسط</option>
+          <option value={3}>پایین</option>
+        </select>
+      </Field>
+
+      <Field
+        label="توضیحات (اختیاری)"
+        htmlFor="goal-description"
+        error={errors.description}
+      >
+        <textarea
+          id="goal-description"
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          rows={2}
         />
       </Field>
 

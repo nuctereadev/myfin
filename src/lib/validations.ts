@@ -83,8 +83,21 @@ export const paymentSchema = z.object({
   title: requiredText("عنوان پرداخت", 80),
   amount: money("مبلغ را وارد کنید"),
   dueDate: dateInput("سررسید"),
-  kind: z.enum(["BILL", "DEBT"]),
+  kind: z.enum([
+    "BILL",
+    "DEBT",
+    "INSTALLMENT",
+    "SUBSCRIPTION",
+    "RECEIVABLE",
+  ]),
+  recurring: z.boolean().optional(),
   note: optionalText(300),
+});
+
+export const paymentPaySchema = z.object({
+  id: z.string().min(1),
+  amount: money("مبلغ پرداخت را وارد کنید"),
+  note: optionalText(200),
 });
 
 export const goalSchema = z.object({
@@ -99,18 +112,76 @@ export const goalSchema = z.object({
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, "رنگ معتبر نیست")
     .optional(),
+  monthlyTarget: z
+    .any()
+    .optional()
+    .transform((value) => {
+      if (value === undefined || value === null || value === "") return undefined;
+      const parsed = parseAmountInput(value);
+      return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : undefined;
+    }),
+  priority: z.coerce.number().int().min(1).max(3).optional(),
+  description: optionalText(500),
 });
 
 export const goalFundSchema = z.object({
   goalId: z.string().min(1),
   amount: money("مبلغ را وارد کنید"),
+  direction: z.enum(["DEPOSIT", "WITHDRAW"]).optional(),
+  note: optionalText(200),
+});
+
+export const goalStatusSchema = z.object({
+  id: z.string().min(1),
+  status: z.enum(["ACTIVE", "COMPLETED", "PAUSED", "ARCHIVED"]),
 });
 
 export const budgetSchema = z.object({
-  category: z.enum(EXPENSE_CATEGORIES as [string, ...string[]], {
-    message: "دسته‌بندی را انتخاب کنید",
-  }),
+  category: requiredText("دسته‌بندی", 60),
   limitAmount: money("سقف بودجه را وارد کنید"),
+  allocatedAmount: z
+    .any()
+    .optional()
+    .transform((value) => {
+      if (value === undefined || value === null || value === "") return 0;
+      const parsed = parseAmountInput(value);
+      return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : 0;
+    }),
+  periodType: z.enum(["WEEKLY", "MONTHLY", "YEARLY"]).optional(),
+  rollover: z.boolean().optional(),
+  isRecurring: z.boolean().optional(),
+  note: optionalText(300),
+});
+
+export const budgetTransferSchema = z.object({
+  fromBudgetId: z.string().min(1),
+  toBudgetId: z.string().min(1),
+  amount: money("مبلغ انتقال را وارد کنید"),
+  note: optionalText(200),
+});
+
+export const categorySchema = z.object({
+  name: requiredText("نام دسته", 40),
+  icon: z.string().trim().max(40).optional(),
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, "رنگ معتبر نیست")
+    .optional(),
+  type: z.enum(["INCOME", "EXPENSE"]),
+});
+
+export const adminUserSchema = z.object({
+  userId: z.string().min(1),
+  action: z.enum([
+    "ACTIVATE",
+    "SUSPEND",
+    "GRANT_PRO",
+    "REVOKE_PRO",
+    "SET_ROLE",
+  ]),
+  role: z.enum(["USER", "ADMIN", "SUPER_ADMIN"]).optional(),
+  days: z.coerce.number().int().min(1).max(3650).optional(),
+  note: optionalText(200),
 });
 
 export const investmentSchema = z.object({

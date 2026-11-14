@@ -60,6 +60,12 @@ export const ModelName = {
   Payment: 'Payment',
   Goal: 'Goal',
   Budget: 'Budget',
+  Category: 'Category',
+  Subscription: 'Subscription',
+  SubscriptionEvent: 'SubscriptionEvent',
+  GoalContribution: 'GoalContribution',
+  BudgetTransfer: 'BudgetTransfer',
+  AuditLog: 'AuditLog',
   Investment: 'Investment'
 } as const
 
@@ -86,7 +92,9 @@ export const UserScalarFieldEnum = {
   emailVerified: 'emailVerified',
   image: 'image',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  role: 'role',
+  status: 'status'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -163,6 +171,7 @@ export const TransactionScalarFieldEnum = {
   date: 'date',
   note: 'note',
   paymentId: 'paymentId',
+  budgetId: 'budgetId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -178,6 +187,9 @@ export const PaymentScalarFieldEnum = {
   dueDate: 'dueDate',
   kind: 'kind',
   paidAt: 'paidAt',
+  paidAmount: 'paidAmount',
+  cancelledAt: 'cancelledAt',
+  recurring: 'recurring',
   note: 'note',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -194,6 +206,11 @@ export const GoalScalarFieldEnum = {
   savedAmount: 'savedAmount',
   targetDate: 'targetDate',
   color: 'color',
+  status: 'status',
+  priority: 'priority',
+  monthlyTarget: 'monthlyTarget',
+  description: 'description',
+  archivedAt: 'archivedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -206,12 +223,107 @@ export const BudgetScalarFieldEnum = {
   userId: 'userId',
   category: 'category',
   limitAmount: 'limitAmount',
+  allocatedAmount: 'allocatedAmount',
   month: 'month',
+  periodType: 'periodType',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  rollover: 'rollover',
+  isRecurring: 'isRecurring',
+  note: 'note',
+  archivedAt: 'archivedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type BudgetScalarFieldEnum = (typeof BudgetScalarFieldEnum)[keyof typeof BudgetScalarFieldEnum]
+
+
+export const CategoryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  icon: 'icon',
+  color: 'color',
+  type: 'type',
+  createdAt: 'createdAt'
+} as const
+
+export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
+
+
+export const SubscriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  plan: 'plan',
+  status: 'status',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  source: 'source',
+  note: 'note',
+  createdBy: 'createdBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SubscriptionScalarFieldEnum = (typeof SubscriptionScalarFieldEnum)[keyof typeof SubscriptionScalarFieldEnum]
+
+
+export const SubscriptionEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  subscriptionId: 'subscriptionId',
+  actorId: 'actorId',
+  action: 'action',
+  plan: 'plan',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type SubscriptionEventScalarFieldEnum = (typeof SubscriptionEventScalarFieldEnum)[keyof typeof SubscriptionEventScalarFieldEnum]
+
+
+export const GoalContributionScalarFieldEnum = {
+  id: 'id',
+  goalId: 'goalId',
+  userId: 'userId',
+  amount: 'amount',
+  direction: 'direction',
+  note: 'note',
+  date: 'date',
+  createdAt: 'createdAt'
+} as const
+
+export type GoalContributionScalarFieldEnum = (typeof GoalContributionScalarFieldEnum)[keyof typeof GoalContributionScalarFieldEnum]
+
+
+export const BudgetTransferScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  fromBudgetId: 'fromBudgetId',
+  toBudgetId: 'toBudgetId',
+  amount: 'amount',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type BudgetTransferScalarFieldEnum = (typeof BudgetTransferScalarFieldEnum)[keyof typeof BudgetTransferScalarFieldEnum]
+
+
+export const AuditLogScalarFieldEnum = {
+  id: 'id',
+  actorId: 'actorId',
+  actorEmail: 'actorEmail',
+  action: 'action',
+  targetType: 'targetType',
+  targetId: 'targetId',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
 
 
 export const InvestmentScalarFieldEnum = {
@@ -238,6 +350,14 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -252,4 +372,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
