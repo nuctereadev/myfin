@@ -1,7 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { adminUpdateUser } from "@/lib/admin-actions";
 import { useToast } from "@/components/providers/ToastProvider";
 
@@ -24,13 +31,68 @@ export function AdminUserActions({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [days, setDays] = useState(30);
+  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [panelPos, setPanelPos] = useState({ top: 8, left: 8 });
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function placePanel() {
+      const rect = triggerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const panelWidth = 272;
+      const panelHeight = 300;
+      const gap = 8;
+      const left = Math.min(
+        Math.max(gap, rect.right - panelWidth),
+        window.innerWidth - panelWidth - gap,
+      );
+      const top = Math.max(
+        gap,
+        Math.min(rect.bottom + 6, window.innerHeight - panelHeight - gap),
+      );
+      setPanelPos({ top, left });
+    }
+
+    function onPointerDown(event: PointerEvent) {
+      const target = event.target as Node | null;
+      if (target && triggerRef.current?.contains(target)) return;
+      if (target instanceof Element && target.closest(".admin-menu")) return;
+      setOpen(false);
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+
+    placePanel();
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", placePanel);
+    window.addEventListener("scroll", placePanel, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", placePanel);
+      window.removeEventListener("scroll", placePanel, true);
+    };
+  }, [open]);
 
   function run(input: Parameters<typeof adminUpdateUser>[0], message: string) {
     startTransition(async () => {
       try {
         const result = await adminUpdateUser(input);
         toast(result.ok ? message : result.error, result.ok ? "success" : "error");
-        if (result.ok) router.refresh();
+        if (result.ok) {
+          setOpen(false);
+          router.refresh();
+        }
       } catch (error) {
         console.error(error);
         const stale = error instanceof Error && /Server Action/i.test(error.message);
@@ -61,75 +123,126 @@ export function AdminUserActions({
   }
 
   return (
-    <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+    <>
       <button
+        ref={triggerRef}
         type="button"
-        className="btn sm ghost"
-        disabled={pending || (isSelf && status === "ACTIVE")}
-        onClick={toggleStatus}
+        className="btn sm ghost admin-menu-trigger"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
       >
-        {status === "ACTIVE" ? "تعلیق" : "فعال‌سازی"}
+        <SlidersHorizontal size={15} />
+        مدیریت
+        <ChevronDown size={14} />
       </button>
 
-      {isPro ? (
-        <button
-          type="button"
-          className="btn sm ghost"
-          disabled={pending}
-          onClick={() =>
-            run({ userId, action: "REVOKE_PRO" }, "دسترسی حرفه‌ای لغو شد")
-          }
-        >
-          لغو Pro
-        </button>
-      ) : (
-        <span className="row" style={{ gap: 4 }}>
-          <select
-            aria-label="مدت اشتراک"
-            value={days}
-            onChange={(event) => setDays(Number(event.target.value))}
-            style={{ width: 90 }}
-          >
-            <option value={30}>۳۰ روز</option>
-            <option value={90}>۹۰ روز</option>
-            <option value={180}>۱۸۰ روز</option>
-            <option value={365}>۳۶۵ روز</option>
-          </select>
-          <button
-            type="button"
-            className="btn sm"
-            disabled={pending}
-            onClick={() =>
-              run({ userId, action: "GRANT_PRO", days }, "اشتراک حرفه‌ای فعال شد")
-            }
-          >
-            اعطای Pro
-          </button>
-        </span>
-      )}
+      {mounted && open
+        ? createPortal(
+            <div
+              className="admin-menu"
+              style={{ top: panelPos.top, left: panelPos.left }}
+              role="dialog"
+              aria-label="مدیریت حساب کاربر"
+            >
+              <div className="admin-menu-head">
+                <b>مدیریت حساب</b>
+                <button
+                  type="button"
+                  className="tact"
+                  aria-label="بستن"
+                  onClick={() => setOpen(false)}
+                >
+                  <X />
+                </button>
+              </div>
 
-      {isSuper ? (
-        <select
-          aria-label="نقش کاربر"
-          value={role}
-          disabled={pending}
-          onChange={(event) =>
-            run(
-              {
-                userId,
-                action: "SET_ROLE",
-                role: event.target.value as "USER" | "ADMIN" | "SUPER_ADMIN",
-              },
-              "نقش کاربر تغییر کرد",
-            )
-          }
-          style={{ width: 120 }}
-        >
-          <option value="USER">کاربر</option>
-          <option value="ADMIN">مدیر</option>
-          <option value="SUPER_ADMIN">مدیر ارشد</option>
-        </select>
-      ) : null}
-    </div>
+              <div className="admin-menu-section">
+                <small>وضعیت حساب</small>
+                <button
+                  type="button"
+                  className="btn sm ghost"
+                  disabled={pending || (isSelf && status === "ACTIVE")}
+                  onClick={toggleStatus}
+                >
+                  {status === "ACTIVE" ? "تعلیق حساب" : "فعال‌سازی حساب"}
+                </button>
+              </div>
+
+              <div className="admin-menu-section">
+                <small>اشتراک حرفه‌ای</small>
+                {isPro ? (
+                  <button
+                    type="button"
+                    className="btn sm ghost"
+                    disabled={pending}
+                    onClick={() =>
+                      run({ userId, action: "REVOKE_PRO" }, "دسترسی حرفه‌ای لغو شد")
+                    }
+                  >
+                    لغو Pro
+                  </button>
+                ) : (
+                  <div className="admin-pro">
+                    <select
+                      aria-label="مدت اشتراک"
+                      value={days}
+                      onChange={(event) => setDays(Number(event.target.value))}
+                      disabled={pending}
+                    >
+                      <option value={30}>۳۰ روز</option>
+                      <option value={90}>۹۰ روز</option>
+                      <option value={180}>۱۸۰ روز</option>
+                      <option value={365}>۳۶۵ روز</option>
+                    </select>
+                    <button
+                      type="button"
+                      className="btn sm"
+                      disabled={pending}
+                      onClick={() =>
+                        run(
+                          { userId, action: "GRANT_PRO", days },
+                          "اشتراک حرفه‌ای فعال شد",
+                        )
+                      }
+                    >
+                      اعطای Pro
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {isSuper ? (
+                <div className="admin-menu-section">
+                  <small>نقش کاربر</small>
+                  <select
+                    aria-label="نقش کاربر"
+                    value={role}
+                    disabled={pending}
+                    onChange={(event) =>
+                      run(
+                        {
+                          userId,
+                          action: "SET_ROLE",
+                          role: event.target.value as
+                            | "USER"
+                            | "ADMIN"
+                            | "SUPER_ADMIN",
+                        },
+                        "نقش کاربر تغییر کرد",
+                      )
+                    }
+                  >
+                    <option value="USER">کاربر</option>
+                    <option value="ADMIN">مدیر</option>
+                    <option value="SUPER_ADMIN">مدیر ارشد</option>
+                  </select>
+                </div>
+              ) : null}
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
   );
 }

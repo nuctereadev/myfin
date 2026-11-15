@@ -119,12 +119,9 @@ export default async function AdminPage({
           { label: "حرفه‌ای", value: proRows.length, color: "#6D5EF0" },
           { label: "تعلیق‌شده", value: suspended, color: "#F05270" },
         ].map((stat) => (
-          <article className="card flat" key={stat.label}>
+          <article className="card flat admin-stat" key={stat.label}>
             <small className="muted">{stat.label}</small>
-            <b
-              className="big"
-              style={{ display: "block", marginTop: 8, color: stat.color }}
-            >
+            <b className="big" style={{ color: stat.color }}>
               {stat.value.toLocaleString("fa-IR")}
             </b>
           </article>
@@ -166,7 +163,7 @@ export default async function AdminPage({
         </div>
       ) : (
         <div className="card flat" style={{ overflowX: "auto" }}>
-          <table className="tbl" style={{ minWidth: 760 }}>
+          <table className="tbl admin-table" style={{ minWidth: 640 }}>
             <thead>
               <tr>
                 <th>کاربر</th>
