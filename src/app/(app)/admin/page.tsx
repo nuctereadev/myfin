@@ -19,6 +19,18 @@ const ROLE_LABEL = {
   SUPER_ADMIN: "مدیر ارشد",
 } as const;
 
+const PLAN_LABEL = {
+  FREE: "رایگان",
+  PRO: "حرفه‌ای",
+} as const;
+
+const SUB_STATUS_LABEL = {
+  ACTIVE: { label: "فعال", tone: "g" },
+  GRACE: { label: "مهلت پرداخت", tone: "g" },
+  EXPIRED: { label: "منقضی", tone: "r" },
+  CANCELED: { label: "لغو‌شده", tone: "r" },
+} as const;
+
 export default async function AdminPage({
   searchParams,
 }: {
@@ -236,22 +248,28 @@ export default async function AdminPage({
             هنوز اشتراکی ثبت نشده است.
           </p>
         ) : (
-          <ul className="list" style={{ marginTop: 10 }}>
-            {proSubscriptions.map((item) => (
-              <li className="row" key={item.id}>
-                <div>
-                  <b>{item.user.email}</b>
-                  <small>
-                    {item.plan} — {item.status}
+          <ul className="admin-subs">
+            {proSubscriptions.map((item) => {
+              const statusText = SUB_STATUS_LABEL[item.status];
+              return (
+                <li className="admin-sub" key={item.id}>
+                  <div className="admin-sub-main">
+                    <b>{item.user.email}</b>
+                    <div className="admin-sub-tags">
+                      <span className="pill n">{PLAN_LABEL[item.plan]}</span>
+                      <span className={`pill ${statusText.tone}`}>
+                        {statusText.label}
+                      </span>
+                    </div>
+                  </div>
+                  <small className="muted admin-sub-date">
+                    {item.endsAt
+                      ? `تا ${formatJalali(item.endsAt.toISOString())}`
+                      : "بدون تاریخ پایان"}
                   </small>
-                </div>
-                <small className="muted">
-                  {item.endsAt
-                    ? `تا ${formatJalali(item.endsAt.toISOString())}`
-                    : "بدون تاریخ پایان"}
-                </small>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         )}
       </article>

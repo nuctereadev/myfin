@@ -1309,6 +1309,74 @@
     width: auto;
   }
 
+  .admin-subs {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .admin-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--b);
+    border-radius: 12px;
+    background: var(--s2);
+  }
+
+  .admin-sub-main {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    min-width: 0;
+  }
+
+  .admin-sub-main b {
+    font-size: 12.5px;
+    font-weight: 600;
+    direction: ltr;
+    unicode-bidi: isolate;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .admin-sub-tags {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .admin-sub-tags .pill {
+    padding: 0 8px;
+    font-size: 10.5px;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+
+  .admin-sub-date {
+    flex: none;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 560px) {
+    .admin-sub {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .admin-sub-main b {
+      white-space: normal;
+      word-break: break-all;
+    }
+  }
+
   .g2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
