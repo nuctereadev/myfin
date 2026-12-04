@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { nextCookies } from "better-auth/next-js";
 import { prisma } from "./db";
+import { applySignupTrial } from "./platform-settings";
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -70,6 +71,8 @@ export const auth = betterAuth({
           await prisma.userSettings.create({
             data: { userId: user.id },
           });
+          // Optional Pro trial configured in the admin panel (0 = none).
+          await applySignupTrial(user.id);
         },
       },
     },

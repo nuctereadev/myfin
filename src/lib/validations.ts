@@ -466,6 +466,7 @@ export const adminUserSchema = z.object({
     "ACTIVATE",
     "SUSPEND",
     "GRANT_PRO",
+    "EXTEND_PRO",
     "REVOKE_PRO",
     "SET_ROLE",
     "DELETE_USER",
@@ -473,6 +474,10 @@ export const adminUserSchema = z.object({
   role: z.enum(["USER", "ADMIN", "SUPER_ADMIN"]).optional(),
   days: z.coerce.number().int().min(1).max(3650).optional(),
   note: optionalText(200),
+});
+
+export const platformSettingsSchema = z.object({
+  trialDays: z.coerce.number().int().min(0).max(365),
 });
 
 export const investmentSchema = z.object({

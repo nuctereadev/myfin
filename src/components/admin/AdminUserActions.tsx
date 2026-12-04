@@ -176,16 +176,45 @@ export function AdminUserActions({
               <div className="admin-menu-section">
                 <small>اشتراک حرفه‌ای</small>
                 {isPro ? (
-                  <button
-                    type="button"
-                    className="btn sm ghost"
-                    disabled={pending}
-                    onClick={() =>
-                      run({ userId, action: "REVOKE_PRO" }, "دسترسی حرفه‌ای لغو شد")
-                    }
-                  >
-                    لغو Pro
-                  </button>
+                  <>
+                    <div className="admin-pro">
+                      <select
+                        aria-label="مدت تمدید"
+                        value={days}
+                        onChange={(event) => setDays(Number(event.target.value))}
+                        disabled={pending}
+                      >
+                        <option value={7}>۷ روز</option>
+                        <option value={30}>۳۰ روز</option>
+                        <option value={90}>۹۰ روز</option>
+                        <option value={180}>۱۸۰ روز</option>
+                        <option value={365}>۳۶۵ روز</option>
+                      </select>
+                      <button
+                        type="button"
+                        className="btn sm"
+                        disabled={pending}
+                        onClick={() =>
+                          run(
+                            { userId, action: "EXTEND_PRO", days },
+                            "اشتراک حرفه‌ای تمدید شد",
+                          )
+                        }
+                      >
+                        تمدید
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn sm ghost"
+                      disabled={pending}
+                      onClick={() =>
+                        run({ userId, action: "REVOKE_PRO" }, "دسترسی حرفه‌ای لغو شد")
+                      }
+                    >
+                      لغو Pro
+                    </button>
+                  </>
                 ) : (
                   <div className="admin-pro">
                     <select
@@ -194,6 +223,7 @@ export function AdminUserActions({
                       onChange={(event) => setDays(Number(event.target.value))}
                       disabled={pending}
                     >
+                      <option value={7}>۷ روز</option>
                       <option value={30}>۳۰ روز</option>
                       <option value={90}>۹۰ روز</option>
                       <option value={180}>۱۸۰ روز</option>

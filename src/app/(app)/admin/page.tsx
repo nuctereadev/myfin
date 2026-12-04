@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { formatJalali } from "@/lib/format";
@@ -122,6 +122,10 @@ export default async function AdminPage({
           <div className="row" style={{ gap: 8 }}>
             <Link className="btn ghost" href="/dashboard">
               داشبورد من
+            </Link>
+            <Link className="btn ghost" href="/admin/settings">
+              <SlidersHorizontal size={16} />
+              تنظیمات اشتراک
             </Link>
             <Link className="btn ghost" href="/admin/audit">
               <ShieldCheck size={16} />

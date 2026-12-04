@@ -6,8 +6,10 @@ import { requireUser } from "./session";
 import {
   adminUserSchema,
   fieldErrorsOf,
+  platformSettingsSchema,
   type ActionResult,
 } from "./validations";
+import { normalizeTrialDays, saveTrialDays } from "./platform-settings";
 
 const DAY = 86_400_000;
 
@@ -166,6 +168,66 @@ export async function adminUpdateUser(input: unknown): Promise<ActionResult> {
     return { ok: true };
   }
 
+  if (action === "EXTEND_PRO") {
+    const duration = days ?? 30;
+    const current = await prisma.subscription.findFirst({
+      where: {
+        userId: target.id,
+        plan: "PRO",
+        status: { in: ["ACTIVE", "GRACE"] },
+      },
+      orderBy: { startsAt: "desc" },
+      select: { id: true, endsAt: true },
+    });
+    if (!current) return failure("اشتراک فعالی برای تمدید پیدا نشد");
+
+    const now = new Date();
+    const from =
+      current.endsAt && current.endsAt.getTime() > now.getTime()
+        ? current.endsAt
+        : now;
+    const endsAt = new Date(from.getTime() + duration * DAY);
+
+    const failed = await safeAdminMutation("extend_pro", () =>
+      prisma.$transaction(async (tx) => {
+        await tx.subscription.update({
+          where: { id: current.id },
+          data: { status: "ACTIVE", endsAt },
+        });
+        await tx.subscriptionEvent.create({
+          data: {
+            userId: target.id,
+            subscriptionId: current.id,
+            actorId: user.id,
+            action: "EXTEND_PRO",
+            plan: "PRO",
+            endsAt,
+            note: note ?? null,
+          },
+        });
+        await tx.auditLog.create({
+          data: {
+            actorId: user.id,
+            actorEmail: user.email,
+            action: "subscription.extend",
+            targetType: "user",
+            targetId: target.id,
+            metadata: {
+              email: target.email,
+              days: duration,
+              endsAt: endsAt.toISOString(),
+            },
+          },
+        });
+      }),
+    );
+    if (failed) return failed;
+
+    revalidatePath("/admin");
+    revalidatePath("/billing");
+    return { ok: true };
+  }
+
   if (action === "REVOKE_PRO") {
     const failed = await safeAdminMutation("revoke_pro", () =>
       prisma.$transaction(async (tx) => {
@@ -271,4 +333,43 @@ export async function adminUpdateUser(input: unknown): Promise<ActionResult> {
   }
 
   return failure("عملیات ناشناخته است");
+}
+
+/**
+ * Platform-wide settings. Currently the free Pro trial length applied to new
+ * accounts; 0 disables the trial entirely.
+ */
+export async function updatePlatformSettings(input: unknown): Promise<ActionResult> {
+  const { user } = await requireUser();
+  if (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN") {
+    return failure("دسترسی مدیریتی ندارید");
+  }
+
+  const parsed = platformSettingsSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: "مدت اشتراک آزمایشی معتبر نیست",
+      fieldErrors: fieldErrorsOf(parsed.error),
+    };
+  }
+
+  const trialDays = normalizeTrialDays(parsed.data.trialDays);
+
+  const failed = await safeAdminMutation("platform_settings", () =>
+    saveTrialDays(trialDays, user.id),
+  );
+  if (failed) return failed;
+
+  await logAdminAction(
+    { id: user.id, email: user.email },
+    "platform.settings",
+    "platform",
+    "trial.pro.days",
+    { trialDays },
+  );
+
+  revalidatePath("/admin/settings");
+  revalidatePath("/admin");
+  return { ok: true };
 }

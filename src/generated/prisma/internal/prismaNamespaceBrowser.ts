@@ -64,6 +64,7 @@ export const ModelName = {
   Category: 'Category',
   Subscription: 'Subscription',
   SubscriptionEvent: 'SubscriptionEvent',
+  PlatformSetting: 'PlatformSetting',
   GoalContribution: 'GoalContribution',
   BudgetTransfer: 'BudgetTransfer',
   AuditLog: 'AuditLog',
@@ -314,6 +315,16 @@ export const SubscriptionEventScalarFieldEnum = {
 } as const
 
 export type SubscriptionEventScalarFieldEnum = (typeof SubscriptionEventScalarFieldEnum)[keyof typeof SubscriptionEventScalarFieldEnum]
+
+
+export const PlatformSettingScalarFieldEnum = {
+  key: 'key',
+  value: 'value',
+  updatedAt: 'updatedAt',
+  updatedBy: 'updatedBy'
+} as const
+
+export type PlatformSettingScalarFieldEnum = (typeof PlatformSettingScalarFieldEnum)[keyof typeof PlatformSettingScalarFieldEnum]
 
 
 export const GoalContributionScalarFieldEnum = {

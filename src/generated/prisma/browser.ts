@@ -86,6 +86,12 @@ export type Subscription = Prisma.SubscriptionModel
  */
 export type SubscriptionEvent = Prisma.SubscriptionEventModel
 /**
+ * Model PlatformSetting
+ * Platform-wide key/value settings owned by the admin panel (e.g. the free
+ * Pro trial length applied on signup).
+ */
+export type PlatformSetting = Prisma.PlatformSettingModel
+/**
  * Model GoalContribution
  * 
  */

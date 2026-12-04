@@ -459,6 +459,17 @@ model SubscriptionEvent {
   @@map("subscription_event")
 }
 
+/// Platform-wide key/value settings owned by the admin panel (e.g. the free
+/// Pro trial length applied on signup).
+model PlatformSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+
+  @@map("platform_setting")
+}
+
 model GoalContribution {
   id        String                @id @default(cuid())
   goalId    String

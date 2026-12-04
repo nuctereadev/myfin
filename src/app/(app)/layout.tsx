@@ -4,7 +4,6 @@ import { getCategoryOptions } from "@/lib/categories";
 import { getEntitlements } from "@/lib/plans";
 import { getWalletOptions, getWalletOverview } from "@/lib/pro-data";
 import { getEnabledFeatureKeys, type FeatureKey } from "@/lib/features";
-import { formatJalaliLong } from "@/lib/format";
 import { ModalProvider } from "@/components/modals/ModalProvider";
 import { AppShell } from "@/components/shell/AppShell";
 
@@ -34,7 +33,7 @@ export default async function AppLayout({
   children: React.ReactNode;
 }) {
   const { user, preferences } = await requireUser();
-  const [notifications, categories, { entitlements, subscription }, wallets, features, overview] =
+  const [notifications, categories, { entitlements }, wallets, features, overview] =
     await Promise.all([
       getNotifications(user.id),
       getCategoryOptions(user.id),
@@ -53,9 +52,10 @@ export default async function AppLayout({
     notificationEnabled(features, item.id),
   );
 
-  const subscriptionEndsAt = subscription?.endsAt
-    ? formatJalaliLong(subscription.endsAt)
-    : null;
+  // Accounts without a wallet (legacy transactions only) still have a real
+  // cash balance: fall back to the wallet overview total instead of showing
+  // "no balance recorded".
+  const cashBalance = primaryWallet ? null : overview.totalCash;
 
   return (
     <ModalProvider
@@ -76,7 +76,7 @@ export default async function AppLayout({
           reduceMotion: preferences.reduceMotion,
         }}
         notifications={visibleNotifications}
-        subscriptionEndsAt={subscriptionEndsAt}
+        cashBalance={cashBalance}
         primaryWallet={
           primaryWallet
             ? {

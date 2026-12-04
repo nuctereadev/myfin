@@ -50,7 +50,7 @@ export function AppShell({
   plan,
   features,
   primaryWallet,
-  subscriptionEndsAt,
+  cashBalance,
   preferences,
   notifications,
   children,
@@ -65,8 +65,11 @@ export function AppShell({
     balance: number;
     currency: string;
   } | null;
-  /** Jalali label for the active Pro subscription end date, when it exists. */
-  subscriptionEndsAt: string | null;
+  /**
+   * Cash balance shown when the account has no wallet yet (legacy data).
+   * `null` means the wallet balance is the source of truth.
+   */
+  cashBalance: number | null;
   preferences: ShellPreferences;
   notifications: ShellNotification[];
   children: ReactNode;
@@ -271,27 +274,44 @@ export function AppShell({
 
           <section className="side-account" aria-label="کیف پول و اشتراک">
             <div className="side-account-wallet">
-              {primaryWallet ? (
+              {primaryWallet || cashBalance !== null ? (
                 <>
-                  <button
-                    type="button"
-                    className="side-account-main"
-                    onClick={() => router.push(`/wallets/${primaryWallet.id}`)}
-                    title="مشاهده جزئیات کیف پول"
-                  >
-                    <span className="side-account-label">
-                      <Wallet size={12} aria-hidden="true" />
-                      <span>{primaryWallet.name}</span>
-                    </span>
-                    <span className="side-account-amount">
-                      <b dir="ltr">
-                        {hideWalletBalance
-                          ? "—"
-                          : formatMoney(primaryWallet.balance, currency)}
-                      </b>
-                      <em>{currencyLabel(currency)}</em>
-                    </span>
-                  </button>
+                  {primaryWallet ? (
+                    <button
+                      type="button"
+                      className="side-account-main"
+                      onClick={() => router.push(`/wallets/${primaryWallet.id}`)}
+                      title="مشاهده جزئیات کیف پول"
+                    >
+                      <span className="side-account-label">
+                        <Wallet size={12} aria-hidden="true" />
+                        <span>{primaryWallet.name}</span>
+                      </span>
+                      <span className="side-account-amount">
+                        <b dir="ltr">
+                          {hideWalletBalance
+                            ? "—"
+                            : formatMoney(primaryWallet.balance, currency)}
+                        </b>
+                        <em>{currencyLabel(currency)}</em>
+                      </span>
+                    </button>
+                  ) : (
+                    <div className="side-account-main">
+                      <span className="side-account-label">
+                        <Wallet size={12} aria-hidden="true" />
+                        <span>موجودی نقدی</span>
+                      </span>
+                      <span className="side-account-amount">
+                        <b dir="ltr">
+                          {hideWalletBalance
+                            ? "—"
+                            : formatMoney(cashBalance ?? 0, currency)}
+                        </b>
+                        <em>{currencyLabel(currency)}</em>
+                      </span>
+                    </div>
+                  )}
                   <button
                     type="button"
                     className="side-account-eye"
@@ -320,13 +340,6 @@ export function AppShell({
                   {plan === "PRO" ? "مدیریت اشتراک" : "ارتقا به حرفه‌ای"}
                 </Link>
               </div>
-              <small className="side-account-meta">
-                {plan === "PRO"
-                  ? subscriptionEndsAt
-                    ? `فعال تا ${subscriptionEndsAt}`
-                    : "اشتراک فعال"
-                  : "برای امکانات پیشرفته"}
-              </small>
             </div>
           </section>
         </aside>

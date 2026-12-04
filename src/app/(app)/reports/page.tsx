@@ -1,6 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PiggyBank, TrendingUp, Wallet } from "lucide-react";
+import {
+  ChevronLeft,
+  Crown,
+  DatabaseBackup,
+  FileJson,
+  FileSpreadsheet,
+  PiggyBank,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getReports } from "@/lib/data";
 import { getEntitlements } from "@/lib/plans";
@@ -50,35 +59,74 @@ export default async function ReportsPage() {
   // controls whether the buttons are visible in the panel.
   const exportsVisible = entitlements.exports && features.exports !== false;
 
+  // Backup and CSV live in the page body as a single panel: the header keeps
+  // only the advanced-report link, which shortens the mobile action row.
+  const exportPanel = !entitlements.exports ? (
+    <article className="card export-card">
+      <div className="export-head">
+        <span className="export-ic">
+          <Crown />
+        </span>
+        <div>
+          <h3>پشتیبان و خروجی</h3>
+          <p>یک نسخهٔ امن از داده‌هایت داشته باش.</p>
+        </div>
+      </div>
+      <p className="export-note">
+        پشتیبان‌گیری JSON و خروجی CSV بخشی از اشتراک حرفه‌ای است.
+      </p>
+      <Link className="btn ghost export-cta" href="/billing">
+        ارتقا به حرفه‌ای
+        <ChevronLeft />
+      </Link>
+    </article>
+  ) : exportsVisible ? (
+    <article className="card export-card">
+      <div className="export-head">
+        <span className="export-ic">
+          <DatabaseBackup />
+        </span>
+        <div>
+          <h3>پشتیبان و خروجی</h3>
+          <p>داده‌هایت را همراه خودت ببر.</p>
+        </div>
+      </div>
+      <div className="export-list">
+        <a className="export-row" href="/api/backup">
+          <span className="export-row-ic">
+            <FileJson />
+          </span>
+          <span className="export-text">
+            <b>پشتیبان JSON</b>
+            <small>تراکنش‌ها، بودجه‌ها و اهداف در یک فایل</small>
+          </span>
+          <ChevronLeft className="export-arrow" />
+        </a>
+        <a className="export-row" href="/api/export">
+          <span className="export-row-ic">
+            <FileSpreadsheet />
+          </span>
+          <span className="export-text">
+            <b>خروجی CSV</b>
+            <small>برای باز کردن در اکسل یا گوگل‌شیت</small>
+          </span>
+          <ChevronLeft className="export-arrow" />
+        </a>
+      </div>
+    </article>
+  ) : null;
+
   return (
     <div>
       <PageHeader
         title="گزارش‌ها"
-        subtitle={`تحلیل ماه ${data.monthLabel} و مقایسه ۱۲ ماه اخیر`}
+        subtitle={`تحلیل ${data.monthLabel} و ۱۲ ماه اخیر`}
         actions={
-          <div className="budget-page-actions">
-            {entitlements.advancedReports ? (
-              <Link className="btn ghost" href="/reports/pro">
-                گزارش پیشرفته
-              </Link>
-            ) : null}
-            {entitlements.exports ? (
-              exportsVisible ? (
-                <>
-                  <a className="btn ghost" href="/api/backup">
-                    پشتیبان‌گیری (JSON)
-                  </a>
-                  <a className="btn ghost" href="/api/export">
-                    خروجی CSV
-                  </a>
-                </>
-              ) : null
-            ) : (
-              <a className="btn ghost" href="/billing">
-                خروجی CSV (حرفه‌ای)
-              </a>
-            )}
-          </div>
+          entitlements.advancedReports ? (
+            <Link className="btn ghost" href="/reports/pro">
+              گزارش پیشرفته
+            </Link>
+          ) : undefined
         }
       />
 
@@ -146,7 +194,7 @@ export default async function ReportsPage() {
             <ReportChart series={data.series} currency={currency} />
           </div>
 
-          <div className="charts">
+          <div className={exportPanel ? "charts" : undefined}>
             <DonutChart
               slices={data.categories}
               total={data.expense}
@@ -154,28 +202,7 @@ export default async function ReportsPage() {
               title="ترکیب هزینه‌های این ماه"
               emptyDescription="برای این ماه هزینه‌ای ثبت نکرده‌ای."
             />
-            <article className="card">
-              <h3>جمع‌بندی</h3>
-              <div className="gm">
-                <span>درآمد</span>
-                <span>{formatMoney(data.income, currency)} {unit}</span>
-              </div>
-              <div className="gm">
-                <span>هزینه</span>
-                <span>{formatMoney(data.expense, currency)} {unit}</span>
-              </div>
-              <div className="gm">
-                <span>پس‌انداز</span>
-                <span className={data.savings < 0 ? "neg" : "pos"}>
-                  {formatMoney(data.savings, currency)} {unit}
-                </span>
-              </div>
-              <div className="divider" />
-              <p className="muted" style={{ fontSize: 12.5, lineHeight: 2 }}>
-                درصدها فقط زمانی نمایش داده می‌شوند که ماه قبل داده واقعی ثبت شده
-                باشد؛ هیچ عدد یا روند ساختگی محاسبه نمی‌شود.
-              </p>
-            </article>
+            {exportPanel}
           </div>
         </>
       )}
