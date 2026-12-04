@@ -2959,7 +2959,7 @@
     }
 
     .main {
-      padding: 14px 14px 110px;
+      padding: 14px 14px calc(118px + env(safe-area-inset-bottom));
     }
 
     .top {
@@ -3111,52 +3111,159 @@
       width: 100%;
     }
 
+    /* Floating navigation pill: detached from the screen edge, above the
+       home indicator, and never wider than the viewport. */
     .bottom {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: end;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: center;
       position: fixed;
       inset-inline: 0;
       bottom: 0;
       z-index: 40;
-      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-      background: color-mix(in srgb, var(--s) 92%, transparent);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid var(--b);
-      box-shadow: 0 -10px 30px -16px color-mix(in srgb, var(--navy) 35%, transparent);
+      width: min(440px, calc(100% - 24px));
+      margin: 0 auto calc(10px + env(safe-area-inset-bottom));
+      padding: 7px 8px;
+      border: 1px solid var(--b);
+      border-radius: 24px;
+      background: var(--s);
+      box-shadow: var(--sh);
     }
 
     .bottom a,
     .bottom > button:not(.fab) {
       display: grid;
       justify-items: center;
-      gap: 0;
-      font-size: 11px;
-      color: var(--m);
-      padding: 4px;
+      align-content: center;
+      gap: 2px;
+      min-width: 0;
       min-height: 48px;
-      font-weight: 500;
+      padding: 5px 4px;
+      border-radius: 16px;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      /* Darkened muted tone: satisfies 4.5:1 on the white bar without
+         competing with the active item's brand blue. */
+      color: color-mix(in srgb, var(--m) 65%, var(--t));
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.22s var(--ease), color 0.22s var(--ease),
+        transform 0.18s var(--ease);
+    }
+
+    .bottom a .lucide {
+      width: 20px;
+      height: 20px;
+      stroke-width: 1.7;
+      transition: transform 0.22s var(--ease);
+    }
+
+    .bottom a:active,
+    .bottom > button:not(.fab):active {
+      transform: scale(0.94);
     }
 
     .bottom a.on {
       color: var(--p);
+      background: var(--s2);
       font-weight: 700;
     }
 
+    .bottom a.on .lucide {
+      transform: translateY(-1px);
+    }
+
     .fab {
-      width: 58px;
-      height: 58px;
-      margin: -30px auto 0;
-      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      margin: 0 auto;
+      border-radius: 16px;
       display: grid;
       place-items: center;
       color: #fff;
-      background: linear-gradient(135deg, var(--p), color-mix(in srgb, var(--p) 70%, var(--pd)));
-      box-shadow: 0 12px 24px -6px color-mix(in srgb, var(--p) 80%, transparent), 0 0 0 6px var(--s);
+      background: var(--p);
+      box-shadow: 0 8px 16px -10px var(--p);
+      transition: transform 0.18s var(--ease), background 0.18s var(--ease);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .fab .lucide {
+      width: 22px;
+      height: 22px;
+    }
+
+    .fab:active {
+      transform: scale(0.92);
+      background: color-mix(in srgb, var(--p) 85%, var(--navy));
+    }
+
+    @media (hover: hover) {
+      .bottom a:not(.on):hover {
+        background: var(--s2);
+        color: var(--t);
+      }
+
+      .cta:hover {
+        border-color: var(--p);
+        background: var(--s2);
+      }
+    }
+
+    /* Dashboard action tile: flat white card with a soft blue icon chip
+       instead of a gradient block, matching the floating bar language. */
+    .cta {
+      flex-direction: row;
+      justify-content: center;
+      gap: 12px;
+      min-height: 60px;
+      padding: 10px 14px;
+      border: 1px solid var(--b);
+      border-radius: 18px;
+      background: var(--s);
+      color: var(--t);
+      font-size: 14px;
+      box-shadow: var(--sh);
+      transition: transform 0.16s var(--ease), background 0.16s var(--ease),
+        border-color 0.16s var(--ease);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .cta .lucide {
+      box-sizing: content-box;
+      width: 20px;
+      height: 20px;
+      padding: 10px;
+      border-radius: 13px;
+      background: color-mix(in srgb, var(--p) 10%, var(--s));
+      color: var(--p);
+      transition: background 0.16s var(--ease);
+    }
+
+    .cta:hover {
+      transform: none;
+      box-shadow: var(--sh);
+    }
+
+    .cta:active {
+      transform: scale(0.985);
+      background: var(--s2);
+      border-color: var(--b);
+    }
+
+    .cta:focus-visible {
+      outline: 2px solid var(--p);
+      outline-offset: 2px;
+    }
+
+    .cta:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
     }
 
     .toasts {
-      bottom: 96px;
+      bottom: calc(96px + env(safe-area-inset-bottom));
     }
 
     th:nth-child(3),
