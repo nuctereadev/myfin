@@ -201,6 +201,42 @@ export async function adminUpdateUser(input: unknown): Promise<ActionResult> {
     return { ok: true };
   }
 
+  if (action === "DELETE_USER") {
+    if (!isSuper) return failure("حذف کاربر فقط توسط مدیر ارشد امکان‌پذیر است");
+    if (target.id === user.id) return failure("نمی‌توانید حساب خودتان را حذف کنید");
+    if (target.role === "SUPER_ADMIN") {
+      const supers = await prisma.user.count({
+        where: { role: "SUPER_ADMIN", status: "ACTIVE", id: { not: target.id } },
+      });
+      if (supers === 0) {
+        return failure("آخرین مدیر ارشد فعال را نمی‌توان حذف کرد");
+      }
+    }
+
+    const failed = await safeAdminMutation("delete_user", () =>
+      prisma.$transaction(async (tx) => {
+        // Log first so the destructive event survives the user's removal.
+        await tx.auditLog.create({
+          data: {
+            actorId: user.id,
+            actorEmail: user.email,
+            action: "user.delete",
+            targetType: "user",
+            targetId: target.id,
+            metadata: { email: target.email, role: target.role },
+          },
+        });
+        // WalletTransfer.fromWallet/toWallet are onDelete: Restrict; clear them
+        // before the cascade reaches the user's wallets.
+        await tx.walletTransfer.deleteMany({ where: { userId: target.id } });
+        await tx.user.delete({ where: { id: target.id } });
+      }),
+    );
+    if (failed) return failed;
+    revalidatePath("/admin");
+    return { ok: true };
+  }
+
   if (action === "SET_ROLE") {
     if (!isSuper) return failure("تغییر نقش فقط توسط مدیر ارشد امکان‌پذیر است");
     if (!role) return failure("نقش جدید مشخص نیست");

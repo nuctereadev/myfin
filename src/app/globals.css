@@ -1455,10 +1455,25 @@
     width: auto;
   }
 
+  .admin-tools {
+    align-items: center;
+  }
+
+  .admin-tools .search {
+    min-width: 220px;
+  }
+
+  .admin-subs-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
   .admin-subs {
     display: grid;
     gap: 8px;
-    margin-top: 12px;
+    margin-top: 14px;
     padding: 0;
     list-style: none;
   }
@@ -1466,20 +1481,32 @@
   .admin-sub {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 9px 12px;
+    gap: 12px;
+    padding: 11px 14px;
     border: 1px solid var(--b);
-    border-radius: 12px;
+    border-radius: 14px;
     background: var(--s2);
   }
 
+  .admin-sub-avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--p) 12%, var(--s));
+    color: var(--p);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
   .admin-sub-main {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 10px;
+    flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
 
   .admin-sub-main b {
@@ -1487,13 +1514,16 @@
     font-weight: 600;
     direction: ltr;
     unicode-bidi: isolate;
+    text-align: left;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .admin-sub-tags {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 6px;
   }
 
@@ -1504,22 +1534,90 @@
     white-space: nowrap;
   }
 
-  .admin-sub-date {
+  .admin-sub-range {
     flex: none;
-    font-size: 11.5px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    text-align: end;
+  }
+
+  .admin-sub-range small {
+    font-size: 11px;
     white-space: nowrap;
   }
 
+  .admin-danger {
+    border-top-color: color-mix(in srgb, var(--bad) 40%, var(--b));
+  }
+
+  .admin-menu .btn.admin-delete-trigger {
+    color: var(--bad);
+    border-color: color-mix(in srgb, var(--bad) 40%, var(--b));
+  }
+
+  .admin-menu .btn.admin-delete-trigger:hover {
+    color: var(--bad);
+    border-color: var(--bad);
+  }
+
+  .admin-delete {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .admin-delete-input {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--b);
+    border-radius: 10px;
+    background: var(--s2);
+    font-size: 12px;
+  }
+
+  .admin-delete-input:focus {
+    border-color: var(--bad);
+  }
+
   @media (max-width: 560px) {
+    .admin-tools .search {
+      flex-basis: 100%;
+    }
+
+    .admin-tools .sel {
+      flex: 1 1 auto;
+    }
+
     .admin-sub {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 6px;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+
+    .admin-sub-avatar {
+      width: 32px;
+      height: 32px;
+      font-size: 13px;
+    }
+
+    .admin-sub-main {
+      flex-basis: calc(100% - 48px);
     }
 
     .admin-sub-main b {
       white-space: normal;
       word-break: break-all;
+    }
+
+    .admin-sub-range {
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      width: 100%;
+      text-align: start;
     }
   }
 
@@ -3837,8 +3935,8 @@ body.reduce-motion *::after {
 .fc-tab {
   position: fixed;
   z-index: 40;
-  width: 18px;
-  height: 72px;
+  width: 26px;
+  height: 76px;
   border: 0;
   background: var(--s);
   color: var(--p);
@@ -3847,7 +3945,11 @@ body.reduce-motion *::after {
   cursor: pointer;
   box-shadow: var(--sh);
   margin: 0;
-  transition: top 0.22s var(--ease);
+  transition: top 0.22s var(--ease), background 0.15s ease;
+}
+
+.fc-tab:hover {
+  background: color-mix(in srgb, var(--p) 10%, var(--s));
 }
 
 .fc-tab-left {
@@ -3862,104 +3964,196 @@ body.reduce-motion *::after {
   border-left: 1px solid var(--b);
 }
 
-.fc-tab-hint {
-  animation: fc-tab-pulse 1.3s ease-in-out infinite;
+/* ==========================================================================
+   Coach-mark onboarding (spotlight tour)
+   ========================================================================== */
+
+.coach-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(8, 12, 22, 0.55);
+  backdrop-filter: blur(6px);
+  animation: coach-fade-in 0.3s ease both;
 }
 
-@keyframes fc-tab-pulse {
+.coach-ring {
+  position: fixed;
+  z-index: 9991;
+  border: 2px solid var(--p);
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--p) 16%, transparent),
+    0 10px 44px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  animation: coach-ring-pulse 2s ease-in-out infinite;
+  transition:
+    left 0.25s var(--ease),
+    top 0.25s var(--ease),
+    width 0.25s var(--ease),
+    height 0.25s var(--ease),
+    opacity 0.25s ease;
+}
+
+@keyframes coach-ring-pulse {
   0%,
   100% {
-    box-shadow: var(--sh);
+    box-shadow:
+      0 0 0 5px color-mix(in srgb, var(--p) 16%, transparent),
+      0 10px 44px rgba(0, 0, 0, 0.35);
   }
   50% {
-    box-shadow: 0 0 0 7px color-mix(in srgb, var(--p) 35%, transparent), var(--sh);
+    box-shadow:
+      0 0 0 10px color-mix(in srgb, var(--p) 26%, transparent),
+      0 10px 52px rgba(0, 0, 0, 0.4);
   }
 }
 
-.fc-hint {
+.coach-tip {
+  position: fixed;
+  z-index: 9992;
+  background: var(--s);
+  border: 1px solid var(--b);
+  border-radius: 18px;
+  box-shadow: var(--sh);
+  padding: 16px 16px 14px;
+  color: var(--t);
+  animation: coach-tip-in 0.35s var(--ease) both;
+}
+
+.coach-tip-head {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 10px 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.coach-tip-step {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--p);
+  background: color-mix(in srgb, var(--p) 12%, transparent);
+  padding: 3px 10px;
+  border-radius: 99px;
+}
+
+.coach-tip-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--m);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 8px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.coach-tip-skip:hover {
+  color: var(--t);
+  background: var(--s2);
+}
+
+.coach-tip h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--t);
+}
+
+.coach-tip p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--m);
+}
+
+.coach-tip-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.coach-tip-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: var(--p);
   color: #fff;
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.6;
-  border-radius: 12px;
-  box-shadow: var(--sh);
-  animation: fc-hint-in 0.35s var(--ease) both;
-}
-
-.fc-hint-close {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
   border: 0;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
+  transition: transform 0.08s ease, filter 0.15s ease;
 }
 
-.fc-hint-close:hover {
-  background: rgba(255, 255, 255, 0.32);
+.coach-tip-next:hover {
+  filter: brightness(1.08);
 }
 
-.fc-hint-left,
-.fc-hint-right {
-  position: fixed;
-  z-index: 45;
-  max-width: 240px;
+.coach-tip-next:active {
+  transform: scale(0.97);
 }
 
-.fc-hint-left {
-  left: 30px;
+.coach-tip-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--p);
+  background: color-mix(in srgb, var(--p) 12%, transparent);
+  padding: 9px 14px;
+  border-radius: 10px;
+  animation: coach-wait-pulse 1.4s ease-in-out infinite;
 }
 
-.fc-hint-right {
-  right: 30px;
+@keyframes coach-wait-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
 }
 
-.fc-hint-panel {
-  position: absolute;
-  top: calc(100% + 10px);
-  left: 0;
-  width: 100%;
+.coach-dots {
+  display: flex;
+  gap: 6px;
 }
 
-.fc-hint-left::before,
-.fc-hint-right::before,
-.fc-hint-panel::before {
-  content: "";
-  position: absolute;
-  border: 7px solid transparent;
+.coach-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--b);
+  transition: width 0.2s var(--ease), background 0.2s ease;
 }
 
-.fc-hint-left::before {
-  right: 100%;
-  top: 16px;
-  border-right-color: var(--p);
+.coach-dots i.on {
+  width: 18px;
+  background: var(--p);
 }
 
-.fc-hint-right::before {
-  left: 100%;
-  top: 16px;
-  border-left-color: var(--p);
-}
-
-.fc-hint-panel::before {
-  bottom: 100%;
-  left: 24px;
-  border-bottom-color: var(--p);
-}
-
-@keyframes fc-hint-in {
+@keyframes coach-fade-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes coach-tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
   }
   to {
     opacity: 1;
@@ -3967,9 +4161,29 @@ body.reduce-motion *::after {
   }
 }
 
+.coach-closing .coach-scrim {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.coach-closing .coach-ring {
+  animation: none;
+  opacity: 0;
+}
+
+.coach-closing .coach-tip {
+  animation: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .fc-hint,
-  .fc-tab-hint {
+  .coach-scrim,
+  .coach-ring,
+  .coach-tip,
+  .coach-tip-wait {
     animation: none;
   }
 }

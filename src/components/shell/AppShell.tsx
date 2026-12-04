@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -21,6 +21,8 @@ import { NAV_ITEMS, PRO_NAV_ITEMS } from "@/lib/constants";
 import { navItemEnabled } from "@/lib/feature-defs";
 import { FloatingCalculator } from "@/components/pro/FloatingCalculator";
 import { loadFloatingCalculatorState, saveFloatingCalculatorState, type FloatingCalculatorState } from "@/lib/calculator";
+import { hasSeenCoach } from "@/lib/coach";
+import { useCoach, type CoachStep } from "@/components/coach/CoachProvider";
 import { currencyLabel, formatMoney } from "@/lib/currency";
 import type { Currency } from "@/lib/currency";
 import { authClient } from "@/lib/auth-client";
@@ -90,6 +92,8 @@ export function AppShell({
   const [calcHydrated, setCalcHydrated] = useState(false);
   const [hideWalletBalance, setHideWalletBalance] = useState(preferences.hideBalance);
   const currency = preferences.currency;
+  const { startTour } = useCoach();
+  const coachStartedRef = useRef(false);
 
   useEffect(() => {
     const stored = loadFloatingCalculatorState();
@@ -166,6 +170,40 @@ export function AppShell({
 
   // Pro-only floating calculator (MiAD "Floating Calculator").
   const calculatorEnabled = plan === "PRO" && features?.calculator === true;
+
+  // First-activation spotlight tour for the floating calculator. The tab is
+  // easy to miss, so the tour blurs the page and walks the user through opening
+  // (and, on phones, dragging/docking) the widget — once, ever.
+  useEffect(() => {
+    if (!calculatorEnabled || !calcHydrated || coachStartedRef.current) return;
+    coachStartedRef.current = true;
+    if (hasSeenCoach("calculator")) return;
+    const steps: CoachStep[] = floatingCalc.open
+      ? [
+          {
+            target: ".fc-panel",
+            title: "محاسبه‌گر شناور",
+            description:
+              "این محاسبه‌گر شناور است؛ آن را از نوار بالایی بگیرید و بکشید تا جابه‌جا شود. برای جمع‌کردن، آن را به لبهٔ صفحه بکشید و برای بستن از دکمهٔ × استفاده کنید.",
+          },
+        ]
+      : [
+          {
+            target: ".fc-tab",
+            waitForClick: true,
+            title: "محاسبه‌گر شناور",
+            description:
+              "برای باز کردن محاسبه‌گر، روی این دکمهٔ کنار صفحه بزنید.",
+          },
+          {
+            target: ".fc-panel",
+            title: "محاسبه‌گر شناور",
+            description:
+              "این محاسبه‌گر شناور است؛ آن را بگیرید و بکشید تا جابه‌جا شود. برای جمع‌کردن، آن را به لبهٔ صفحه بکشید.",
+          },
+        ];
+    startTour({ id: "calculator", steps });
+  }, [calculatorEnabled, calcHydrated, floatingCalc.open, startTour]);
 
   return (
     <>

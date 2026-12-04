@@ -8,6 +8,7 @@ import { isSubscriptionUsable } from "@/lib/plans";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { AdminUserActions } from "@/components/admin/AdminUserActions";
+import { AdminFilters } from "@/components/admin/AdminFilters";
 
 export const metadata: Metadata = {
   title: "پنل مدیریت",
@@ -43,9 +44,15 @@ export default async function AdminPage({
   const rawStatus = Array.isArray(params.status) ? params.status[0] : params.status;
   const status =
     rawStatus === "ACTIVE" || rawStatus === "SUSPENDED" ? rawStatus : undefined;
+  const rawRole = Array.isArray(params.role) ? params.role[0] : params.role;
+  const roleFilter: "USER" | "ADMIN" | "SUPER_ADMIN" | undefined =
+    rawRole === "USER" || rawRole === "ADMIN" || rawRole === "SUPER_ADMIN"
+      ? rawRole
+      : undefined;
 
   const where = {
     ...(status ? { status: status as "ACTIVE" | "SUSPENDED" } : {}),
+    ...(roleFilter ? { role: roleFilter } : {}),
     ...(query
       ? {
           OR: [
@@ -140,30 +147,11 @@ export default async function AdminPage({
         ))}
       </div>
 
-      <form className="tools" method="get" action="/admin">
-        <div className="filters" style={{ flex: 1 }}>
-          <input
-            name="q"
-            defaultValue={query}
-            placeholder="جستجوی نام یا ایمیل"
-            aria-label="جستجوی کاربر"
-            style={{ maxWidth: 280 }}
-          />
-          <select
-            name="status"
-            defaultValue={status ?? ""}
-            aria-label="وضعیت حساب"
-            style={{ maxWidth: 160 }}
-          >
-            <option value="">همه وضعیت‌ها</option>
-            <option value="ACTIVE">فعال</option>
-            <option value="SUSPENDED">تعلیق‌شده</option>
-          </select>
-          <button type="submit" className="btn sm">
-            اعمال فیلتر
-          </button>
-        </div>
-      </form>
+      <AdminFilters
+        initialQuery={query}
+        initialStatus={status ?? ""}
+        initialRole={roleFilter ?? ""}
+      />
 
       {users.length === 0 ? (
         <div className="card flat">
@@ -241,8 +229,13 @@ export default async function AdminPage({
         </div>
       )}
 
-      <article className="card" style={{ marginTop: 16 }}>
-        <h3>آخرین اشتراک‌ها</h3>
+      <article className="card flat" style={{ marginTop: 16 }}>
+        <div className="admin-subs-head">
+          <h3>آخرین اشتراک‌ها</h3>
+          <small className="muted">
+            {proSubscriptions.length} رویداد اخیر
+          </small>
+        </div>
         {proSubscriptions.length === 0 ? (
           <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>
             هنوز اشتراکی ثبت نشده است.
@@ -251,8 +244,12 @@ export default async function AdminPage({
           <ul className="admin-subs">
             {proSubscriptions.map((item) => {
               const statusText = SUB_STATUS_LABEL[item.status];
+              const initial = item.user.email.charAt(0).toUpperCase();
               return (
                 <li className="admin-sub" key={item.id}>
+                  <span className="admin-sub-avatar" aria-hidden="true">
+                    {initial}
+                  </span>
                   <div className="admin-sub-main">
                     <b>{item.user.email}</b>
                     <div className="admin-sub-tags">
@@ -262,11 +259,16 @@ export default async function AdminPage({
                       </span>
                     </div>
                   </div>
-                  <small className="muted admin-sub-date">
-                    {item.endsAt
-                      ? `تا ${formatJalali(item.endsAt.toISOString())}`
-                      : "بدون تاریخ پایان"}
-                  </small>
+                  <div className="admin-sub-range">
+                    <small className="muted">
+                      از {formatJalali(item.startsAt.toISOString())}
+                    </small>
+                    <small className="muted">
+                      {item.endsAt
+                        ? `تا ${formatJalali(item.endsAt.toISOString())}`
+                        : "بدون تاریخ پایان"}
+                    </small>
+                  </div>
                 </li>
               );
             })}

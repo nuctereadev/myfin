@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Vazirmatn } from "next/font/google";
 import { ToastProvider } from "@/components/providers/ToastProvider";
 import { ThemeApplier } from "@/components/providers/ThemeApplier";
+import { CoachProvider } from "@/components/coach/CoachProvider";
 import { getOptionalUser } from "@/lib/session";
 import { getEntitlements } from "@/lib/plans";
 import { prisma } from "@/lib/db";
@@ -53,7 +54,7 @@ export default async function RootLayout({
       <body>
         <ToastProvider>
           <ThemeApplier theme={themeName} mode={themeMode} />
-          {children}
+          <CoachProvider>{children}</CoachProvider>
         </ToastProvider>
       </body>
     </html>

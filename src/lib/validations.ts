@@ -468,6 +468,7 @@ export const adminUserSchema = z.object({
     "GRANT_PRO",
     "REVOKE_PRO",
     "SET_ROLE",
+    "DELETE_USER",
   ]),
   role: z.enum(["USER", "ADMIN", "SUPER_ADMIN"]).optional(),
   days: z.coerce.number().int().min(1).max(3650).optional(),

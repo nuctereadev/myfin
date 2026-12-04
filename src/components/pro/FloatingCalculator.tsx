@@ -22,7 +22,7 @@ interface FloatingCalculatorProps {
 
 const WIDTH = 304;
 const HEIGHT = 352;
-const TAB_HEIGHT = 72;
+const TAB_HEIGHT = 76;
 // Compact dimensions for phones so the calculator doesn't dominate the screen.
 const MOBILE_WIDTH = 248;
 const MOBILE_HEIGHT = 336;
@@ -41,8 +41,6 @@ const OP_LABELS: Record<CalcOp, string> = {
   mul: "×",
   div: "÷",
 };
-
-const HINT_KEY = "myfin:calculator-hint-seen";
 
 export function FloatingCalculator({
   open,
@@ -72,30 +70,6 @@ export function FloatingCalculator({
   const [previous, setPrevious] = useState<string | null>(null);
   const [op, setOp] = useState<CalcOp | null>(null);
   const [overwrite, setOverwrite] = useState(true);
-  const [showHint, setShowHint] = useState(false);
-
-  const dismissHint = useCallback(() => {
-    setShowHint(false);
-    try {
-      window.localStorage.setItem(HINT_KEY, "1");
-    } catch {
-      /* storage unavailable */
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      if (!window.localStorage.getItem(HINT_KEY)) setShowHint(true);
-    } catch {
-      /* storage unavailable */
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!showHint) return;
-    const timer = window.setTimeout(dismissHint, 9000);
-    return () => window.clearTimeout(timer);
-  }, [showHint, dismissHint]);
 
   useEffect(() => {
     function onResize() {
@@ -132,7 +106,6 @@ export function FloatingCalculator({
   );
 
   function beginDrag(event: React.PointerEvent<HTMLDivElement>) {
-    dismissHint();
     if ((event.target as HTMLElement).closest("button")) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     const base =
@@ -294,38 +267,16 @@ export function FloatingCalculator({
       Math.max(8, viewport.height - TAB_HEIGHT - 8),
     );
     return (
-      <>
-        <button
-          type="button"
-          className={`fc-tab fc-tab-${tabEdge}${showHint ? " fc-tab-hint" : ""}`}
-          style={{ top: tabY }}
-          aria-label="بازکردن محاسبه‌گر"
-          title="محاسبه‌گر"
-          onClick={() => {
-            dismissHint();
-            onRestore();
-          }}
-        >
-          <Calculator size={14} />
-        </button>
-        {showHint ? (
-          <div
-            className={`fc-hint fc-hint-${tabEdge}`}
-            style={{ top: Math.min(Math.max(tabY - 8, 8), Math.max(8, viewport.height - 116)) }}
-            role="status"
-          >
-            <span>برای باز کردن محاسبه‌گر، روی این دکمه بزنید</span>
-            <button
-              type="button"
-              className="fc-hint-close"
-              aria-label="بستن راهنما"
-              onClick={dismissHint}
-            >
-              <X size={12} />
-            </button>
-          </div>
-        ) : null}
-      </>
+      <button
+        type="button"
+        className={`fc-tab fc-tab-${tabEdge}`}
+        style={{ top: tabY }}
+        aria-label="بازکردن محاسبه‌گر"
+        title="محاسبه‌گر"
+        onClick={onRestore}
+      >
+        <Calculator size={16} />
+      </button>
     );
   }
 
@@ -379,19 +330,6 @@ export function FloatingCalculator({
         <button type="button" className="fc-key fc-zero" onClick={() => inputDigit("0")}>0</button>
         <button type="button" className="fc-key" onClick={inputDot}>.</button>
       </div>
-      {showHint ? (
-        <div className="fc-hint fc-hint-panel" role="status">
-          <span>محاسبه‌گر شناور: بکشید تا جابه‌جا شود، به لبه بکشید تا جمع شود</span>
-          <button
-            type="button"
-            className="fc-hint-close"
-            aria-label="بستن راهنما"
-            onClick={dismissHint}
-          >
-            <X size={12} />
-          </button>
-        </div>
-      ) : null}
     </div>
   );
 }

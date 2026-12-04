@@ -8,7 +8,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
-import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, Trash2, X } from "lucide-react";
 import { adminUpdateUser } from "@/lib/admin-actions";
 import { useToast } from "@/components/providers/ToastProvider";
 
@@ -33,6 +33,8 @@ export function AdminUserActions({
   const [days, setDays] = useState(30);
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleteText, setDeleteText] = useState("");
   const [panelPos, setPanelPos] = useState({ top: 8, left: 8 });
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -47,7 +49,7 @@ export function AdminUserActions({
       const rect = triggerRef.current?.getBoundingClientRect();
       if (!rect) return;
       const panelWidth = 272;
-      const panelHeight = 300;
+      const panelHeight = 420;
       const gap = 8;
       const left = Math.min(
         Math.max(gap, rect.right - panelWidth),
@@ -91,6 +93,8 @@ export function AdminUserActions({
         toast(result.ok ? message : result.error, result.ok ? "success" : "error");
         if (result.ok) {
           setOpen(false);
+          setConfirmingDelete(false);
+          setDeleteText("");
           router.refresh();
         }
       } catch (error) {
@@ -237,6 +241,47 @@ export function AdminUserActions({
                     <option value="ADMIN">مدیر</option>
                     <option value="SUPER_ADMIN">مدیر ارشد</option>
                   </select>
+                </div>
+              ) : null}
+
+              {isSuper && !isSelf ? (
+                <div className="admin-menu-section admin-danger">
+                  <small>حذف حساب</small>
+                  {confirmingDelete ? (
+                    <div className="admin-delete">
+                      <input
+                        className="admin-delete-input"
+                        value={deleteText}
+                        onChange={(event) => setDeleteText(event.target.value)}
+                        placeholder="بنویسید: حذف"
+                        aria-label="تأیید حذف حساب"
+                        autoFocus
+                      />
+                      <button
+                        type="button"
+                        className="btn sm danger"
+                        disabled={pending || deleteText.trim() !== "حذف"}
+                        onClick={() =>
+                          run({ userId, action: "DELETE_USER" }, "حساب کاربر حذف شد")
+                        }
+                      >
+                        حذف قطعی
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn sm ghost admin-delete-trigger"
+                      disabled={pending}
+                      onClick={() => {
+                        setConfirmingDelete(true);
+                        setDeleteText("");
+                      }}
+                    >
+                      <Trash2 size={14} />
+                      حذف حساب
+                    </button>
+                  )}
                 </div>
               ) : null}
             </div>,
