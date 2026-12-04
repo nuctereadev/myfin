@@ -3,8 +3,8 @@ export function LogoMark({ className }: { className?: string }) {
     <svg className={className} viewBox="0 0 34 34" aria-hidden="true">
       <defs>
         <linearGradient id="myfin-logo-bars" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#60A5FA" />
-          <stop offset="1" stopColor="#2563EB" />
+          <stop offset="0" stopColor="var(--p)" />
+          <stop offset="1" stopColor="var(--pd)" />
         </linearGradient>
       </defs>
       <rect x="2" y="16" width="7" height="14" rx="2.5" fill="url(#myfin-logo-bars)" />
@@ -35,16 +35,16 @@ export function WalletArt({ className }: { className?: string }) {
     <svg className={className} viewBox="0 0 200 170" aria-hidden="true">
       <defs>
         <linearGradient id="myfin-wallet-b" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#60A5FA" />
-          <stop offset="1" stopColor="#2563EB" />
+          <stop offset="0" stopColor="var(--p)" />
+          <stop offset="1" stopColor="var(--pd)" />
         </linearGradient>
         <linearGradient id="myfin-wallet-n" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#26335F" />
-          <stop offset="1" stopColor="#0B1230" />
+          <stop offset="0" stopColor="var(--s)" />
+          <stop offset="1" stopColor="var(--navy)" />
         </linearGradient>
         <radialGradient id="myfin-wallet-g">
-          <stop offset="0" stopColor="#60A5FA" stopOpacity=".8" />
-          <stop offset="1" stopColor="#2563EB" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--p)" stopOpacity=".8" />
+          <stop offset="1" stopColor="var(--pd)" stopOpacity="0" />
         </radialGradient>
       </defs>
       <ellipse cx="100" cy="148" rx="84" ry="16" fill="url(#myfin-wallet-g)" />
@@ -63,7 +63,7 @@ export function WalletArt({ className }: { className?: string }) {
         width="40"
         height="6"
         rx="3"
-        fill="#fff"
+        fill="var(--t)"
         opacity=".35"
         transform="rotate(-10 98 51)"
       />
@@ -74,23 +74,23 @@ export function WalletArt({ className }: { className?: string }) {
         height="98"
         rx="22"
         fill="url(#myfin-wallet-n)"
-        stroke="#4B5CA8"
+        stroke="var(--b)"
         strokeWidth="1.5"
       />
-      <path d="M30 70h124" stroke="#4B5CA8" strokeWidth="1" opacity=".6" />
+      <path d="M30 70h124" stroke="var(--b)" strokeWidth="1" opacity=".6" />
       <rect
         x="134"
         y="80"
         width="42"
         height="34"
         rx="14"
-        fill="#141E44"
-        stroke="#5E72C9"
+        fill="var(--s)"
+        stroke="var(--p)"
         strokeWidth="1.5"
       />
-      <circle cx="152" cy="97" r="6" fill="#8DB1FF" />
-      <circle cx="178" cy="40" r="9" fill="#1E2A5C" stroke="#60A5FA" strokeWidth="2" />
-      <circle cx="16" cy="78" r="6" fill="#1E2A5C" stroke="#60A5FA" strokeWidth="2" />
+      <circle cx="152" cy="97" r="6" fill="var(--p)" />
+      <circle cx="178" cy="40" r="9" fill="var(--s)" stroke="var(--p)" strokeWidth="2" />
+      <circle cx="16" cy="78" r="6" fill="var(--s)" stroke="var(--p)" strokeWidth="2" />
     </svg>
   );
 }

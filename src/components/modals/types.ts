@@ -8,6 +8,11 @@ export interface TransactionFormData {
   category: string;
   date: string;
   note: string | null;
+  kind?: string | null;
+  paymentSource?: string | null;
+  walletId?: string | null;
+  personName?: string | null;
+  affectsCash?: boolean;
 }
 
 export type PaymentKindValue =
@@ -93,7 +98,7 @@ export interface CategoryFormState {
 }
 
 export type ModalState =
-  | { kind: "transaction"; data?: TransactionFormData }
+  | { kind: "transaction"; data?: TransactionFormData; presetWalletId?: string }
   | { kind: "payment"; data?: PaymentFormData }
   | { kind: "pay"; data: PayPaymentFormData }
   | { kind: "goal"; data?: GoalFormData }

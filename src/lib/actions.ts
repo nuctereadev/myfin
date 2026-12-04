@@ -12,6 +12,11 @@ import {
 } from "@/lib/envelopes";
 import { getCategoryOptions, resolveCategory, isAllowedCategoryKey } from "@/lib/categories";
 import { getEntitlements } from "@/lib/plans";
+import { themePreferenceSchema } from "@/lib/validations";
+import { logFinancialActivity } from "@/lib/activity";
+import { debtRemaining, statusAfterPayment, walletCanGoNegative, toBigInt } from "@/lib/ledger";
+import type { TransactionKind } from "@/generated/prisma/enums";
+import type { Prisma } from "@/generated/prisma/client";
 import {
   budgetSchema,
   budgetTransferSchema,
@@ -37,6 +42,12 @@ const FINANCE_PATHS = [
   "/budgets",
   "/investments",
   "/reports",
+  "/debts",
+  "/wallets",
+  "/reconciliation",
+  "/net-worth",
+  "/reports/pro",
+  "/activity",
 ] as const;
 
 function revalidateFinance() {
@@ -64,9 +75,206 @@ async function validCategory(userId: string, key: string) {
   return resolveCategory(new Map(options.map((option) => [option.key, option])), key);
 }
 
+async function ownsWallet(userId: string, walletId: string): Promise<boolean> {
+  const wallet = await prisma.wallet.findFirst({
+    where: { id: walletId, userId, archivedAt: null },
+    select: { id: true },
+  });
+  return Boolean(wallet);
+}
+
+/** Live wallet balance from initial balance + cash transactions + transfers. */
+async function walletBalanceIn(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  walletId: string,
+): Promise<{ balance: bigint; name: string; type: string; allowNegative: boolean } | null> {
+  const wallet = await tx.wallet.findFirst({
+    where: { id: walletId, userId, deletedAt: null },
+    select: { name: true, type: true, allowNegative: true, initialBalance: true },
+  });
+  if (!wallet) return null;
+
+  const [transactions, transfers] = await Promise.all([
+    tx.transaction.findMany({
+      where: { userId, walletId, deletedAt: null, affectsCash: true },
+      select: { type: true, amount: true },
+    }),
+    tx.walletTransfer.findMany({
+      where: {
+        userId,
+        cancelledAt: null,
+        OR: [{ fromWalletId: walletId }, { toWalletId: walletId }],
+      },
+      select: { fromWalletId: true, toWalletId: true, amount: true },
+    }),
+  ]);
+
+  let balance = wallet.initialBalance;
+  for (const transaction of transactions) {
+    balance += transaction.type === "INCOME" ? transaction.amount : -transaction.amount;
+  }
+  for (const transfer of transfers) {
+    if (transfer.fromWalletId === walletId) balance -= transfer.amount;
+    if (transfer.toWalletId === walletId) balance += transfer.amount;
+  }
+
+  return {
+    balance,
+    name: wallet.name,
+    type: wallet.type,
+    allowNegative: wallet.allowNegative,
+  };
+}
+
+/** Returns an error message when a cash movement would push a wallet negative. */
+async function walletCashGuard(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  walletId: string,
+  delta: bigint,
+): Promise<string | null> {
+  if (delta >= 0n) return null;
+  const state = await walletBalanceIn(tx, userId, walletId);
+  if (!state) return "کیف پول انتخاب‌شده معتبر نیست";
+  const canGoNegative = walletCanGoNegative({
+    type: state.type,
+    allowNegative: state.allowNegative,
+  });
+  if (canGoNegative) return null;
+  if (state.balance + delta < 0n) {
+    return `موجودی کیف پول «${state.name}» برای این عملیات کافی نیست. ثبت موجودی منفی برای این کیف پول غیرفعال است.`;
+  }
+  return null;
+}
+
+function advancedTransactionRequested(data: {
+  kind?: string;
+  paymentSource?: string;
+  walletId?: string;
+  personName?: string;
+  createDebt?: boolean;
+}): boolean {
+  return Boolean(
+    data.walletId ||
+      data.personName ||
+      data.createDebt ||
+      (data.paymentSource && data.paymentSource !== "OWN_WALLET") ||
+      (data.kind && data.kind !== "INCOME" && data.kind !== "EXPENSE"),
+  );
+}
+
+function transactionAuditValue(transaction: {
+  id: string;
+  title: string;
+  amount: bigint;
+  type: string;
+  kind: string;
+  category: string;
+  date: Date;
+  note: string | null;
+  paymentSource: string;
+  walletId: string | null;
+  linkedDebtId: string | null;
+  affectsCash: boolean;
+  affectsReports: boolean;
+}) {
+  return {
+    id: transaction.id,
+    title: transaction.title,
+    amount: transaction.amount,
+    type: transaction.type,
+    kind: transaction.kind,
+    category: transaction.category,
+    date: transaction.date,
+    note: transaction.note,
+    paymentSource: transaction.paymentSource,
+    walletId: transaction.walletId,
+    linkedDebtId: transaction.linkedDebtId,
+    affectsCash: transaction.affectsCash,
+    affectsReports: transaction.affectsReports,
+  };
+}
+
 /* -------------------------------------------------------------------------- */
 /* Transactions                                                                */
 /* -------------------------------------------------------------------------- */
+
+/**
+ * Kinds a user may pick directly from the transaction form. Ledger-only kinds
+ * (debt principal, repayments, collections, transfers, adjustments) are created
+ * exclusively by their dedicated server action so the two sides stay in sync.
+ */
+const DIRECT_TRANSACTION_KINDS = new Set([
+  "INCOME",
+  "EXPENSE",
+  "REFUND",
+  "THIRD_PARTY_PURCHASE",
+]);
+
+const SYSTEM_TRANSACTION_KINDS = new Set([
+  "TRANSFER",
+  "DEBT_GIVEN",
+  "DEBT_RECEIVED",
+  "DEBT_REPAYMENT",
+  "RECEIVABLE_COLLECTION",
+  "ADJUSTMENT",
+]);
+
+function isThirdPartySource(source: string, kind?: string): boolean {
+  return (
+    source === "THIRD_PARTY" ||
+    source === "BORROWED" ||
+    kind === "THIRD_PARTY_PURCHASE"
+  );
+}
+
+function ledgerKindFor(input: {
+  type: "INCOME" | "EXPENSE";
+  kind?: string;
+  paymentSource: string;
+}): { kind: TransactionKind; affectsCash: boolean } | { error: string } {
+  if (input.kind && !DIRECT_TRANSACTION_KINDS.has(input.kind)) {
+    return {
+      error:
+        "این نوع تراکنش باید از صفحه بدهی، کیف پول یا تطبیق موجودی ثبت شود",
+    };
+  }
+
+  if (isThirdPartySource(input.paymentSource, input.kind)) {
+    if (input.type !== "EXPENSE") {
+      return { error: "خرید پرداخت‌شده توسط شخص دیگر فقط برای هزینه است" };
+    }
+    return { kind: "THIRD_PARTY_PURCHASE", affectsCash: false };
+  }
+
+  return {
+    kind: (input.kind === "REFUND" ? "REFUND" : input.type) as TransactionKind,
+    affectsCash: true,
+  };
+}
+
+async function syncLegacyPayment(
+  tx: Prisma.TransactionClient,
+  paymentId: string,
+  userId: string,
+  delta: number,
+) {
+  if (delta === 0) return;
+  const payment = await tx.payment.findFirst({
+    where: { id: paymentId, userId },
+    select: { id: true, amount: true, paidAmount: true },
+  });
+  if (!payment) return;
+  const paid = Math.max(0, Number(payment.paidAmount) + delta);
+  await tx.payment.update({
+    where: { id: payment.id },
+    data: {
+      paidAmount: BigInt(paid),
+      paidAt: paid >= Number(payment.amount) ? new Date() : null,
+    },
+  });
+}
 
 export async function createTransaction(input: unknown): Promise<ActionResult> {
   const { user } = await requireUser();
@@ -74,6 +282,13 @@ export async function createTransaction(input: unknown): Promise<ActionResult> {
   if (!parsed.success) return invalid(fieldErrorsOf(parsed.error));
 
   const data = parsed.data;
+  const { entitlements } = await getEntitlements(user.id, user.role);
+
+  const advanced = advancedTransactionRequested(data);
+  if (advanced && !entitlements.advancedTransactionTypes) {
+    return failure("ثبت تراکنش‌های پیشرفته مخصوص اشتراک حرفه‌ای است");
+  }
+
   const meta = await validCategory(user.id, data.category);
   if (!meta) return failure("دسته‌بندی انتخاب‌شده معتبر نیست");
   if (meta.type !== data.type) {
@@ -83,26 +298,107 @@ export async function createTransaction(input: unknown): Promise<ActionResult> {
   const date = parseDateInput(data.date);
   if (!date) return invalid({ date: "تاریخ معتبر نیست" });
 
+  let walletId: string | null = null;
+  if (data.walletId) {
+    if (!entitlements.multipleWallets) {
+      return failure("اتصال تراکنش به کیف پول مخصوص اشتراک حرفه‌ای است");
+    }
+    if (!(await ownsWallet(user.id, data.walletId))) {
+      return failure("کیف پول انتخاب‌شده معتبر نیست");
+    }
+    walletId = data.walletId;
+  }
+
+  const paymentSource = data.paymentSource ?? "OWN_WALLET";
+  if (paymentSource !== "OWN_WALLET" && !entitlements.thirdPartyPurchases) {
+    return failure("ثبت خرید پرداخت‌شده توسط شخص دیگر مخصوص اشتراک حرفه‌ای است");
+  }
+
+  const ledger = ledgerKindFor({
+    type: data.type,
+    kind: data.kind,
+    paymentSource,
+  });
+  if ("error" in ledger) return failure(ledger.error);
+
+  const thirdParty = ledger.kind === "THIRD_PARTY_PURCHASE";
+  if (thirdParty && !data.personName) {
+    return invalid({ personName: "نام شخص یا سازمان پرداخت‌کننده را وارد کنید" });
+  }
+
   const budget =
     data.type === "EXPENSE"
       ? await activeBudgetForCategory(user.id, data.category)
       : null;
 
-  await prisma.transaction.create({
-    data: {
-      userId: user.id,
-      title: data.title,
-      amount: BigInt(data.amount),
-      type: data.type,
-      category: data.category,
-      date,
-      note: data.note ?? null,
-      budgetId: budget?.id ?? null,
-    },
-  });
+  const amount = BigInt(data.amount);
+
+  let created: { id: string };
+  try {
+    created = await prisma.$transaction(async (tx) => {
+      let linkedDebtId: string | null = null;
+
+      if (thirdParty) {
+        const debt = await tx.debt.create({
+          data: {
+            userId: user.id,
+            type: "PAYABLE",
+            title: data.title,
+            amount,
+            personName: data.personName!,
+            description:
+              "خرید پرداخت‌شده توسط شخص دیگر؛ این بدهی به‌صورت خودکار ثبت شد.",
+            createdDate: date,
+            walletId,
+          },
+          select: { id: true },
+        });
+        linkedDebtId = debt.id;
+      }
+
+      if (ledger.affectsCash && data.type === "EXPENSE" && walletId) {
+        const guard = await walletCashGuard(tx, user.id, walletId, -amount);
+        if (guard) throw new Error(guard);
+      }
+
+      const transaction = await tx.transaction.create({
+        data: {
+          userId: user.id,
+          title: data.title,
+          amount,
+          type: data.type,
+          kind: ledger.kind,
+          category: data.category,
+          date,
+          note: data.note ?? null,
+          budgetId: budget?.id ?? null,
+          paymentSource,
+          walletId,
+          linkedDebtId,
+          affectsCash: ledger.affectsCash,
+          affectsReports: true,
+        },
+      });
+
+      await logFinancialActivity(tx, {
+        userId: user.id,
+        actorId: user.id,
+        actorEmail: user.email,
+        action: "transaction.created",
+        targetType: "transaction",
+        targetId: transaction.id,
+        after: transactionAuditValue(transaction),
+      });
+
+      return transaction;
+    });
+  } catch (error) {
+    if (error instanceof Error) return failure(error.message);
+    throw error;
+  }
 
   revalidateFinance();
-  return { ok: true };
+  return { ok: true, data: { id: created.id } };
 }
 
 export async function updateTransaction(
@@ -114,12 +410,29 @@ export async function updateTransaction(
   if (!parsed.success) return invalid(fieldErrorsOf(parsed.error));
 
   const existing = await prisma.transaction.findFirst({
-    where: { id, userId: user.id },
-    select: { id: true, amount: true, type: true, paymentId: true },
+    where: { id, userId: user.id, deletedAt: null },
   });
   if (!existing) return failure("این تراکنش پیدا نشد");
 
+  if (SYSTEM_TRANSACTION_KINDS.has(existing.kind)) {
+    return failure(
+      "این تراکنش سیستمی است و باید از صفحه بدهی، کیف پول یا تطبیق موجودی مدیریت شود",
+    );
+  }
+
   const data = parsed.data;
+  const { entitlements } = await getEntitlements(user.id, user.role);
+
+  const advanced =
+    advancedTransactionRequested(data) ||
+    existing.kind === "THIRD_PARTY_PURCHASE" ||
+    existing.walletId !== null ||
+    existing.linkedDebtId !== null ||
+    existing.paymentSource !== "OWN_WALLET";
+  if (advanced && !entitlements.advancedTransactionTypes) {
+    return failure("ویرایش تراکنش‌های پیشرفته مخصوص اشتراک حرفه‌ای است");
+  }
+
   const meta = await validCategory(user.id, data.category);
   if (!meta) return failure("دسته‌بندی انتخاب‌شده معتبر نیست");
   if (meta.type !== data.type) {
@@ -129,43 +442,183 @@ export async function updateTransaction(
   const date = parseDateInput(data.date);
   if (!date) return invalid({ date: "تاریخ معتبر نیست" });
 
+  const walletId = data.walletId ?? existing.walletId;
+  if (walletId && !(await ownsWallet(user.id, walletId))) {
+    return failure("کیف پول انتخاب‌شده معتبر نیست");
+  }
+  if (walletId && !entitlements.multipleWallets) {
+    return failure("اتصال تراکنش به کیف پول مخصوص اشتراک حرفه‌ای است");
+  }
+
+  const paymentSource = data.paymentSource ?? existing.paymentSource;
+  if (paymentSource !== "OWN_WALLET" && !entitlements.thirdPartyPurchases) {
+    return failure("ثبت خرید پرداخت‌شده توسط شخص دیگر مخصوص اشتراک حرفه‌ای است");
+  }
+
+  const ledger = ledgerKindFor({
+    type: data.type,
+    kind: data.kind,
+    paymentSource,
+  });
+  if ("error" in ledger) return failure(ledger.error);
+
+  const thirdParty = ledger.kind === "THIRD_PARTY_PURCHASE";
+  const amount = BigInt(data.amount);
+
   const budget =
     data.type === "EXPENSE"
       ? await activeBudgetForCategory(user.id, data.category)
       : null;
 
-  await prisma.$transaction(async (tx) => {
-    await tx.transaction.update({
-      where: { id: existing.id },
-      data: {
-        title: data.title,
-        amount: BigInt(data.amount),
-        type: data.type,
-        category: data.category,
-        date,
-        note: data.note ?? null,
-        budgetId: budget?.id ?? null,
-      },
-    });
+  let outcome: null | string;
+  try {
+    outcome = await prisma.$transaction(async (tx) => {
+      let linkedDebtId = existing.linkedDebtId;
+    let personName = data.personName;
 
-    if (existing.paymentId) {
-      const delta = data.amount - Number(existing.amount);
-      const payment = await tx.payment.findFirst({
-        where: { id: existing.paymentId, userId: user.id },
-        select: { id: true, amount: true, paidAmount: true },
+    if (existing.linkedDebtId) {
+      const debt = await tx.debt.findFirst({
+        where: { id: existing.linkedDebtId, userId: user.id },
+        select: { id: true, amount: true, paidAmount: true, status: true },
       });
-      if (payment) {
-        const paid = Math.max(0, Number(payment.paidAmount) + delta);
-        await tx.payment.update({
-          where: { id: payment.id },
+
+      if (!thirdParty) {
+        // The purchase is no longer paid by a third party: cancel the automatic
+        // payable, but never if money has already been repaid against it.
+        if (debt && debt.paidAmount > 0n) {
+          return "این تراکنش بدهی مرتبط دارد که بخشی از آن پرداخت شده است؛ ابتدا از صفحه بدهی‌ها استفاده کنید";
+        }
+        if (debt) {
+          await tx.debt.update({
+            where: { id: debt.id },
+            data: { status: "CANCELLED", cancelledAt: new Date() },
+          });
+        }
+        linkedDebtId = null;
+      } else if (debt) {
+        const nextPaid = debt.paidAmount;
+        if (amount < nextPaid) {
+          return "مبلغ جدید از مبلغ پرداخت‌شده بابت بدهی کمتر است";
+        }
+        await tx.debt.update({
+          where: { id: debt.id },
           data: {
-            paidAmount: BigInt(paid),
-            paidAt: paid >= Number(payment.amount) ? new Date() : null,
+            title: data.title,
+            amount,
+            personName: personName ?? undefined,
+            status: statusAfterPayment(amount, nextPaid),
           },
         });
       }
     }
+
+    if (thirdParty && !linkedDebtId) {
+      if (!personName) {
+        return "نام شخص یا سازمان پرداخت‌کننده را وارد کنید";
+      }
+      const debt = await tx.debt.create({
+        data: {
+          userId: user.id,
+          type: "PAYABLE",
+          title: data.title,
+          amount,
+          personName,
+          description:
+            "خرید پرداخت‌شده توسط شخص دیگر؛ این بدهی به‌صورت خودکار ثبت شد.",
+          createdDate: date,
+          walletId,
+        },
+        select: { id: true },
+      });
+      linkedDebtId = debt.id;
+    }
+
+    if (thirdParty && !personName && existing.linkedDebtId) {
+      const debt = await tx.debt.findUnique({
+        where: { id: existing.linkedDebtId },
+        select: { personName: true },
+      });
+      personName = debt?.personName;
+    }
+
+    if (personName && linkedDebtId) {
+      await tx.debt.update({
+        where: { id: linkedDebtId },
+        data: { personName },
+      });
+    }
+
+    const targetWalletId = walletId ?? existing.walletId;
+    if (targetWalletId && ledger.affectsCash) {
+      const newDelta = data.type === "INCOME" ? amount : -amount;
+      let effectiveDelta: bigint;
+      if (targetWalletId === existing.walletId) {
+        const oldDelta = existing.affectsCash
+          ? existing.type === "INCOME"
+            ? existing.amount
+            : -existing.amount
+          : 0n;
+        effectiveDelta = newDelta - oldDelta;
+      } else {
+        effectiveDelta = newDelta;
+      }
+      if (effectiveDelta < 0n) {
+        const guard = await walletCashGuard(tx, user.id, targetWalletId, effectiveDelta);
+        if (guard) throw new Error(guard);
+      }
+    }
+
+    await tx.transaction.update({
+      where: { id: existing.id },
+      data: {
+        title: data.title,
+        amount,
+        type: data.type,
+        kind: ledger.kind,
+        category: data.category,
+        date,
+        note: data.note ?? null,
+        budgetId: budget?.id ?? null,
+        paymentSource,
+        walletId: walletId ?? null,
+        linkedDebtId,
+        affectsCash: ledger.affectsCash,
+        affectsReports: true,
+      },
+    });
+
+    if (existing.paymentId) {
+      await syncLegacyPayment(
+        tx,
+        existing.paymentId,
+        user.id,
+        data.amount - Number(existing.amount),
+      );
+    }
+
+    const after = await tx.transaction.findUniqueOrThrow({
+      where: { id: existing.id },
+    });
+
+    await logFinancialActivity(tx, {
+      userId: user.id,
+      actorId: user.id,
+      actorEmail: user.email,
+      action: "transaction.updated",
+      targetType: "transaction",
+      targetId: existing.id,
+      before: transactionAuditValue(existing),
+      after: transactionAuditValue(after),
+    });
+
+    return null;
   });
+  } catch (error) {
+    if (error instanceof Error) return failure(error.message);
+    throw error;
+  }
+
+  if (typeof outcome === "string") return failure(outcome);
 
   revalidateFinance();
   return { ok: true };
@@ -174,37 +627,69 @@ export async function updateTransaction(
 export async function deleteTransaction(id: string): Promise<ActionResult> {
   const { user } = await requireUser();
   const transaction = await prisma.transaction.findFirst({
-    where: { id, userId: user.id },
-    select: { id: true, amount: true, paymentId: true },
+    where: { id, userId: user.id, deletedAt: null },
   });
   if (!transaction) return failure("این تراکنش پیدا نشد");
 
-  await prisma.$transaction(async (tx) => {
-    await tx.transaction.delete({ where: { id: transaction.id } });
+  if (SYSTEM_TRANSACTION_KINDS.has(transaction.kind)) {
+    return failure(
+      "این تراکنش سیستمی است؛ برای برگشت آن از صفحه بدهی، کیف پول یا تطبیق موجودی استفاده کنید",
+    );
+  }
 
-    if (transaction.paymentId) {
-      const payment = await tx.payment.findFirst({
-        where: { id: transaction.paymentId, userId: user.id },
-        select: { id: true, amount: true, paidAmount: true },
-      });
-      if (payment) {
-        const paid = Math.max(
-          0,
-          Number(payment.paidAmount) - Number(transaction.amount),
-        );
-        await tx.payment.update({
-          where: { id: payment.id },
-          data: {
-            paidAmount: BigInt(paid),
-            paidAt: paid >= Number(payment.amount) ? new Date() : null,
-          },
-        });
-      }
+  if (transaction.linkedDebtId) {
+    const debt = await prisma.debt.findFirst({
+      where: { id: transaction.linkedDebtId, userId: user.id },
+      select: { amount: true, paidAmount: true, status: true, cancelledAt: true },
+    });
+    if (debt && debt.status !== "CANCELLED" && debtDisplayOpen(debt)) {
+      return failure(
+        "این تراکنش به یک بدهی باز متصل است؛ ابتدا بدهی را تسویه یا لغو کنید",
+      );
     }
+  }
+
+  await prisma.$transaction(async (tx) => {
+    if (transaction.paymentId) {
+      await syncLegacyPayment(
+        tx,
+        transaction.paymentId,
+        user.id,
+        -Number(transaction.amount),
+      );
+    }
+
+    await tx.transaction.update({
+      where: { id: transaction.id },
+      data: { deletedAt: new Date() },
+    });
+
+    await logFinancialActivity(tx, {
+      userId: user.id,
+      actorId: user.id,
+      actorEmail: user.email,
+      action: "transaction.deleted",
+      targetType: "transaction",
+      targetId: transaction.id,
+      before: transactionAuditValue(transaction),
+      note: "حذف نرم؛ سابقه مالی حفظ می‌شود",
+    });
   });
 
   revalidateFinance();
   return { ok: true };
+}
+
+function debtDisplayOpen(debt: {
+  amount: bigint;
+  paidAmount: bigint;
+  status: string;
+  cancelledAt?: Date | null;
+}): boolean {
+  if (debt.status === "PAID" || debt.status === "CANCELLED" || debt.cancelledAt) {
+    return false;
+  }
+  return debtRemaining(debt.amount, debt.paidAmount) > 0n;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1002,6 +1487,49 @@ export async function updatePreferences(input: unknown): Promise<ActionResult> {
     create: { userId: user.id, ...parsed.data },
     update: parsed.data,
   });
+
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function updateThemePreference(input: unknown): Promise<ActionResult> {
+  const { user } = await requireUser();
+  const parsed = themePreferenceSchema.safeParse(input);
+  if (!parsed.success) return invalid(fieldErrorsOf(parsed.error));
+
+  const { entitlements } = await getEntitlements(user.id, user.role);
+  // Curated palettes are Pro-exclusive; Free keeps Ocean Blue. Both plans can
+  // switch Light/Dark, and a lapsed Pro's saved palette is preserved so it is
+  // restored automatically when the subscription is renewed.
+  if (entitlements.plan !== "PRO" && parsed.data.themeName !== "ocean") {
+    return failure("تم‌های ویژه فقط برای نسخه حرفه‌ای قابل استفاده هستند");
+  }
+
+  if (entitlements.plan === "PRO") {
+    await prisma.userSettings.upsert({
+      where: { userId: user.id },
+      create: {
+        userId: user.id,
+        themeName: parsed.data.themeName,
+        themeMode: parsed.data.themeMode,
+      },
+      update: {
+        themeName: parsed.data.themeName,
+        themeMode: parsed.data.themeMode,
+      },
+    });
+  } else {
+    // Do not overwrite a stored Pro palette while the plan is unavailable.
+    await prisma.userSettings.upsert({
+      where: { userId: user.id },
+      create: {
+        userId: user.id,
+        themeName: "ocean",
+        themeMode: parsed.data.themeMode,
+      },
+      update: { themeMode: parsed.data.themeMode },
+    });
+  }
 
   revalidatePath("/", "layout");
   return { ok: true };

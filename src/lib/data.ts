@@ -55,6 +55,11 @@ export interface TransactionDto {
   budgetId: string | null;
   date: string;
   note: string | null;
+  kind?: string;
+  paymentSource?: string;
+  walletName?: string | null;
+  affectsCash?: boolean;
+  affectsReports?: boolean;
 }
 
 export interface PaymentDto {
@@ -191,6 +196,8 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
     prisma.transaction.findMany({
       where: {
         userId,
+        deletedAt: null,
+        affectsReports: true,
         date: { gte: firstMonth.startsAt, lt: current.endsAt },
       },
       select: { amount: true, type: true, category: true, date: true },
@@ -198,7 +205,7 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
     }),
     prisma.transaction.groupBy({
       by: ["type"],
-      where: { userId },
+      where: { userId, deletedAt: null, affectsReports: true },
       _sum: { amount: true },
       _count: { _all: true },
     }),
@@ -218,14 +225,9 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
     date: tx.date,
   }));
 
-  let lifetimeIncome = 0;
-  let lifetimeExpense = 0;
   let totalCount = 0;
   for (const group of lifetime) {
-    const sum = Number(group._sum.amount ?? 0);
     totalCount += group._count._all;
-    if (group.type === "INCOME") lifetimeIncome = sum;
-    else lifetimeExpense = sum;
   }
 
   const series = buildMonthSeries(mapped, months);
@@ -240,7 +242,7 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
   const currentTotals = sumByType(currentPoints);
   const previousTotals = sumByType(previousPoints);
 
-  const balance = lifetimeIncome - lifetimeExpense;
+  const balance = wallet.balance;
   const balanceBeforeMonth =
     balance - (currentTotals.income - currentTotals.expense);
 
@@ -340,6 +342,7 @@ export async function getTransactions(
   const bounds = rangeBounds(filters.range ?? "all", now);
   const where = {
     userId,
+    deletedAt: null,
     ...(filters.category ? { category: filters.category } : {}),
     ...(bounds.gte || bounds.lt
       ? {
@@ -365,6 +368,7 @@ export async function getTransactions(
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
+      include: { wallet: { select: { name: true } } },
     }),
     prisma.transaction.count({ where }),
     getCategoryMap(userId),
@@ -385,6 +389,11 @@ export async function getTransactions(
         budgetId: tx.budgetId,
         date: tx.date.toISOString(),
         note: tx.note,
+        kind: tx.kind,
+        paymentSource: tx.paymentSource,
+        walletName: tx.wallet?.name ?? null,
+        affectsCash: tx.affectsCash,
+        affectsReports: tx.affectsReports,
       };
     }),
     total,
@@ -585,7 +594,12 @@ export async function getReports(
   const current = currentMonthSlot(now);
 
   const rows = await prisma.transaction.findMany({
-    where: { userId, date: { gte: first.startsAt, lt: current.endsAt } },
+    where: {
+      userId,
+      deletedAt: null,
+      affectsReports: true,
+      date: { gte: first.startsAt, lt: current.endsAt },
+    },
     select: { amount: true, type: true, category: true, date: true },
     orderBy: { date: "asc" },
   });
@@ -643,6 +657,8 @@ export async function getNotifications(userId: string): Promise<NotificationItem
     prisma.transaction.aggregate({
       where: {
         userId,
+        deletedAt: null,
+        affectsReports: true,
         type: "INCOME",
         date: { gte: current.startsAt, lt: current.endsAt },
       },
@@ -651,6 +667,8 @@ export async function getNotifications(userId: string): Promise<NotificationItem
     prisma.transaction.aggregate({
       where: {
         userId,
+        deletedAt: null,
+        affectsReports: true,
         type: "INCOME",
         date: { gte: previous.startsAt, lt: previous.endsAt },
       },

@@ -33,6 +33,8 @@ export type UserSettingsMinAggregateOutputType = {
   notifyPayments: boolean | null
   notifyWeekly: boolean | null
   notifyGoals: boolean | null
+  themeName: string | null
+  themeMode: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -46,6 +48,8 @@ export type UserSettingsMaxAggregateOutputType = {
   notifyPayments: boolean | null
   notifyWeekly: boolean | null
   notifyGoals: boolean | null
+  themeName: string | null
+  themeMode: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -59,6 +63,8 @@ export type UserSettingsCountAggregateOutputType = {
   notifyPayments: number
   notifyWeekly: number
   notifyGoals: number
+  themeName: number
+  themeMode: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -74,6 +80,8 @@ export type UserSettingsMinAggregateInputType = {
   notifyPayments?: true
   notifyWeekly?: true
   notifyGoals?: true
+  themeName?: true
+  themeMode?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -87,6 +95,8 @@ export type UserSettingsMaxAggregateInputType = {
   notifyPayments?: true
   notifyWeekly?: true
   notifyGoals?: true
+  themeName?: true
+  themeMode?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +110,8 @@ export type UserSettingsCountAggregateInputType = {
   notifyPayments?: true
   notifyWeekly?: true
   notifyGoals?: true
+  themeName?: true
+  themeMode?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -186,6 +198,8 @@ export type UserSettingsGroupByOutputType = {
   notifyPayments: boolean
   notifyWeekly: boolean
   notifyGoals: boolean
+  themeName: string
+  themeMode: string
   createdAt: Date
   updatedAt: Date
   _count: UserSettingsCountAggregateOutputType | null
@@ -220,6 +234,8 @@ export type UserSettingsWhereInput = {
   notifyPayments?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifyWeekly?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifyGoals?: Prisma.BoolFilter<"UserSettings"> | boolean
+  themeName?: Prisma.StringFilter<"UserSettings"> | string
+  themeMode?: Prisma.StringFilter<"UserSettings"> | string
   createdAt?: Prisma.DateTimeFilter<"UserSettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserSettings"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -234,6 +250,8 @@ export type UserSettingsOrderByWithRelationInput = {
   notifyPayments?: Prisma.SortOrder
   notifyWeekly?: Prisma.SortOrder
   notifyGoals?: Prisma.SortOrder
+  themeName?: Prisma.SortOrder
+  themeMode?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -251,6 +269,8 @@ export type UserSettingsWhereUniqueInput = Prisma.AtLeast<{
   notifyPayments?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifyWeekly?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifyGoals?: Prisma.BoolFilter<"UserSettings"> | boolean
+  themeName?: Prisma.StringFilter<"UserSettings"> | string
+  themeMode?: Prisma.StringFilter<"UserSettings"> | string
   createdAt?: Prisma.DateTimeFilter<"UserSettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserSettings"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -265,6 +285,8 @@ export type UserSettingsOrderByWithAggregationInput = {
   notifyPayments?: Prisma.SortOrder
   notifyWeekly?: Prisma.SortOrder
   notifyGoals?: Prisma.SortOrder
+  themeName?: Prisma.SortOrder
+  themeMode?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserSettingsCountOrderByAggregateInput
@@ -284,6 +306,8 @@ export type UserSettingsScalarWhereWithAggregatesInput = {
   notifyPayments?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   notifyWeekly?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   notifyGoals?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
+  themeName?: Prisma.StringWithAggregatesFilter<"UserSettings"> | string
+  themeMode?: Prisma.StringWithAggregatesFilter<"UserSettings"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"UserSettings"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"UserSettings"> | Date | string
 }
@@ -296,6 +320,8 @@ export type UserSettingsCreateInput = {
   notifyPayments?: boolean
   notifyWeekly?: boolean
   notifyGoals?: boolean
+  themeName?: string
+  themeMode?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSettingsInput
@@ -310,6 +336,8 @@ export type UserSettingsUncheckedCreateInput = {
   notifyPayments?: boolean
   notifyWeekly?: boolean
   notifyGoals?: boolean
+  themeName?: string
+  themeMode?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -322,6 +350,8 @@ export type UserSettingsUpdateInput = {
   notifyPayments?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyWeekly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyGoals?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  themeName?: Prisma.StringFieldUpdateOperationsInput | string
+  themeMode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSettingsNestedInput
@@ -336,6 +366,8 @@ export type UserSettingsUncheckedUpdateInput = {
   notifyPayments?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyWeekly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyGoals?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  themeName?: Prisma.StringFieldUpdateOperationsInput | string
+  themeMode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -349,6 +381,8 @@ export type UserSettingsCreateManyInput = {
   notifyPayments?: boolean
   notifyWeekly?: boolean
   notifyGoals?: boolean
+  themeName?: string
+  themeMode?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -361,6 +395,8 @@ export type UserSettingsUpdateManyMutationInput = {
   notifyPayments?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyWeekly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyGoals?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  themeName?: Prisma.StringFieldUpdateOperationsInput | string
+  themeMode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -374,6 +410,8 @@ export type UserSettingsUncheckedUpdateManyInput = {
   notifyPayments?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyWeekly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyGoals?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  themeName?: Prisma.StringFieldUpdateOperationsInput | string
+  themeMode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -392,6 +430,8 @@ export type UserSettingsCountOrderByAggregateInput = {
   notifyPayments?: Prisma.SortOrder
   notifyWeekly?: Prisma.SortOrder
   notifyGoals?: Prisma.SortOrder
+  themeName?: Prisma.SortOrder
+  themeMode?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -405,6 +445,8 @@ export type UserSettingsMaxOrderByAggregateInput = {
   notifyPayments?: Prisma.SortOrder
   notifyWeekly?: Prisma.SortOrder
   notifyGoals?: Prisma.SortOrder
+  themeName?: Prisma.SortOrder
+  themeMode?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -418,6 +460,8 @@ export type UserSettingsMinOrderByAggregateInput = {
   notifyPayments?: Prisma.SortOrder
   notifyWeekly?: Prisma.SortOrder
   notifyGoals?: Prisma.SortOrder
+  themeName?: Prisma.SortOrder
+  themeMode?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -466,6 +510,8 @@ export type UserSettingsCreateWithoutUserInput = {
   notifyPayments?: boolean
   notifyWeekly?: boolean
   notifyGoals?: boolean
+  themeName?: string
+  themeMode?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -478,6 +524,8 @@ export type UserSettingsUncheckedCreateWithoutUserInput = {
   notifyPayments?: boolean
   notifyWeekly?: boolean
   notifyGoals?: boolean
+  themeName?: string
+  themeMode?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -506,6 +554,8 @@ export type UserSettingsUpdateWithoutUserInput = {
   notifyPayments?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyWeekly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyGoals?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  themeName?: Prisma.StringFieldUpdateOperationsInput | string
+  themeMode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -518,6 +568,8 @@ export type UserSettingsUncheckedUpdateWithoutUserInput = {
   notifyPayments?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyWeekly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyGoals?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  themeName?: Prisma.StringFieldUpdateOperationsInput | string
+  themeMode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -533,6 +585,8 @@ export type UserSettingsSelect<ExtArgs extends runtime.Types.Extensions.Internal
   notifyPayments?: boolean
   notifyWeekly?: boolean
   notifyGoals?: boolean
+  themeName?: boolean
+  themeMode?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -547,6 +601,8 @@ export type UserSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   notifyPayments?: boolean
   notifyWeekly?: boolean
   notifyGoals?: boolean
+  themeName?: boolean
+  themeMode?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -561,6 +617,8 @@ export type UserSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   notifyPayments?: boolean
   notifyWeekly?: boolean
   notifyGoals?: boolean
+  themeName?: boolean
+  themeMode?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -575,11 +633,13 @@ export type UserSettingsSelectScalar = {
   notifyPayments?: boolean
   notifyWeekly?: boolean
   notifyGoals?: boolean
+  themeName?: boolean
+  themeMode?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "currency" | "hideBalance" | "reduceMotion" | "notifyPayments" | "notifyWeekly" | "notifyGoals" | "createdAt" | "updatedAt", ExtArgs["result"]["userSettings"]>
+export type UserSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "currency" | "hideBalance" | "reduceMotion" | "notifyPayments" | "notifyWeekly" | "notifyGoals" | "themeName" | "themeMode" | "createdAt" | "updatedAt", ExtArgs["result"]["userSettings"]>
 export type UserSettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -604,6 +664,11 @@ export type $UserSettingsPayload<ExtArgs extends runtime.Types.Extensions.Intern
     notifyPayments: boolean
     notifyWeekly: boolean
     notifyGoals: boolean
+    /**
+     * * MiAD — Pro curated theme (ocean/emerald/graphite/teal/ruby) + mode.
+     */
+    themeName: string
+    themeMode: string
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["userSettings"]>
@@ -1038,6 +1103,8 @@ export interface UserSettingsFieldRefs {
   readonly notifyPayments: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly notifyWeekly: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly notifyGoals: Prisma.FieldRef<"UserSettings", 'Boolean'>
+  readonly themeName: Prisma.FieldRef<"UserSettings", 'String'>
+  readonly themeMode: Prisma.FieldRef<"UserSettings", 'String'>
   readonly createdAt: Prisma.FieldRef<"UserSettings", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"UserSettings", 'DateTime'>
 }

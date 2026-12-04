@@ -3,6 +3,8 @@ import Link from "next/link";
 import { PiggyBank, Target, TrendingUp, Wallet } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getDashboardData } from "@/lib/data";
+import { getEntitlements } from "@/lib/plans";
+import { getEnabledFeatureKeys } from "@/lib/features";
 import { fa, faPercent, formatJalali, relativeDueLabel } from "@/lib/format";
 import { currencyLabel, formatMoney } from "@/lib/currency";
 import { clampPercent, ratio } from "@/lib/finance";
@@ -20,10 +22,21 @@ export const metadata: Metadata = {
 
 export default async function DashboardPage() {
   const { user, preferences } = await requireUser();
-  const data = await getDashboardData(user.id);
+  const [data, { entitlements }, features] = await Promise.all([
+    getDashboardData(user.id),
+    getEntitlements(user.id, user.role),
+    getEnabledFeatureKeys(user.id),
+  ]);
   const currency = preferences.currency;
   const unit = currencyLabel(currency);
   const firstName = user.name.trim().split(/\s+/)[0] || "دوست من";
+
+  // Advanced modules stay hidden until enabled in Feature Management.
+  // Free users keep the original dashboard untouched.
+  const pro = entitlements.plan === "PRO";
+  const showBudgets = !pro || features.budgets !== false;
+  const showGoals = !pro || features.goals !== false;
+  const showPayments = !pro || features.recurring !== false;
 
   const incomeSeries = data.series.map((point) => point.income);
   const hasIncome = incomeSeries.some((value) => value > 0);
@@ -47,22 +60,26 @@ export default async function DashboardPage() {
       />
 
       <div className="g3" style={{ marginBottom: 16 }}>
-        <Link className="card flat" href="/budgets">
-          <small className="muted">تخصیص‌یافته به پاکت‌ها و اهداف</small>
-          <b className="big" style={{ display: "block", marginTop: 8 }}>
-            {formatMoney(data.allocatedTotal, currency)}
-          </b>
-          <small className="muted">
-            {fa(data.activeBudgets)} پاکت فعال • {unit}
-          </small>
-        </Link>
-        <Link className="card flat" href="/budgets">
-          <small className="muted">پس‌انداز قفل‌شده در اهداف</small>
-          <b className="big" style={{ display: "block", marginTop: 8 }}>
-            {formatMoney(data.goalCommitted, currency)}
-          </b>
-          <small className="muted">انتقال داخلی، نه هزینه</small>
-        </Link>
+        {showBudgets ? (
+          <>
+            <Link className="card flat" href="/budgets">
+              <small className="muted">تخصیص‌یافته به پاکت‌ها و اهداف</small>
+              <b className="big" style={{ display: "block", marginTop: 8 }}>
+                {formatMoney(data.allocatedTotal, currency)}
+              </b>
+              <small className="muted">
+                {fa(data.activeBudgets)} پاکت فعال • {unit}
+              </small>
+            </Link>
+            <Link className="card flat" href="/budgets">
+              <small className="muted">پس‌انداز قفل‌شده در اهداف</small>
+              <b className="big" style={{ display: "block", marginTop: 8 }}>
+                {formatMoney(data.goalCommitted, currency)}
+              </b>
+              <small className="muted">انتقال داخلی، نه هزینه</small>
+            </Link>
+          </>
+        ) : null}
         <Link className="card flat" href="/budgets">
           <small className="muted">موجودی آزاد قابل تخصیص</small>
           <b
@@ -134,11 +151,12 @@ export default async function DashboardPage() {
           )}
         </article>
 
-        <article className="card sc" style={{ ["--c" as string]: "#6D5EF0" }}>
-          <span className="ic">
-            <Target />
-          </span>
-          <small>هدف مالی</small>
+        {showGoals ? (
+          <article className="card sc" style={{ ["--c" as string]: "#6D5EF0" }}>
+            <span className="ic">
+              <Target />
+            </span>
+            <small>هدف مالی</small>
           {goal ? (
             <>
               <b>{formatMoney(goal.targetAmount, currency)}</b>
@@ -152,12 +170,13 @@ export default async function DashboardPage() {
             <>
               <b>—</b>
               <em>هنوز هدفی نساخته‌ای</em>
-              <Link href="/goals" className="sc-hint" style={{ color: "#2563EB", fontWeight: 700 }}>
+              <Link href="/goals" className="sc-hint" style={{ color: "var(--p)", fontWeight: 700 }}>
                 ساخت اولین هدف
               </Link>
             </>
           )}
-        </article>
+          </article>
+        ) : null}
       </div>
 
       <div className="charts">
@@ -172,6 +191,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="lower">
+        {showPayments ? (
         <article className="card">
           <div className="ch-h">
             <h3>پرداخت‌های پیش رو</h3>
@@ -210,7 +230,9 @@ export default async function DashboardPage() {
             </ul>
           )}
         </article>
+        ) : null}
 
+        {showGoals ? (
         <article className="card goal">
           {goal ? (
             <>
@@ -242,6 +264,7 @@ export default async function DashboardPage() {
             </div>
           )}
         </article>
+        ) : null}
 
         <NewTransactionButton />
       </div>

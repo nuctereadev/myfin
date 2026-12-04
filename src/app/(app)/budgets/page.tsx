@@ -105,7 +105,7 @@ export default async function BudgetsPage() {
             <div
               className="bar budget-summary-bar"
               style={{
-                ["--bc" as string]: overallPercent > 100 ? "#F05270" : "#2563EB",
+                ["--bc" as string]: overallPercent > 100 ? "#F05270" : "var(--p)",
               }}
             >
               <i style={{ ["--w" as string]: `${clampPercent(overallPercent)}%` }} />

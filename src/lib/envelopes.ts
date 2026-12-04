@@ -90,6 +90,8 @@ async function spentByBudget(userId: string): Promise<Map<string, number>> {
     where: {
       userId,
       type: "EXPENSE",
+      deletedAt: null,
+      affectsReports: true,
       date: { gte: starts[0]!, lt: ends[0]! },
     },
     select: { amount: true, category: true, budgetId: true, date: true },
@@ -188,7 +190,7 @@ export async function loadEnvelopeData(userId: string): Promise<EnvelopeData> {
     }),
     prisma.transaction.groupBy({
       by: ["type"],
-      where: { userId },
+      where: { userId, deletedAt: null, affectsCash: true },
       _sum: { amount: true },
     }),
     prisma.goal.findMany({

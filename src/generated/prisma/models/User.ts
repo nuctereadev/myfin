@@ -228,6 +228,15 @@ export type UserWhereInput = {
   auditLogs?: Prisma.AuditLogListRelationFilter
   goalContributions?: Prisma.GoalContributionListRelationFilter
   budgetTransfers?: Prisma.BudgetTransferListRelationFilter
+  wallets?: Prisma.WalletListRelationFilter
+  walletGroups?: Prisma.WalletGroupListRelationFilter
+  openingBalances?: Prisma.WalletOpeningBalanceListRelationFilter
+  debts?: Prisma.DebtListRelationFilter
+  debtPayments?: Prisma.DebtPaymentListRelationFilter
+  walletTransfers?: Prisma.WalletTransferListRelationFilter
+  reconciliations?: Prisma.WalletReconciliationListRelationFilter
+  features?: Prisma.UserFeatureListRelationFilter
+  documentSequences?: Prisma.WalletDocumentSequenceListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -254,6 +263,15 @@ export type UserOrderByWithRelationInput = {
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   goalContributions?: Prisma.GoalContributionOrderByRelationAggregateInput
   budgetTransfers?: Prisma.BudgetTransferOrderByRelationAggregateInput
+  wallets?: Prisma.WalletOrderByRelationAggregateInput
+  walletGroups?: Prisma.WalletGroupOrderByRelationAggregateInput
+  openingBalances?: Prisma.WalletOpeningBalanceOrderByRelationAggregateInput
+  debts?: Prisma.DebtOrderByRelationAggregateInput
+  debtPayments?: Prisma.DebtPaymentOrderByRelationAggregateInput
+  walletTransfers?: Prisma.WalletTransferOrderByRelationAggregateInput
+  reconciliations?: Prisma.WalletReconciliationOrderByRelationAggregateInput
+  features?: Prisma.UserFeatureOrderByRelationAggregateInput
+  documentSequences?: Prisma.WalletDocumentSequenceOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -283,6 +301,15 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   auditLogs?: Prisma.AuditLogListRelationFilter
   goalContributions?: Prisma.GoalContributionListRelationFilter
   budgetTransfers?: Prisma.BudgetTransferListRelationFilter
+  wallets?: Prisma.WalletListRelationFilter
+  walletGroups?: Prisma.WalletGroupListRelationFilter
+  openingBalances?: Prisma.WalletOpeningBalanceListRelationFilter
+  debts?: Prisma.DebtListRelationFilter
+  debtPayments?: Prisma.DebtPaymentListRelationFilter
+  walletTransfers?: Prisma.WalletTransferListRelationFilter
+  reconciliations?: Prisma.WalletReconciliationListRelationFilter
+  features?: Prisma.UserFeatureListRelationFilter
+  documentSequences?: Prisma.WalletDocumentSequenceListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -339,6 +366,15 @@ export type UserCreateInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -365,6 +401,15 @@ export type UserUncheckedCreateInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -391,6 +436,15 @@ export type UserUpdateInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -417,6 +471,15 @@ export type UserUncheckedUpdateInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -567,6 +630,20 @@ export type UserUpdateOneRequiredWithoutSettingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSettingsInput, Prisma.UserUpdateWithoutSettingsInput>, Prisma.UserUncheckedUpdateWithoutSettingsInput>
 }
 
+export type UserCreateNestedOneWithoutFeaturesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutFeaturesInput, Prisma.UserUncheckedCreateWithoutFeaturesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFeaturesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutFeaturesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutFeaturesInput, Prisma.UserUncheckedCreateWithoutFeaturesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFeaturesInput
+  upsert?: Prisma.UserUpsertWithoutFeaturesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFeaturesInput, Prisma.UserUpdateWithoutFeaturesInput>, Prisma.UserUncheckedUpdateWithoutFeaturesInput>
+}
+
 export type UserCreateNestedOneWithoutTransactionsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutTransactionsInput, Prisma.UserUncheckedCreateWithoutTransactionsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutTransactionsInput
@@ -709,6 +786,118 @@ export type UserUpdateOneWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.UserUpdateWithoutAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type UserCreateNestedOneWithoutWalletsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWalletsInput, Prisma.UserUncheckedCreateWithoutWalletsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWalletsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutWalletsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWalletsInput, Prisma.UserUncheckedCreateWithoutWalletsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWalletsInput
+  upsert?: Prisma.UserUpsertWithoutWalletsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWalletsInput, Prisma.UserUpdateWithoutWalletsInput>, Prisma.UserUncheckedUpdateWithoutWalletsInput>
+}
+
+export type UserCreateNestedOneWithoutWalletGroupsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWalletGroupsInput, Prisma.UserUncheckedCreateWithoutWalletGroupsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWalletGroupsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutWalletGroupsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWalletGroupsInput, Prisma.UserUncheckedCreateWithoutWalletGroupsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWalletGroupsInput
+  upsert?: Prisma.UserUpsertWithoutWalletGroupsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWalletGroupsInput, Prisma.UserUpdateWithoutWalletGroupsInput>, Prisma.UserUncheckedUpdateWithoutWalletGroupsInput>
+}
+
+export type UserCreateNestedOneWithoutOpeningBalancesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOpeningBalancesInput, Prisma.UserUncheckedCreateWithoutOpeningBalancesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOpeningBalancesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutOpeningBalancesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOpeningBalancesInput, Prisma.UserUncheckedCreateWithoutOpeningBalancesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOpeningBalancesInput
+  upsert?: Prisma.UserUpsertWithoutOpeningBalancesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOpeningBalancesInput, Prisma.UserUpdateWithoutOpeningBalancesInput>, Prisma.UserUncheckedUpdateWithoutOpeningBalancesInput>
+}
+
+export type UserCreateNestedOneWithoutWalletTransfersInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWalletTransfersInput, Prisma.UserUncheckedCreateWithoutWalletTransfersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWalletTransfersInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutWalletTransfersNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWalletTransfersInput, Prisma.UserUncheckedCreateWithoutWalletTransfersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWalletTransfersInput
+  upsert?: Prisma.UserUpsertWithoutWalletTransfersInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWalletTransfersInput, Prisma.UserUpdateWithoutWalletTransfersInput>, Prisma.UserUncheckedUpdateWithoutWalletTransfersInput>
+}
+
+export type UserCreateNestedOneWithoutDebtsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDebtsInput, Prisma.UserUncheckedCreateWithoutDebtsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDebtsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDebtsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDebtsInput, Prisma.UserUncheckedCreateWithoutDebtsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDebtsInput
+  upsert?: Prisma.UserUpsertWithoutDebtsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDebtsInput, Prisma.UserUpdateWithoutDebtsInput>, Prisma.UserUncheckedUpdateWithoutDebtsInput>
+}
+
+export type UserCreateNestedOneWithoutDebtPaymentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDebtPaymentsInput, Prisma.UserUncheckedCreateWithoutDebtPaymentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDebtPaymentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDebtPaymentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDebtPaymentsInput, Prisma.UserUncheckedCreateWithoutDebtPaymentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDebtPaymentsInput
+  upsert?: Prisma.UserUpsertWithoutDebtPaymentsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDebtPaymentsInput, Prisma.UserUpdateWithoutDebtPaymentsInput>, Prisma.UserUncheckedUpdateWithoutDebtPaymentsInput>
+}
+
+export type UserCreateNestedOneWithoutReconciliationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReconciliationsInput, Prisma.UserUncheckedCreateWithoutReconciliationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReconciliationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutReconciliationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReconciliationsInput, Prisma.UserUncheckedCreateWithoutReconciliationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReconciliationsInput
+  upsert?: Prisma.UserUpsertWithoutReconciliationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReconciliationsInput, Prisma.UserUpdateWithoutReconciliationsInput>, Prisma.UserUncheckedUpdateWithoutReconciliationsInput>
+}
+
+export type UserCreateNestedOneWithoutDocumentSequencesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDocumentSequencesInput, Prisma.UserUncheckedCreateWithoutDocumentSequencesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDocumentSequencesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDocumentSequencesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDocumentSequencesInput, Prisma.UserUncheckedCreateWithoutDocumentSequencesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDocumentSequencesInput
+  upsert?: Prisma.UserUpsertWithoutDocumentSequencesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDocumentSequencesInput, Prisma.UserUpdateWithoutDocumentSequencesInput>, Prisma.UserUncheckedUpdateWithoutDocumentSequencesInput>
+}
+
 export type UserCreateNestedOneWithoutInvestmentsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutInvestmentsInput, Prisma.UserUncheckedCreateWithoutInvestmentsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutInvestmentsInput
@@ -746,6 +935,15 @@ export type UserCreateWithoutSessionsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -771,6 +969,15 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -812,6 +1019,15 @@ export type UserUpdateWithoutSessionsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -837,6 +1053,15 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAccountsInput = {
@@ -862,6 +1087,15 @@ export type UserCreateWithoutAccountsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -887,6 +1121,15 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -928,6 +1171,15 @@ export type UserUpdateWithoutAccountsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -953,6 +1205,15 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSettingsInput = {
@@ -978,6 +1239,15 @@ export type UserCreateWithoutSettingsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSettingsInput = {
@@ -1003,6 +1273,15 @@ export type UserUncheckedCreateWithoutSettingsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSettingsInput = {
@@ -1044,6 +1323,15 @@ export type UserUpdateWithoutSettingsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSettingsInput = {
@@ -1069,6 +1357,167 @@ export type UserUncheckedUpdateWithoutSettingsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutFeaturesInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutFeaturesInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutFeaturesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutFeaturesInput, Prisma.UserUncheckedCreateWithoutFeaturesInput>
+}
+
+export type UserUpsertWithoutFeaturesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutFeaturesInput, Prisma.UserUncheckedUpdateWithoutFeaturesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutFeaturesInput, Prisma.UserUncheckedCreateWithoutFeaturesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutFeaturesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutFeaturesInput, Prisma.UserUncheckedUpdateWithoutFeaturesInput>
+}
+
+export type UserUpdateWithoutFeaturesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutFeaturesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTransactionsInput = {
@@ -1094,6 +1543,15 @@ export type UserCreateWithoutTransactionsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTransactionsInput = {
@@ -1119,6 +1577,15 @@ export type UserUncheckedCreateWithoutTransactionsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTransactionsInput = {
@@ -1160,6 +1627,15 @@ export type UserUpdateWithoutTransactionsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTransactionsInput = {
@@ -1185,6 +1661,15 @@ export type UserUncheckedUpdateWithoutTransactionsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPaymentsInput = {
@@ -1210,6 +1695,15 @@ export type UserCreateWithoutPaymentsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPaymentsInput = {
@@ -1235,6 +1729,15 @@ export type UserUncheckedCreateWithoutPaymentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPaymentsInput = {
@@ -1276,6 +1779,15 @@ export type UserUpdateWithoutPaymentsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPaymentsInput = {
@@ -1301,6 +1813,15 @@ export type UserUncheckedUpdateWithoutPaymentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGoalsInput = {
@@ -1326,6 +1847,15 @@ export type UserCreateWithoutGoalsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGoalsInput = {
@@ -1351,6 +1881,15 @@ export type UserUncheckedCreateWithoutGoalsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGoalsInput = {
@@ -1392,6 +1931,15 @@ export type UserUpdateWithoutGoalsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGoalsInput = {
@@ -1417,6 +1965,15 @@ export type UserUncheckedUpdateWithoutGoalsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBudgetsInput = {
@@ -1442,6 +1999,15 @@ export type UserCreateWithoutBudgetsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBudgetsInput = {
@@ -1467,6 +2033,15 @@ export type UserUncheckedCreateWithoutBudgetsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBudgetsInput = {
@@ -1508,6 +2083,15 @@ export type UserUpdateWithoutBudgetsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBudgetsInput = {
@@ -1533,6 +2117,15 @@ export type UserUncheckedUpdateWithoutBudgetsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCategoriesInput = {
@@ -1558,6 +2151,15 @@ export type UserCreateWithoutCategoriesInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCategoriesInput = {
@@ -1583,6 +2185,15 @@ export type UserUncheckedCreateWithoutCategoriesInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCategoriesInput = {
@@ -1624,6 +2235,15 @@ export type UserUpdateWithoutCategoriesInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCategoriesInput = {
@@ -1649,6 +2269,15 @@ export type UserUncheckedUpdateWithoutCategoriesInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSubscriptionsInput = {
@@ -1674,6 +2303,15 @@ export type UserCreateWithoutSubscriptionsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSubscriptionsInput = {
@@ -1699,6 +2337,15 @@ export type UserUncheckedCreateWithoutSubscriptionsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSubscriptionsInput = {
@@ -1740,6 +2387,15 @@ export type UserUpdateWithoutSubscriptionsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSubscriptionsInput = {
@@ -1765,6 +2421,15 @@ export type UserUncheckedUpdateWithoutSubscriptionsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSubscriptionEventsInput = {
@@ -1790,6 +2455,15 @@ export type UserCreateWithoutSubscriptionEventsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSubscriptionEventsInput = {
@@ -1815,6 +2489,15 @@ export type UserUncheckedCreateWithoutSubscriptionEventsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSubscriptionEventsInput = {
@@ -1856,6 +2539,15 @@ export type UserUpdateWithoutSubscriptionEventsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSubscriptionEventsInput = {
@@ -1881,6 +2573,15 @@ export type UserUncheckedUpdateWithoutSubscriptionEventsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGoalContributionsInput = {
@@ -1906,6 +2607,15 @@ export type UserCreateWithoutGoalContributionsInput = {
   subscriptionEvents?: Prisma.SubscriptionEventCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGoalContributionsInput = {
@@ -1931,6 +2641,15 @@ export type UserUncheckedCreateWithoutGoalContributionsInput = {
   subscriptionEvents?: Prisma.SubscriptionEventUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGoalContributionsInput = {
@@ -1972,6 +2691,15 @@ export type UserUpdateWithoutGoalContributionsInput = {
   subscriptionEvents?: Prisma.SubscriptionEventUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGoalContributionsInput = {
@@ -1997,6 +2725,15 @@ export type UserUncheckedUpdateWithoutGoalContributionsInput = {
   subscriptionEvents?: Prisma.SubscriptionEventUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBudgetTransfersInput = {
@@ -2022,6 +2759,15 @@ export type UserCreateWithoutBudgetTransfersInput = {
   subscriptionEvents?: Prisma.SubscriptionEventCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBudgetTransfersInput = {
@@ -2047,6 +2793,15 @@ export type UserUncheckedCreateWithoutBudgetTransfersInput = {
   subscriptionEvents?: Prisma.SubscriptionEventUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBudgetTransfersInput = {
@@ -2088,6 +2843,15 @@ export type UserUpdateWithoutBudgetTransfersInput = {
   subscriptionEvents?: Prisma.SubscriptionEventUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBudgetTransfersInput = {
@@ -2113,6 +2877,15 @@ export type UserUncheckedUpdateWithoutBudgetTransfersInput = {
   subscriptionEvents?: Prisma.SubscriptionEventUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -2138,6 +2911,15 @@ export type UserCreateWithoutAuditLogsInput = {
   subscriptionEvents?: Prisma.SubscriptionEventCreateNestedManyWithoutUserInput
   goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -2163,6 +2945,15 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   subscriptionEvents?: Prisma.SubscriptionEventUncheckedCreateNestedManyWithoutUserInput
   goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -2204,6 +2995,15 @@ export type UserUpdateWithoutAuditLogsInput = {
   subscriptionEvents?: Prisma.SubscriptionEventUpdateManyWithoutUserNestedInput
   goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -2229,6 +3029,1231 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   subscriptionEvents?: Prisma.SubscriptionEventUncheckedUpdateManyWithoutUserNestedInput
   goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutWalletsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutWalletsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutWalletsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWalletsInput, Prisma.UserUncheckedCreateWithoutWalletsInput>
+}
+
+export type UserUpsertWithoutWalletsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWalletsInput, Prisma.UserUncheckedUpdateWithoutWalletsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWalletsInput, Prisma.UserUncheckedCreateWithoutWalletsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWalletsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWalletsInput, Prisma.UserUncheckedUpdateWithoutWalletsInput>
+}
+
+export type UserUpdateWithoutWalletsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutWalletsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutWalletGroupsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutWalletGroupsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutWalletGroupsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWalletGroupsInput, Prisma.UserUncheckedCreateWithoutWalletGroupsInput>
+}
+
+export type UserUpsertWithoutWalletGroupsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWalletGroupsInput, Prisma.UserUncheckedUpdateWithoutWalletGroupsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWalletGroupsInput, Prisma.UserUncheckedCreateWithoutWalletGroupsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWalletGroupsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWalletGroupsInput, Prisma.UserUncheckedUpdateWithoutWalletGroupsInput>
+}
+
+export type UserUpdateWithoutWalletGroupsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutWalletGroupsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutOpeningBalancesInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutOpeningBalancesInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutOpeningBalancesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutOpeningBalancesInput, Prisma.UserUncheckedCreateWithoutOpeningBalancesInput>
+}
+
+export type UserUpsertWithoutOpeningBalancesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutOpeningBalancesInput, Prisma.UserUncheckedUpdateWithoutOpeningBalancesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutOpeningBalancesInput, Prisma.UserUncheckedCreateWithoutOpeningBalancesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutOpeningBalancesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutOpeningBalancesInput, Prisma.UserUncheckedUpdateWithoutOpeningBalancesInput>
+}
+
+export type UserUpdateWithoutOpeningBalancesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutOpeningBalancesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutWalletTransfersInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutWalletTransfersInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutWalletTransfersInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWalletTransfersInput, Prisma.UserUncheckedCreateWithoutWalletTransfersInput>
+}
+
+export type UserUpsertWithoutWalletTransfersInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWalletTransfersInput, Prisma.UserUncheckedUpdateWithoutWalletTransfersInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWalletTransfersInput, Prisma.UserUncheckedCreateWithoutWalletTransfersInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWalletTransfersInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWalletTransfersInput, Prisma.UserUncheckedUpdateWithoutWalletTransfersInput>
+}
+
+export type UserUpdateWithoutWalletTransfersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutWalletTransfersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutDebtsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutDebtsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutDebtsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDebtsInput, Prisma.UserUncheckedCreateWithoutDebtsInput>
+}
+
+export type UserUpsertWithoutDebtsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDebtsInput, Prisma.UserUncheckedUpdateWithoutDebtsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDebtsInput, Prisma.UserUncheckedCreateWithoutDebtsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDebtsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDebtsInput, Prisma.UserUncheckedUpdateWithoutDebtsInput>
+}
+
+export type UserUpdateWithoutDebtsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDebtsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutDebtPaymentsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutDebtPaymentsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutDebtPaymentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDebtPaymentsInput, Prisma.UserUncheckedCreateWithoutDebtPaymentsInput>
+}
+
+export type UserUpsertWithoutDebtPaymentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDebtPaymentsInput, Prisma.UserUncheckedUpdateWithoutDebtPaymentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDebtPaymentsInput, Prisma.UserUncheckedCreateWithoutDebtPaymentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDebtPaymentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDebtPaymentsInput, Prisma.UserUncheckedUpdateWithoutDebtPaymentsInput>
+}
+
+export type UserUpdateWithoutDebtPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDebtPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutReconciliationsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutReconciliationsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutReconciliationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReconciliationsInput, Prisma.UserUncheckedCreateWithoutReconciliationsInput>
+}
+
+export type UserUpsertWithoutReconciliationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReconciliationsInput, Prisma.UserUncheckedUpdateWithoutReconciliationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReconciliationsInput, Prisma.UserUncheckedCreateWithoutReconciliationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReconciliationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReconciliationsInput, Prisma.UserUncheckedUpdateWithoutReconciliationsInput>
+}
+
+export type UserUpdateWithoutReconciliationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReconciliationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutDocumentSequencesInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutDocumentSequencesInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutUserInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutUserInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutDocumentSequencesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDocumentSequencesInput, Prisma.UserUncheckedCreateWithoutDocumentSequencesInput>
+}
+
+export type UserUpsertWithoutDocumentSequencesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDocumentSequencesInput, Prisma.UserUncheckedUpdateWithoutDocumentSequencesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDocumentSequencesInput, Prisma.UserUncheckedCreateWithoutDocumentSequencesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDocumentSequencesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDocumentSequencesInput, Prisma.UserUncheckedUpdateWithoutDocumentSequencesInput>
+}
+
+export type UserUpdateWithoutDocumentSequencesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDocumentSequencesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutUserNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  subscriptionEvents?: Prisma.SubscriptionEventUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
+  budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutInvestmentsInput = {
@@ -2254,6 +4279,15 @@ export type UserCreateWithoutInvestmentsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutInvestmentsInput = {
@@ -2279,6 +4313,15 @@ export type UserUncheckedCreateWithoutInvestmentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   goalContributions?: Prisma.GoalContributionUncheckedCreateNestedManyWithoutUserInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedCreateNestedManyWithoutUserInput
+  wallets?: Prisma.WalletUncheckedCreateNestedManyWithoutUserInput
+  walletGroups?: Prisma.WalletGroupUncheckedCreateNestedManyWithoutUserInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutUserInput
+  walletTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutUserInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutUserInput
+  features?: Prisma.UserFeatureUncheckedCreateNestedManyWithoutUserInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutInvestmentsInput = {
@@ -2320,6 +4363,15 @@ export type UserUpdateWithoutInvestmentsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvestmentsInput = {
@@ -2345,6 +4397,15 @@ export type UserUncheckedUpdateWithoutInvestmentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   goalContributions?: Prisma.GoalContributionUncheckedUpdateManyWithoutUserNestedInput
   budgetTransfers?: Prisma.BudgetTransferUncheckedUpdateManyWithoutUserNestedInput
+  wallets?: Prisma.WalletUncheckedUpdateManyWithoutUserNestedInput
+  walletGroups?: Prisma.WalletGroupUncheckedUpdateManyWithoutUserNestedInput
+  openingBalances?: Prisma.WalletOpeningBalanceUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+  walletTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutUserNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutUserNestedInput
+  features?: Prisma.UserFeatureUncheckedUpdateManyWithoutUserNestedInput
+  documentSequences?: Prisma.WalletDocumentSequenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -2366,6 +4427,15 @@ export type UserCountOutputType = {
   auditLogs: number
   goalContributions: number
   budgetTransfers: number
+  wallets: number
+  walletGroups: number
+  openingBalances: number
+  debts: number
+  debtPayments: number
+  walletTransfers: number
+  reconciliations: number
+  features: number
+  documentSequences: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2382,6 +4452,15 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
   goalContributions?: boolean | UserCountOutputTypeCountGoalContributionsArgs
   budgetTransfers?: boolean | UserCountOutputTypeCountBudgetTransfersArgs
+  wallets?: boolean | UserCountOutputTypeCountWalletsArgs
+  walletGroups?: boolean | UserCountOutputTypeCountWalletGroupsArgs
+  openingBalances?: boolean | UserCountOutputTypeCountOpeningBalancesArgs
+  debts?: boolean | UserCountOutputTypeCountDebtsArgs
+  debtPayments?: boolean | UserCountOutputTypeCountDebtPaymentsArgs
+  walletTransfers?: boolean | UserCountOutputTypeCountWalletTransfersArgs
+  reconciliations?: boolean | UserCountOutputTypeCountReconciliationsArgs
+  features?: boolean | UserCountOutputTypeCountFeaturesArgs
+  documentSequences?: boolean | UserCountOutputTypeCountDocumentSequencesArgs
 }
 
 /**
@@ -2485,6 +4564,69 @@ export type UserCountOutputTypeCountBudgetTransfersArgs<ExtArgs extends runtime.
   where?: Prisma.BudgetTransferWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountWalletsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WalletWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountWalletGroupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WalletGroupWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountOpeningBalancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WalletOpeningBalanceWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDebtsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DebtWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDebtPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DebtPaymentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountWalletTransfersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WalletTransferWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReconciliationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WalletReconciliationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountFeaturesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserFeatureWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDocumentSequencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WalletDocumentSequenceWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2510,6 +4652,15 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   goalContributions?: boolean | Prisma.User$goalContributionsArgs<ExtArgs>
   budgetTransfers?: boolean | Prisma.User$budgetTransfersArgs<ExtArgs>
+  wallets?: boolean | Prisma.User$walletsArgs<ExtArgs>
+  walletGroups?: boolean | Prisma.User$walletGroupsArgs<ExtArgs>
+  openingBalances?: boolean | Prisma.User$openingBalancesArgs<ExtArgs>
+  debts?: boolean | Prisma.User$debtsArgs<ExtArgs>
+  debtPayments?: boolean | Prisma.User$debtPaymentsArgs<ExtArgs>
+  walletTransfers?: boolean | Prisma.User$walletTransfersArgs<ExtArgs>
+  reconciliations?: boolean | Prisma.User$reconciliationsArgs<ExtArgs>
+  features?: boolean | Prisma.User$featuresArgs<ExtArgs>
+  documentSequences?: boolean | Prisma.User$documentSequencesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2565,6 +4716,15 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   goalContributions?: boolean | Prisma.User$goalContributionsArgs<ExtArgs>
   budgetTransfers?: boolean | Prisma.User$budgetTransfersArgs<ExtArgs>
+  wallets?: boolean | Prisma.User$walletsArgs<ExtArgs>
+  walletGroups?: boolean | Prisma.User$walletGroupsArgs<ExtArgs>
+  openingBalances?: boolean | Prisma.User$openingBalancesArgs<ExtArgs>
+  debts?: boolean | Prisma.User$debtsArgs<ExtArgs>
+  debtPayments?: boolean | Prisma.User$debtPaymentsArgs<ExtArgs>
+  walletTransfers?: boolean | Prisma.User$walletTransfersArgs<ExtArgs>
+  reconciliations?: boolean | Prisma.User$reconciliationsArgs<ExtArgs>
+  features?: boolean | Prisma.User$featuresArgs<ExtArgs>
+  documentSequences?: boolean | Prisma.User$documentSequencesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2587,6 +4747,15 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     goalContributions: Prisma.$GoalContributionPayload<ExtArgs>[]
     budgetTransfers: Prisma.$BudgetTransferPayload<ExtArgs>[]
+    wallets: Prisma.$WalletPayload<ExtArgs>[]
+    walletGroups: Prisma.$WalletGroupPayload<ExtArgs>[]
+    openingBalances: Prisma.$WalletOpeningBalancePayload<ExtArgs>[]
+    debts: Prisma.$DebtPayload<ExtArgs>[]
+    debtPayments: Prisma.$DebtPaymentPayload<ExtArgs>[]
+    walletTransfers: Prisma.$WalletTransferPayload<ExtArgs>[]
+    reconciliations: Prisma.$WalletReconciliationPayload<ExtArgs>[]
+    features: Prisma.$UserFeaturePayload<ExtArgs>[]
+    documentSequences: Prisma.$WalletDocumentSequencePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3006,6 +5175,15 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   goalContributions<T extends Prisma.User$goalContributionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$goalContributionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoalContributionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   budgetTransfers<T extends Prisma.User$budgetTransfersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$budgetTransfersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BudgetTransferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  wallets<T extends Prisma.User$walletsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$walletsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalletPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  walletGroups<T extends Prisma.User$walletGroupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$walletGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalletGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  openingBalances<T extends Prisma.User$openingBalancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$openingBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalletOpeningBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  debts<T extends Prisma.User$debtsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$debtsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebtPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  debtPayments<T extends Prisma.User$debtPaymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$debtPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebtPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  walletTransfers<T extends Prisma.User$walletTransfersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$walletTransfersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalletTransferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reconciliations<T extends Prisma.User$reconciliationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reconciliationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalletReconciliationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  features<T extends Prisma.User$featuresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$featuresArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserFeaturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  documentSequences<T extends Prisma.User$documentSequencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$documentSequencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalletDocumentSequencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3765,6 +5943,222 @@ export type User$budgetTransfersArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.BudgetTransferScalarFieldEnum | Prisma.BudgetTransferScalarFieldEnum[]
+}
+
+/**
+ * User.wallets
+ */
+export type User$walletsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Wallet
+   */
+  select?: Prisma.WalletSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Wallet
+   */
+  omit?: Prisma.WalletOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WalletInclude<ExtArgs> | null
+  where?: Prisma.WalletWhereInput
+  orderBy?: Prisma.WalletOrderByWithRelationInput | Prisma.WalletOrderByWithRelationInput[]
+  cursor?: Prisma.WalletWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WalletScalarFieldEnum | Prisma.WalletScalarFieldEnum[]
+}
+
+/**
+ * User.walletGroups
+ */
+export type User$walletGroupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WalletGroup
+   */
+  select?: Prisma.WalletGroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WalletGroup
+   */
+  omit?: Prisma.WalletGroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WalletGroupInclude<ExtArgs> | null
+  where?: Prisma.WalletGroupWhereInput
+  orderBy?: Prisma.WalletGroupOrderByWithRelationInput | Prisma.WalletGroupOrderByWithRelationInput[]
+  cursor?: Prisma.WalletGroupWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WalletGroupScalarFieldEnum | Prisma.WalletGroupScalarFieldEnum[]
+}
+
+/**
+ * User.openingBalances
+ */
+export type User$openingBalancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WalletOpeningBalance
+   */
+  select?: Prisma.WalletOpeningBalanceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WalletOpeningBalance
+   */
+  omit?: Prisma.WalletOpeningBalanceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WalletOpeningBalanceInclude<ExtArgs> | null
+  where?: Prisma.WalletOpeningBalanceWhereInput
+  orderBy?: Prisma.WalletOpeningBalanceOrderByWithRelationInput | Prisma.WalletOpeningBalanceOrderByWithRelationInput[]
+  cursor?: Prisma.WalletOpeningBalanceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WalletOpeningBalanceScalarFieldEnum | Prisma.WalletOpeningBalanceScalarFieldEnum[]
+}
+
+/**
+ * User.debts
+ */
+export type User$debtsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Debt
+   */
+  select?: Prisma.DebtSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Debt
+   */
+  omit?: Prisma.DebtOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DebtInclude<ExtArgs> | null
+  where?: Prisma.DebtWhereInput
+  orderBy?: Prisma.DebtOrderByWithRelationInput | Prisma.DebtOrderByWithRelationInput[]
+  cursor?: Prisma.DebtWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DebtScalarFieldEnum | Prisma.DebtScalarFieldEnum[]
+}
+
+/**
+ * User.debtPayments
+ */
+export type User$debtPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DebtPayment
+   */
+  select?: Prisma.DebtPaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DebtPayment
+   */
+  omit?: Prisma.DebtPaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DebtPaymentInclude<ExtArgs> | null
+  where?: Prisma.DebtPaymentWhereInput
+  orderBy?: Prisma.DebtPaymentOrderByWithRelationInput | Prisma.DebtPaymentOrderByWithRelationInput[]
+  cursor?: Prisma.DebtPaymentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DebtPaymentScalarFieldEnum | Prisma.DebtPaymentScalarFieldEnum[]
+}
+
+/**
+ * User.walletTransfers
+ */
+export type User$walletTransfersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WalletTransfer
+   */
+  select?: Prisma.WalletTransferSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WalletTransfer
+   */
+  omit?: Prisma.WalletTransferOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WalletTransferInclude<ExtArgs> | null
+  where?: Prisma.WalletTransferWhereInput
+  orderBy?: Prisma.WalletTransferOrderByWithRelationInput | Prisma.WalletTransferOrderByWithRelationInput[]
+  cursor?: Prisma.WalletTransferWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WalletTransferScalarFieldEnum | Prisma.WalletTransferScalarFieldEnum[]
+}
+
+/**
+ * User.reconciliations
+ */
+export type User$reconciliationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WalletReconciliation
+   */
+  select?: Prisma.WalletReconciliationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WalletReconciliation
+   */
+  omit?: Prisma.WalletReconciliationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WalletReconciliationInclude<ExtArgs> | null
+  where?: Prisma.WalletReconciliationWhereInput
+  orderBy?: Prisma.WalletReconciliationOrderByWithRelationInput | Prisma.WalletReconciliationOrderByWithRelationInput[]
+  cursor?: Prisma.WalletReconciliationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WalletReconciliationScalarFieldEnum | Prisma.WalletReconciliationScalarFieldEnum[]
+}
+
+/**
+ * User.features
+ */
+export type User$featuresArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserFeature
+   */
+  select?: Prisma.UserFeatureSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserFeature
+   */
+  omit?: Prisma.UserFeatureOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserFeatureInclude<ExtArgs> | null
+  where?: Prisma.UserFeatureWhereInput
+  orderBy?: Prisma.UserFeatureOrderByWithRelationInput | Prisma.UserFeatureOrderByWithRelationInput[]
+  cursor?: Prisma.UserFeatureWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserFeatureScalarFieldEnum | Prisma.UserFeatureScalarFieldEnum[]
+}
+
+/**
+ * User.documentSequences
+ */
+export type User$documentSequencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WalletDocumentSequence
+   */
+  select?: Prisma.WalletDocumentSequenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WalletDocumentSequence
+   */
+  omit?: Prisma.WalletDocumentSequenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WalletDocumentSequenceInclude<ExtArgs> | null
+  where?: Prisma.WalletDocumentSequenceWhereInput
+  orderBy?: Prisma.WalletDocumentSequenceOrderByWithRelationInput | Prisma.WalletDocumentSequenceOrderByWithRelationInput[]
+  cursor?: Prisma.WalletDocumentSequenceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WalletDocumentSequenceScalarFieldEnum | Prisma.WalletDocumentSequenceScalarFieldEnum[]
 }
 
 /**

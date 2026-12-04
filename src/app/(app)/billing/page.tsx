@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, Crown, ShieldCheck } from "lucide-react";
+import { Crown, ShieldCheck } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getEntitlements, PLAN_LABELS, PRO_FEATURES } from "@/lib/plans";
 import { formatJalali } from "@/lib/format";
@@ -68,7 +68,7 @@ export default async function BillingPage() {
         <article className="card">
           <h3>مقایسه پلن‌ها</h3>
           <div style={{ overflowX: "auto", marginTop: 10 }}>
-            <table className="tbl">
+            <table className="tbl compare">
               <thead>
                 <tr>
                   <th>امکان</th>
@@ -85,7 +85,9 @@ export default async function BillingPage() {
                     </td>
                     <td>
                       {feature.pro === "✓" ? (
-                        <Check size={15} color="#10B981" />
+                        <span className="pro-yes" title="دارد" aria-label="دارد">
+                          ✓
+                        </span>
                       ) : (
                         <small>{feature.pro}</small>
                       )}

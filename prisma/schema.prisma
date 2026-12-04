@@ -38,6 +38,15 @@ model User {
   auditLogs    AuditLog[]
   goalContributions GoalContribution[]
   budgetTransfers BudgetTransfer[]
+  wallets      Wallet[]
+  walletGroups WalletGroup[]
+  openingBalances WalletOpeningBalance[]
+  debts        Debt[]
+  debtPayments DebtPayment[]
+  walletTransfers WalletTransfer[]
+  reconciliations WalletReconciliation[]
+  features        UserFeature[]
+  documentSequences WalletDocumentSequence[]
 
   role   Role          @default(USER)
   status AccountStatus @default(ACTIVE)
@@ -111,15 +120,63 @@ model UserSettings {
   notifyPayments  Boolean  @default(true)
   notifyWeekly    Boolean  @default(false)
   notifyGoals     Boolean  @default(true)
+  /** MiAD — Pro curated theme (ocean/emerald/graphite/teal/ruby) + mode. */
+  themeName       String   @default("ocean")
+  themeMode       String   @default("light")
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
   @@map("user_settings")
 }
 
+/**
+ * Per-user module activation (MiAD §2 "Feature Management").
+ * Only stores visibility preferences: disabling a module NEVER deletes data,
+ * and it never bypasses backend entitlement checks.
+ */
+model UserFeature {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /** Stable feature key from `src/lib/features.ts`. */
+  key       String
+  enabled   Boolean
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@unique([userId, key])
+  @@index([userId])
+  @@map("user_feature")
+}
+
 enum TransactionType {
   INCOME
   EXPENSE
+}
+
+/**
+ * Financial classification of a transaction. `type` remains the display/report
+ * sign, while `kind` tells the ledger whether the row is real income/expense,
+ * a cash settlement of a debt, a refund, an adjustment, etc.
+ */
+enum TransactionKind {
+  INCOME
+  EXPENSE
+  TRANSFER
+  DEBT_GIVEN
+  DEBT_RECEIVED
+  DEBT_REPAYMENT
+  RECEIVABLE_COLLECTION
+  THIRD_PARTY_PURCHASE
+  REFUND
+  ADJUSTMENT
+}
+
+enum PaymentSource {
+  OWN_WALLET
+  THIRD_PARTY
+  BORROWED
+  OTHER
 }
 
 model Transaction {
@@ -129,6 +186,7 @@ model Transaction {
   title     String
   amount    BigInt
   type      TransactionType
+  kind      TransactionKind @default(EXPENSE)
   category  String
   date      DateTime
   note      String?
@@ -136,12 +194,32 @@ model Transaction {
   payment   Payment?        @relation(fields: [paymentId], references: [id], onDelete: SetNull)
   budgetId  String?
   budget    Budget?         @relation(fields: [budgetId], references: [id], onDelete: SetNull)
+
+  paymentSource PaymentSource @default(OWN_WALLET)
+  walletId      String?
+  wallet        Wallet?       @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  linkedDebtId  String?
+  linkedDebt    Debt?         @relation("LinkedDebt", fields: [linkedDebtId], references: [id], onDelete: SetNull)
+  debtPayment   DebtPayment?
+
+  /** False for purchases paid by someone else / borrowed money. */
+  affectsCash    Boolean   @default(true)
+  /** False for internal transfers, debt principal and balance adjustments. */
+  affectsReports Boolean   @default(true)
+  /** Reconciliation marker; never changes amounts by itself. */
+  verifiedAt     DateTime?
+  /** Soft delete keeps the financial audit trail intact. */
+  deletedAt      DateTime?
+
   createdAt DateTime        @default(now())
   updatedAt DateTime        @updatedAt
 
   @@index([userId, date])
   @@index([userId, category])
   @@index([userId, budgetId])
+  @@index([userId, deletedAt])
+  @@index([userId, walletId])
+  @@index([userId, kind])
   @@map("transaction")
 }
 
@@ -280,6 +358,57 @@ enum ContributionDirection {
   WITHDRAW
 }
 
+enum WalletType {
+  BANK
+  CASH
+  SAVINGS
+  EMERGENCY
+  BUSINESS
+  INVESTMENT
+  CREDIT_CARD
+  DIGITAL
+  OTHER
+  CUSTOM
+}
+
+enum DebtType {
+  PAYABLE
+  RECEIVABLE
+}
+
+enum DebtStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+}
+
+enum DebtPersonType {
+  PERSON
+  ORGANIZATION
+}
+
+enum ReconciliationStatus {
+  PENDING
+  VERIFIED
+  ADJUSTED
+  /** Some of the difference was corrected; a remainder is still open. */
+  PARTIALLY_ADJUSTED
+  DISMISSED
+}
+
+/** Why the recorded balance is being corrected (MiAD: list of reasons). */
+enum AdjustmentReason {
+  /** هزینه‌ای رخ داده ولی ثبت نشده است */
+  UNRECORDED_EXPENSE
+  /** درآمدی رخ داده ولی ثبت نشده است */
+  UNRECORDED_INCOME
+  /** اصلاح موجودی اولیه / اول دوره */
+  OPENING_BALANCE_CORRECTION
+  /** دلیل دیگر */
+  OTHER
+}
+
 model Category {
   id        String          @id @default(cuid())
   userId    String
@@ -368,6 +497,8 @@ model AuditLog {
   actorId    String?
   actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
   actorEmail String?
+  /** Owner of the financial record; scopes the user-facing activity history. */
+  userId     String?
   action     String
   targetType String?
   targetId   String?
@@ -375,8 +506,222 @@ model AuditLog {
   createdAt  DateTime @default(now())
 
   @@index([actorId, createdAt])
+  @@index([userId, createdAt])
   @@index([createdAt])
   @@map("audit_log")
+}
+
+// ---------------------------------------------------------------------------
+// MyFin Pro: wallets, debt/receivables, reconciliation
+// ---------------------------------------------------------------------------
+
+model Wallet {
+  id             String      @id @default(cuid())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  type           WalletType  @default(BANK)
+  /** Display label when type is CUSTOM; the enum stays the stable behavior key. */
+  customType     String?
+  icon           String?
+  color          String?
+  currency       Currency    @default(TOMAN)
+  /** Opening balance. Immutable after creation and never counted as income. */
+  initialBalance BigInt      @default(0)
+  description    String?
+  accountNumber  String?
+  groupId        String?
+  group          WalletGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  isPrimary      Boolean     @default(false)
+  isHidden       Boolean     @default(false)
+  /** When false the server blocks cash movements that would make the balance negative. */
+  allowNegative  Boolean     @default(false)
+  /** Credit card limit; tracked separately and never treated as available cash. */
+  creditLimit    BigInt?
+  sortOrder      Int         @default(0)
+  archivedAt     DateTime?
+  /** Soft delete is only allowed when no financial history exists. */
+  deletedAt      DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  transactions       Transaction[]
+  openingBalance     WalletOpeningBalance?
+  outgoingTransfers  WalletTransfer[]       @relation("FromWallet")
+  incomingTransfers  WalletTransfer[]       @relation("ToWallet")
+  debts              Debt[]
+  debtPayments       DebtPayment[]
+  reconciliations    WalletReconciliation[]
+
+  @@unique([userId, name])
+  @@index([userId, archivedAt])
+  @@index([userId, deletedAt])
+  @@index([userId, groupId])
+  @@map("wallet")
+}
+
+/** Organizational container only; never owns or duplicates a balance. */
+model WalletGroup {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  icon      String?
+  color     String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  wallets Wallet[]
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("wallet_group")
+}
+
+/**
+ * Explicit initialization entry for a wallet's opening balance. The amount is
+ * informational and equal to `Wallet.initialBalance`; ledger calculations read
+ * the wallet opening balance exactly once so it can never be double counted.
+ */
+model WalletOpeningBalance {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  walletId  String   @unique
+  wallet    Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  amount    BigInt   @default(0)
+  date      DateTime @default(now())
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, date])
+  @@map("wallet_opening_balance")
+}
+
+model WalletTransfer {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fromWalletId String
+  fromWallet   Wallet   @relation("FromWallet", fields: [fromWalletId], references: [id], onDelete: Restrict)
+  toWalletId   String
+  toWallet     Wallet   @relation("ToWallet", fields: [toWalletId], references: [id], onDelete: Restrict)
+  amount       BigInt
+  date         DateTime @default(now())
+  note         String?
+  reference    String?
+  /** Soft reversal keeps the original row and its audit trail intact. */
+  cancelledAt  DateTime?
+  createdAt    DateTime @default(now())
+
+  @@index([userId, date])
+  @@index([userId, cancelledAt])
+  @@index([fromWalletId, date])
+  @@index([toWalletId, date])
+  @@map("wallet_transfer")
+}
+
+model Debt {
+  id             String         @id @default(cuid())
+  userId         String
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type           DebtType
+  title          String
+  amount         BigInt
+  paidAmount     BigInt         @default(0)
+  personName     String
+  personType     DebtPersonType @default(PERSON)
+  description    String?
+  status         DebtStatus     @default(UNPAID)
+  createdDate    DateTime       @default(now())
+  dueDate        DateTime?
+  walletId       String?
+  wallet         Wallet?        @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  attachmentName String?
+  attachmentUrl  String?
+  cancelledAt    DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  payments     DebtPayment[]
+  transactions Transaction[] @relation("LinkedDebt")
+
+  @@index([userId, type, status])
+  @@index([userId, dueDate])
+  @@index([userId, createdDate])
+  @@map("debt")
+}
+
+model DebtPayment {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  debtId        String
+  debt          Debt      @relation(fields: [debtId], references: [id], onDelete: Cascade)
+  amount        BigInt
+  date          DateTime  @default(now())
+  walletId      String?
+  wallet        Wallet?   @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  transactionId String?   @unique
+  transaction   Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  note          String?
+  reversedAt    DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([debtId, date])
+  @@index([userId, date])
+  @@map("debt_payment")
+}
+
+/**
+ * One accounting document per reconciliation. It starts as an editable draft
+ * (no number, no ledger effect), and gets a unique document number only when
+ * the user confirms an adjustment. Nothing here is ever deleted after that.
+ */
+model WalletReconciliation {
+  id                     String               @id @default(cuid())
+  userId                 String
+  user                   User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  walletId               String
+  wallet                 Wallet               @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  calculatedBalance      BigInt
+  actualBalance          BigInt
+  difference             BigInt
+  status                 ReconciliationStatus @default(PENDING)
+  /** Why the balance is being corrected; required once an adjustment is made. */
+  reason                 AdjustmentReason?
+  /** Cumulative amount already adjusted; `difference - adjustedAmount` is the remainder. */
+  adjustedAmount         BigInt               @default(0)
+  /** Unique per user, assigned only on the first confirmed adjustment. */
+  documentNumber         String?
+  adjustmentTransactionId String?
+  reversalTransactionId  String?
+  reversedAt             DateTime?
+  confirmedAt            DateTime?
+  note                   String?
+  reconciliationDate     DateTime?
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+
+  @@unique([userId, documentNumber])
+  @@index([userId, createdAt])
+  @@index([walletId, createdAt])
+  @@index([userId, documentNumber])
+  @@map("wallet_reconciliation")
+}
+
+/** Per-user, per-Jalali-year sequence that makes document numbers unique. */
+model WalletDocumentSequence {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  year       Int
+  lastNumber Int      @default(0)
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, year])
+  @@map("wallet_document_sequence")
 }
 
 model Investment {

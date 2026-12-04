@@ -49,12 +49,55 @@ const money = (requiredMessage: string) =>
     })
     .transform((value) => Math.round(parseAmountInput(value)));
 
+/** Like `money`, but zero is accepted (wallet opening balance etc.). */
+const nonNegativeMoney = (message: string) =>
+  z
+    .any()
+    .optional()
+    .transform((value, ctx) => {
+      if (value === undefined || value === null || value === "") return 0;
+      const n = parseAmountInput(value);
+      if (!Number.isFinite(n)) {
+        ctx.addIssue({ code: "custom", message });
+        return z.NEVER;
+      }
+      if (n < 0) {
+        ctx.addIssue({ code: "custom", message: "مبلغ نمی‌تواند منفی باشد" });
+        return z.NEVER;
+      }
+      if (n > MAX_AMOUNT) {
+        ctx.addIssue({ code: "custom", message: "مبلغ وارد شده بسیار بزرگ است" });
+        return z.NEVER;
+      }
+      if (!Number.isInteger(n)) {
+        ctx.addIssue({ code: "custom", message: "مبلغ را بدون اعشار وارد کنید" });
+        return z.NEVER;
+      }
+      return Math.round(n);
+    });
+
+const optionalDate = (label: string) =>
+  z
+    .string()
+    .trim()
+    .optional()
+    .transform((value, ctx) => {
+      if (!value) return undefined;
+      if (!parseDateInput(value)) {
+        ctx.addIssue({ code: "custom", message: `${label} معتبر نیست` });
+        return z.NEVER;
+      }
+      return value;
+    });
+
 const optionalText = (max: number) =>
   z
     .string()
     .trim()
     .max(max, `حداکثر ${max} کاراکتر مجاز است`)
-    .optional()
+    // Forms commonly send `null` for an untouched optional field; treat it the
+    // same as an omitted value instead of failing validation.
+    .nullish()
     .transform((value) => (value ? value : undefined));
 
 const requiredText = (label: string, max = 80) =>
@@ -70,13 +113,260 @@ const dateInput = (label: string) =>
     .trim()
     .refine((value) => parseDateInput(value) !== null, `${label} را انتخاب کنید`);
 
+export const TRANSACTION_KINDS = [
+  "INCOME",
+  "EXPENSE",
+  "TRANSFER",
+  "DEBT_GIVEN",
+  "DEBT_RECEIVED",
+  "DEBT_REPAYMENT",
+  "RECEIVABLE_COLLECTION",
+  "THIRD_PARTY_PURCHASE",
+  "REFUND",
+  "ADJUSTMENT",
+] as const;
+
+export const PAYMENT_SOURCES = [
+  "OWN_WALLET",
+  "THIRD_PARTY",
+  "BORROWED",
+  "OTHER",
+] as const;
+
 export const transactionSchema = z.object({
   title: requiredText("عنوان", 80),
   amount: money("مبلغ را وارد کنید"),
   type: z.enum(["INCOME", "EXPENSE"]),
-  category: z.enum(CATEGORY_KEYS as [string, ...string[]]),
+  category: requiredText("دسته‌بندی", 80),
   date: dateInput("تاریخ"),
   note: optionalText(300),
+  /** Pro-only ledger fields; ignored by the Free flow unless supplied. */
+  kind: z.enum(TRANSACTION_KINDS).optional(),
+  paymentSource: z.enum(PAYMENT_SOURCES).optional(),
+  walletId: optionalText(40),
+  personName: optionalText(80),
+  createDebt: z.boolean().optional(),
+});
+
+export const WALLET_TYPE_VALUES = [
+  "BANK",
+  "CASH",
+  "SAVINGS",
+  "EMERGENCY",
+  "BUSINESS",
+  "INVESTMENT",
+  "CREDIT_CARD",
+  "DIGITAL",
+  "OTHER",
+  "CUSTOM",
+] as const;
+
+const walletColor = z
+  .string()
+  .trim()
+  .regex(/^#[0-9a-fA-F]{6}$/, "رنگ معتبر نیست")
+  .optional()
+  .transform((value) => (value ? value : undefined));
+
+export const walletSchema = z.object({
+  name: requiredText("نام کیف پول", 60),
+  type: z.enum(WALLET_TYPE_VALUES),
+  customType: optionalText(40),
+  icon: optionalText(40),
+  color: walletColor,
+  initialBalance: nonNegativeMoney("موجودی اولیه را وارد کنید"),
+  currency: z.enum(["TOMAN", "RIAL"]).optional(),
+  description: optionalText(300),
+  accountNumber: optionalText(60),
+  groupId: optionalText(40),
+  isPrimary: z.boolean().optional(),
+  isHidden: z.boolean().optional(),
+  allowNegative: z.boolean().optional(),
+  creditLimit: nonNegativeMoney("سقف اعتبار را وارد کنید"),
+  sortOrder: z.coerce.number().int().min(0).max(1_000_000).optional(),
+});
+
+export const walletGroupSchema = z.object({
+  name: requiredText("نام گروه", 40),
+  icon: optionalText(40),
+  color: walletColor,
+  sortOrder: z.coerce.number().int().min(0).max(1_000_000).optional(),
+});
+
+export const walletGroupUpdateSchema = walletGroupSchema.extend({
+  id: z.string().min(1),
+});
+
+export const walletReorderSchema = z.object({
+  ids: z.array(z.string().min(1)).min(1).max(500),
+});
+
+export const walletUpdateSchema = walletSchema.extend({
+  id: z.string().min(1),
+});
+
+export const walletTransferSchema = z.object({
+  fromWalletId: z.string().min(1),
+  toWalletId: z.string().min(1),
+  amount: money("مبلغ انتقال را وارد کنید"),
+  date: dateInput("تاریخ"),
+  note: optionalText(200),
+  reference: optionalText(80),
+});
+
+export const walletTransferUpdateSchema = walletTransferSchema.extend({
+  id: z.string().min(1),
+});
+
+export const debtSchema = z.object({
+  type: z.enum(["PAYABLE", "RECEIVABLE"]),
+  title: requiredText("عنوان", 80),
+  amount: money("مبلغ را وارد کنید"),
+  personName: requiredText("نام شخص یا سازمان", 80),
+  personType: z.enum(["PERSON", "ORGANIZATION"]).optional(),
+  createdDate: dateInput("تاریخ ثبت"),
+  dueDate: optionalDate("تاریخ سررسید"),
+  description: optionalText(500),
+  walletId: optionalText(40),
+  attachmentName: optionalText(120),
+  attachmentUrl: z
+    .string()
+    .trim()
+    .max(600, "آدرس فایل طولانی است")
+    .optional()
+    .transform((value) => (value ? value : undefined)),
+  cashMovement: z.enum(["NONE", "RECEIVE", "PAY"]).optional(),
+  relatedTransactionId: optionalText(40),
+});
+
+export const debtUpdateSchema = debtSchema.extend({
+  id: z.string().min(1),
+});
+
+export const debtPaymentSchema = z.object({
+  debtId: z.string().min(1),
+  amount: money("مبلغ پرداخت را وارد کنید"),
+  date: dateInput("تاریخ پرداخت"),
+  walletId: optionalText(40),
+  note: optionalText(200),
+});
+
+export const reconciliationSchema = z.object({
+  walletId: z.string().min(1),
+  actualBalance: nonNegativeMoney("موجودی واقعی را وارد کنید"),
+  reconciliationDate: optionalDate("تاریخ تطبیق"),
+  reason: z
+    .enum(
+      [
+        "UNRECORDED_EXPENSE",
+        "UNRECORDED_INCOME",
+        "OPENING_BALANCE_CORRECTION",
+        "OTHER",
+      ],
+      { message: "دلیل اصلاح را انتخاب کنید" },
+    )
+    .optional(),
+  note: optionalText(300),
+});
+
+export const ADJUSTMENT_REASON_VALUES = [
+  "UNRECORDED_EXPENSE",
+  "UNRECORDED_INCOME",
+  "OPENING_BALANCE_CORRECTION",
+  "OTHER",
+] as const;
+
+export const ADJUSTMENT_REASON_LABELS: Record<
+  (typeof ADJUSTMENT_REASON_VALUES)[number],
+  string
+> = {
+  UNRECORDED_EXPENSE: "هزینه‌ای رخ داده ولی ثبت نشده",
+  UNRECORDED_INCOME: "درآمدی رخ داده ولی ثبت نشده",
+  OPENING_BALANCE_CORRECTION: "اصلاح موجودی اولیه / اول دوره",
+  OTHER: "دلیل دیگر",
+};
+
+/**
+ * Confirming an adjustment requires the reason and an explicit confirmation.
+ * `amount` enables a partial correction: only that much is posted now and the
+ * remainder stays visible on the same document.
+ */
+export const reconciliationAdjustSchema = z
+  .object({
+    id: z.string().min(1),
+    confirm: z.literal(true),
+    reason: z.enum(ADJUSTMENT_REASON_VALUES, {
+      message: "دلیل اصلاح را انتخاب کنید",
+    }),
+    /** Raw so an empty field means "adjust the full difference". */
+    amount: z.any().optional(),
+    /** Required when the difference is large; forces the user to acknowledge. */
+    acknowledgeLargeDifference: z.boolean().optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.amount === undefined || value.amount === null || value.amount === "") {
+      return;
+    }
+    const n = parseAmountInput(value.amount);
+    if (!Number.isFinite(n) || n <= 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["amount"],
+        message: "مبلغ اصلاح باید بیشتر از صفر باشد",
+      });
+      return;
+    }
+    if (!Number.isInteger(n)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["amount"],
+        message: "مبلغ را بدون اعشار وارد کنید",
+      });
+    }
+  });
+
+export const reconciliationReverseSchema = z.object({
+  id: z.string().min(1),
+  confirm: z.literal(true),
+});
+
+/** Editing a reconciliation draft before any adjustment is confirmed. */
+export const reconciliationDraftUpdateSchema = z.object({
+  id: z.string().min(1),
+  actualBalance: nonNegativeMoney("موجودی واقعی را وارد کنید"),
+  reconciliationDate: optionalDate("تاریخ تطبیق"),
+  reason: z.enum(ADJUSTMENT_REASON_VALUES).optional(),
+  note: optionalText(300),
+});
+
+/** Deleting a draft document (never allowed once an adjustment exists). */
+export const reconciliationDraftDeleteSchema = z.object({
+  id: z.string().min(1),
+});
+
+/** Accounting-document center search. */
+export const documentSearchSchema = z.object({
+  number: optionalText(60),
+  walletId: optionalText(40),
+  reason: z.enum(ADJUSTMENT_REASON_VALUES).optional(),
+  status: z
+    .enum([
+      "PENDING",
+      "VERIFIED",
+      "ADJUSTED",
+      "PARTIALLY_ADJUSTED",
+      "DISMISSED",
+    ])
+    .optional(),
+  dateFrom: optionalDate("تاریخ از"),
+  dateTo: optionalDate("تاریخ تا"),
+  minAmount: nonNegativeMoney("مبلغ حداقل").optional(),
+  maxAmount: nonNegativeMoney("مبلغ حداکثر").optional(),
+  direction: z.enum(["ALL", "INCREASE", "DECREASE"]).optional(),
+});
+
+export const transactionVerifySchema = z.object({
+  id: z.string().min(1),
 });
 
 export const paymentSchema = z.object({
@@ -200,6 +490,11 @@ export const preferencesSchema = z.object({
   notifyPayments: z.boolean(),
   notifyWeekly: z.boolean(),
   notifyGoals: z.boolean(),
+});
+
+export const themePreferenceSchema = z.object({
+  themeName: z.enum(["ocean", "emerald", "graphite", "teal", "ruby"]).default("ocean"),
+  themeMode: z.enum(["light", "dark"]).default("light"),
 });
 
 export const profileSchema = z.object({

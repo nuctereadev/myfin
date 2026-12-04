@@ -56,6 +56,7 @@ export const ModelName = {
   Account: 'Account',
   Verification: 'Verification',
   UserSettings: 'UserSettings',
+  UserFeature: 'UserFeature',
   Transaction: 'Transaction',
   Payment: 'Payment',
   Goal: 'Goal',
@@ -66,6 +67,14 @@ export const ModelName = {
   GoalContribution: 'GoalContribution',
   BudgetTransfer: 'BudgetTransfer',
   AuditLog: 'AuditLog',
+  Wallet: 'Wallet',
+  WalletGroup: 'WalletGroup',
+  WalletOpeningBalance: 'WalletOpeningBalance',
+  WalletTransfer: 'WalletTransfer',
+  Debt: 'Debt',
+  DebtPayment: 'DebtPayment',
+  WalletReconciliation: 'WalletReconciliation',
+  WalletDocumentSequence: 'WalletDocumentSequence',
   Investment: 'Investment'
 } as const
 
@@ -154,11 +163,25 @@ export const UserSettingsScalarFieldEnum = {
   notifyPayments: 'notifyPayments',
   notifyWeekly: 'notifyWeekly',
   notifyGoals: 'notifyGoals',
+  themeName: 'themeName',
+  themeMode: 'themeMode',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type UserSettingsScalarFieldEnum = (typeof UserSettingsScalarFieldEnum)[keyof typeof UserSettingsScalarFieldEnum]
+
+
+export const UserFeatureScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  key: 'key',
+  enabled: 'enabled',
+  updatedAt: 'updatedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type UserFeatureScalarFieldEnum = (typeof UserFeatureScalarFieldEnum)[keyof typeof UserFeatureScalarFieldEnum]
 
 
 export const TransactionScalarFieldEnum = {
@@ -167,11 +190,19 @@ export const TransactionScalarFieldEnum = {
   title: 'title',
   amount: 'amount',
   type: 'type',
+  kind: 'kind',
   category: 'category',
   date: 'date',
   note: 'note',
   paymentId: 'paymentId',
   budgetId: 'budgetId',
+  paymentSource: 'paymentSource',
+  walletId: 'walletId',
+  linkedDebtId: 'linkedDebtId',
+  affectsCash: 'affectsCash',
+  affectsReports: 'affectsReports',
+  verifiedAt: 'verifiedAt',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -316,6 +347,7 @@ export const AuditLogScalarFieldEnum = {
   id: 'id',
   actorId: 'actorId',
   actorEmail: 'actorEmail',
+  userId: 'userId',
   action: 'action',
   targetType: 'targetType',
   targetId: 'targetId',
@@ -324,6 +356,151 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const WalletScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  type: 'type',
+  customType: 'customType',
+  icon: 'icon',
+  color: 'color',
+  currency: 'currency',
+  initialBalance: 'initialBalance',
+  description: 'description',
+  accountNumber: 'accountNumber',
+  groupId: 'groupId',
+  isPrimary: 'isPrimary',
+  isHidden: 'isHidden',
+  allowNegative: 'allowNegative',
+  creditLimit: 'creditLimit',
+  sortOrder: 'sortOrder',
+  archivedAt: 'archivedAt',
+  deletedAt: 'deletedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WalletScalarFieldEnum = (typeof WalletScalarFieldEnum)[keyof typeof WalletScalarFieldEnum]
+
+
+export const WalletGroupScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  icon: 'icon',
+  color: 'color',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WalletGroupScalarFieldEnum = (typeof WalletGroupScalarFieldEnum)[keyof typeof WalletGroupScalarFieldEnum]
+
+
+export const WalletOpeningBalanceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  walletId: 'walletId',
+  amount: 'amount',
+  date: 'date',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type WalletOpeningBalanceScalarFieldEnum = (typeof WalletOpeningBalanceScalarFieldEnum)[keyof typeof WalletOpeningBalanceScalarFieldEnum]
+
+
+export const WalletTransferScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  fromWalletId: 'fromWalletId',
+  toWalletId: 'toWalletId',
+  amount: 'amount',
+  date: 'date',
+  note: 'note',
+  reference: 'reference',
+  cancelledAt: 'cancelledAt',
+  createdAt: 'createdAt'
+} as const
+
+export type WalletTransferScalarFieldEnum = (typeof WalletTransferScalarFieldEnum)[keyof typeof WalletTransferScalarFieldEnum]
+
+
+export const DebtScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  title: 'title',
+  amount: 'amount',
+  paidAmount: 'paidAmount',
+  personName: 'personName',
+  personType: 'personType',
+  description: 'description',
+  status: 'status',
+  createdDate: 'createdDate',
+  dueDate: 'dueDate',
+  walletId: 'walletId',
+  attachmentName: 'attachmentName',
+  attachmentUrl: 'attachmentUrl',
+  cancelledAt: 'cancelledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DebtScalarFieldEnum = (typeof DebtScalarFieldEnum)[keyof typeof DebtScalarFieldEnum]
+
+
+export const DebtPaymentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  debtId: 'debtId',
+  amount: 'amount',
+  date: 'date',
+  walletId: 'walletId',
+  transactionId: 'transactionId',
+  note: 'note',
+  reversedAt: 'reversedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type DebtPaymentScalarFieldEnum = (typeof DebtPaymentScalarFieldEnum)[keyof typeof DebtPaymentScalarFieldEnum]
+
+
+export const WalletReconciliationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  walletId: 'walletId',
+  calculatedBalance: 'calculatedBalance',
+  actualBalance: 'actualBalance',
+  difference: 'difference',
+  status: 'status',
+  reason: 'reason',
+  adjustedAmount: 'adjustedAmount',
+  documentNumber: 'documentNumber',
+  adjustmentTransactionId: 'adjustmentTransactionId',
+  reversalTransactionId: 'reversalTransactionId',
+  reversedAt: 'reversedAt',
+  confirmedAt: 'confirmedAt',
+  note: 'note',
+  reconciliationDate: 'reconciliationDate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WalletReconciliationScalarFieldEnum = (typeof WalletReconciliationScalarFieldEnum)[keyof typeof WalletReconciliationScalarFieldEnum]
+
+
+export const WalletDocumentSequenceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  year: 'year',
+  lastNumber: 'lastNumber',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WalletDocumentSequenceScalarFieldEnum = (typeof WalletDocumentSequenceScalarFieldEnum)[keyof typeof WalletDocumentSequenceScalarFieldEnum]
 
 
 export const InvestmentScalarFieldEnum = {

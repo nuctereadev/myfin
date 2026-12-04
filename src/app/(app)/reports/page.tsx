@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PiggyBank, TrendingUp, Wallet } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getReports } from "@/lib/data";
@@ -50,15 +51,22 @@ export default async function ReportsPage() {
         title="گزارش‌ها"
         subtitle={`تحلیل ماه ${data.monthLabel} و مقایسه ۱۲ ماه اخیر`}
         actions={
-          entitlements.exports ? (
-            <a className="btn ghost" href="/api/export">
-              خروجی CSV
-            </a>
-          ) : (
-            <a className="btn ghost" href="/billing">
-              خروجی CSV (حرفه‌ای)
-            </a>
-          )
+          <div className="budget-page-actions">
+            {entitlements.advancedReports ? (
+              <Link className="btn ghost" href="/reports/pro">
+                گزارش پیشرفته
+              </Link>
+            ) : null}
+            {entitlements.exports ? (
+              <a className="btn ghost" href="/api/export">
+                خروجی CSV
+              </a>
+            ) : (
+              <a className="btn ghost" href="/billing">
+                خروجی CSV (حرفه‌ای)
+              </a>
+            )}
+          </div>
         }
       />
 

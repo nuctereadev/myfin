@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Vazirmatn } from "next/font/google";
 import { ToastProvider } from "@/components/providers/ToastProvider";
+import { ThemeApplier } from "@/components/providers/ThemeApplier";
+import { getOptionalUser } from "@/lib/session";
+import { getEntitlements } from "@/lib/plans";
+import { prisma } from "@/lib/db";
+import { effectiveTheme, effectiveThemeMode, type ThemeMode, type ThemeName } from "@/lib/themes";
+import type { PlanName } from "@/lib/plans";
 import "./globals.css";
 
 const vazirmatn = Vazirmatn({
@@ -26,13 +32,29 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const context = await getOptionalUser();
+  const user = context?.user;
+  const plan: PlanName = user
+    ? (await getEntitlements(user.id, user.role)).entitlements.plan
+    : "FREE";
+  const settings = user
+    ? await prisma.userSettings.findUnique({
+        where: { userId: user.id },
+      })
+    : null;
+  const themeName = effectiveTheme(plan, (settings?.themeName as ThemeName) ?? "ocean");
+  const themeMode = effectiveThemeMode(plan, (settings?.themeMode as ThemeMode) ?? "light");
+
   return (
-    <html lang="fa" dir="rtl" className={vazirmatn.variable}>
+    <html lang="fa" dir="rtl" className={vazirmatn.variable} data-theme={themeName} data-mode={themeMode}>
       <body>
-        <ToastProvider>{children}</ToastProvider>
+        <ToastProvider>
+          <ThemeApplier theme={themeName} mode={themeMode} />
+          {children}
+        </ToastProvider>
       </body>
     </html>
   );

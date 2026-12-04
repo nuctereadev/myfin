@@ -33,16 +33,16 @@ export function ReportChart({
         {hasData ? (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={series} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid stroke="#eef1f9" vertical={false} />
+              <CartesianGrid stroke="var(--b)" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fill: "#78839b", fontSize: 11 }}
+                tick={{ fill: "var(--m)", fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
                 interval="preserveStartEnd"
               />
               <YAxis
-                tick={{ fill: "#78839b", fontSize: 10 }}
+                tick={{ fill: "var(--m)", fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
                 width={46}
@@ -54,21 +54,23 @@ export function ReportChart({
                   name,
                 ]}
                 contentStyle={{
-                  background: "#fff",
-                  border: "1px solid #e5e9f5",
+                  background: "var(--s)",
+                  border: "1px solid var(--b)",
                   borderRadius: 12,
+                  color: "var(--t)",
                   fontSize: 12,
                   direction: "rtl",
                 }}
-                cursor={{ fill: "rgba(37, 99, 235, 0.06)" }}
+                itemStyle={{ color: "var(--t)" }}
+                cursor={{ fill: "color-mix(in srgb, var(--p) 8%, transparent)" }}
               />
               <Legend
                 wrapperStyle={{ fontSize: 12, paddingTop: 6 }}
                 iconType="circle"
                 iconSize={8}
               />
-              <Bar dataKey="income" name="درآمد" fill="#10B981" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="expense" name="هزینه" fill="#F05270" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="income" name="درآمد" fill="var(--ok)" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="expense" name="هزینه" fill="var(--bad)" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         ) : (

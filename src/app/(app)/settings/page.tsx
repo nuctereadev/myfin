@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
-import { ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { requireUser } from "@/lib/session";
+import { getEntitlements } from "@/lib/plans";
+import { prisma } from "@/lib/db";
 import { formatJalaliLong } from "@/lib/format";
 import { currencyLabel } from "@/lib/currency";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ProfileForm } from "@/components/settings/ProfileForm";
 import { PreferencesForm } from "@/components/settings/PreferencesForm";
+import { ThemeSelector } from "@/components/settings/ThemeSelector";
+import { effectiveTheme, effectiveThemeMode, type ThemeMode, type ThemeName } from "@/lib/themes";
 import { SignOutButton } from "@/components/settings/SignOutButton";
 
 export const metadata: Metadata = {
@@ -14,6 +19,18 @@ export const metadata: Metadata = {
 
 export default async function SettingsPage() {
   const { user, preferences } = await requireUser();
+  const { entitlements } = await getEntitlements(user.id, user.role);
+  const settings = await prisma.userSettings.findUnique({
+    where: { userId: user.id },
+  });
+  const initialThemeName = effectiveTheme(
+    entitlements.plan,
+    (settings?.themeName as ThemeName | undefined) ?? null,
+  );
+  const initialThemeMode = effectiveThemeMode(
+    entitlements.plan,
+    settings?.themeMode === "dark" ? "dark" : null,
+  );
 
   return (
     <div>
@@ -21,6 +38,50 @@ export default async function SettingsPage() {
         title="تنظیمات"
         subtitle="پروفایل، نمایش مبالغ و اعلان‌های حساب"
       />
+
+      {entitlements.plan === "PRO" ? (
+        <Link
+          className="card flat"
+          href="/settings/features"
+          style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}
+        >
+          <span
+            className="ic"
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 12,
+              display: "grid",
+              placeItems: "center",
+              background: "color-mix(in srgb, var(--p) 14%, transparent)",
+              color: "var(--p)",
+            }}
+          >
+            <SlidersHorizontal size={18} />
+          </span>
+          <span>
+            <b style={{ display: "block" }}>مدیریت امکانات</b>
+            <small className="muted">
+              ماژول‌های پیشرفته داشبورد را فعال یا غیرفعال کنید؛ داده‌ها همیشه
+              حفظ می‌شوند.
+            </small>
+          </span>
+        </Link>
+      ) : null}
+
+      <section className="card set" style={{ marginBottom: 16 }}>
+        <h3>ظاهر و تم‌ها</h3>
+        <p className="muted" style={{ fontSize: 12.5, lineHeight: 2 }}>
+          {entitlements.plan === "PRO"
+            ? "پنج تم کامل طراحی‌شده (روشن/تاریک) برای داشبورد، سایدبار، فرم‌ها و نمودارها در دسترس است. رنگ سفارشی یا HEX قابل انتخاب نیست."
+            : "تم آبی اقیانوس (Ocean Blue) برای همه در دسترس است و حالت روشن/تاریک را می‌توانید تغییر دهید؛ سایر تم‌ها ویژه نسخه حرفه‌ای هستند."}
+        </p>
+        <ThemeSelector
+          initialThemeName={initialThemeName}
+          initialThemeMode={initialThemeMode}
+          pro={entitlements.plan === "PRO"}
+        />
+      </section>
 
       <div className="g2">
         <section className="card set">

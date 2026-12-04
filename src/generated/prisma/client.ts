@@ -67,6 +67,14 @@ export type Verification = Prisma.VerificationModel
  */
 export type UserSettings = Prisma.UserSettingsModel
 /**
+ * Model UserFeature
+ * *
+ *  * Per-user module activation (MiAD §2 "Feature Management").
+ *  * Only stores visibility preferences: disabling a module NEVER deletes data,
+ *  * and it never bypasses backend entitlement checks.
+ */
+export type UserFeature = Prisma.UserFeatureModel
+/**
  * Model Transaction
  * 
  */
@@ -116,6 +124,52 @@ export type BudgetTransfer = Prisma.BudgetTransferModel
  * 
  */
 export type AuditLog = Prisma.AuditLogModel
+/**
+ * Model Wallet
+ * 
+ */
+export type Wallet = Prisma.WalletModel
+/**
+ * Model WalletGroup
+ * * Organizational container only; never owns or duplicates a balance.
+ */
+export type WalletGroup = Prisma.WalletGroupModel
+/**
+ * Model WalletOpeningBalance
+ * *
+ *  * Explicit initialization entry for a wallet's opening balance. The amount is
+ *  * informational and equal to `Wallet.initialBalance`; ledger calculations read
+ *  * the wallet opening balance exactly once so it can never be double counted.
+ */
+export type WalletOpeningBalance = Prisma.WalletOpeningBalanceModel
+/**
+ * Model WalletTransfer
+ * 
+ */
+export type WalletTransfer = Prisma.WalletTransferModel
+/**
+ * Model Debt
+ * 
+ */
+export type Debt = Prisma.DebtModel
+/**
+ * Model DebtPayment
+ * 
+ */
+export type DebtPayment = Prisma.DebtPaymentModel
+/**
+ * Model WalletReconciliation
+ * *
+ *  * One accounting document per reconciliation. It starts as an editable draft
+ *  * (no number, no ledger effect), and gets a unique document number only when
+ *  * the user confirms an adjustment. Nothing here is ever deleted after that.
+ */
+export type WalletReconciliation = Prisma.WalletReconciliationModel
+/**
+ * Model WalletDocumentSequence
+ * * Per-user, per-Jalali-year sequence that makes document numbers unique.
+ */
+export type WalletDocumentSequence = Prisma.WalletDocumentSequenceModel
 /**
  * Model Investment
  * 

@@ -25,6 +25,32 @@ export const TransactionType = {
 export type TransactionType = (typeof TransactionType)[keyof typeof TransactionType]
 
 
+export const TransactionKind = {
+  INCOME: 'INCOME',
+  EXPENSE: 'EXPENSE',
+  TRANSFER: 'TRANSFER',
+  DEBT_GIVEN: 'DEBT_GIVEN',
+  DEBT_RECEIVED: 'DEBT_RECEIVED',
+  DEBT_REPAYMENT: 'DEBT_REPAYMENT',
+  RECEIVABLE_COLLECTION: 'RECEIVABLE_COLLECTION',
+  THIRD_PARTY_PURCHASE: 'THIRD_PARTY_PURCHASE',
+  REFUND: 'REFUND',
+  ADJUSTMENT: 'ADJUSTMENT'
+} as const
+
+export type TransactionKind = (typeof TransactionKind)[keyof typeof TransactionKind]
+
+
+export const PaymentSource = {
+  OWN_WALLET: 'OWN_WALLET',
+  THIRD_PARTY: 'THIRD_PARTY',
+  BORROWED: 'BORROWED',
+  OTHER: 'OTHER'
+} as const
+
+export type PaymentSource = (typeof PaymentSource)[keyof typeof PaymentSource]
+
+
 export const PaymentKind = {
   BILL: 'BILL',
   DEBT: 'DEBT',
@@ -115,3 +141,66 @@ export const ContributionDirection = {
 } as const
 
 export type ContributionDirection = (typeof ContributionDirection)[keyof typeof ContributionDirection]
+
+
+export const WalletType = {
+  BANK: 'BANK',
+  CASH: 'CASH',
+  SAVINGS: 'SAVINGS',
+  EMERGENCY: 'EMERGENCY',
+  BUSINESS: 'BUSINESS',
+  INVESTMENT: 'INVESTMENT',
+  CREDIT_CARD: 'CREDIT_CARD',
+  DIGITAL: 'DIGITAL',
+  OTHER: 'OTHER',
+  CUSTOM: 'CUSTOM'
+} as const
+
+export type WalletType = (typeof WalletType)[keyof typeof WalletType]
+
+
+export const DebtType = {
+  PAYABLE: 'PAYABLE',
+  RECEIVABLE: 'RECEIVABLE'
+} as const
+
+export type DebtType = (typeof DebtType)[keyof typeof DebtType]
+
+
+export const DebtStatus = {
+  UNPAID: 'UNPAID',
+  PARTIALLY_PAID: 'PARTIALLY_PAID',
+  PAID: 'PAID',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type DebtStatus = (typeof DebtStatus)[keyof typeof DebtStatus]
+
+
+export const DebtPersonType = {
+  PERSON: 'PERSON',
+  ORGANIZATION: 'ORGANIZATION'
+} as const
+
+export type DebtPersonType = (typeof DebtPersonType)[keyof typeof DebtPersonType]
+
+
+export const ReconciliationStatus = {
+  PENDING: 'PENDING',
+  VERIFIED: 'VERIFIED',
+  ADJUSTED: 'ADJUSTED',
+  PARTIALLY_ADJUSTED: 'PARTIALLY_ADJUSTED',
+  DISMISSED: 'DISMISSED'
+} as const
+
+export type ReconciliationStatus = (typeof ReconciliationStatus)[keyof typeof ReconciliationStatus]
+
+
+export const AdjustmentReason = {
+  UNRECORDED_EXPENSE: 'UNRECORDED_EXPENSE',
+  UNRECORDED_INCOME: 'UNRECORDED_INCOME',
+  OPENING_BALANCE_CORRECTION: 'OPENING_BALANCE_CORRECTION',
+  OTHER: 'OTHER'
+} as const
+
+export type AdjustmentReason = (typeof AdjustmentReason)[keyof typeof AdjustmentReason]

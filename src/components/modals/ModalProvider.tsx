@@ -30,6 +30,15 @@ interface ModalContextValue {
   close: () => void;
   currency: Currency;
   categories: CategoryOption[];
+  wallets: WalletOption[];
+  advancedTransactions: boolean;
+  multipleWallets: boolean;
+  thirdPartyPurchases: boolean;
+}
+
+export interface WalletOption {
+  id: string;
+  name: string;
 }
 
 const ModalContext = createContext<ModalContextValue | null>(null);
@@ -59,10 +68,18 @@ function modalTitle(state: ModalState | null): string {
 export function ModalProvider({
   currency,
   categories,
+  wallets = [],
+  advancedTransactions = false,
+  multipleWallets = false,
+  thirdPartyPurchases = false,
   children,
 }: {
   currency: Currency;
   categories: CategoryOption[];
+  wallets?: WalletOption[];
+  advancedTransactions?: boolean;
+  multipleWallets?: boolean;
+  thirdPartyPurchases?: boolean;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -89,8 +106,25 @@ export function ModalProvider({
   }, [state]);
 
   const value = useMemo<ModalContextValue>(
-    () => ({ open: setState, close, currency, categories }),
-    [categories, close, currency],
+    () => ({
+      open: setState,
+      close,
+      currency,
+      categories,
+      wallets,
+      advancedTransactions,
+      multipleWallets,
+      thirdPartyPurchases,
+    }),
+    [
+      advancedTransactions,
+      categories,
+      close,
+      currency,
+      multipleWallets,
+      thirdPartyPurchases,
+      wallets,
+    ],
   );
 
   return (
@@ -117,7 +151,16 @@ export function ModalProvider({
           </header>
 
           {state?.kind === "transaction" ? (
-            <TransactionForm initial={state.data} currency={currency} onDone={finish} />
+            <TransactionForm
+              initial={state.data}
+              presetWalletId={state.presetWalletId}
+              currency={currency}
+              wallets={wallets}
+              advancedTransactions={advancedTransactions}
+              multipleWallets={multipleWallets}
+              thirdPartyPurchases={thirdPartyPurchases}
+              onDone={finish}
+            />
           ) : null}
           {state?.kind === "payment" ? (
             <PaymentForm initial={state.data} currency={currency} onDone={finish} />

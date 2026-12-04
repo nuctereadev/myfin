@@ -7,14 +7,21 @@ import {
   Bell,
   ChevronDown,
   Crown,
+  Eye,
+  EyeOff,
   LogOut,
   ShieldCheck,
   Menu,
   Settings,
   User as UserIcon,
+  Wallet,
   Zap,
 } from "lucide-react";
-import { NAV_ITEMS } from "@/lib/constants";
+import { NAV_ITEMS, PRO_NAV_ITEMS } from "@/lib/constants";
+import { navItemEnabled } from "@/lib/feature-defs";
+import { FloatingCalculator } from "@/components/pro/FloatingCalculator";
+import { loadFloatingCalculatorState, saveFloatingCalculatorState, type FloatingCalculatorState } from "@/lib/calculator";
+import { currencyLabel, formatMoney } from "@/lib/currency";
 import type { Currency } from "@/lib/currency";
 import { authClient } from "@/lib/auth-client";
 import { useToast } from "@/components/providers/ToastProvider";
@@ -39,12 +46,25 @@ export interface ShellPreferences {
 export function AppShell({
   user,
   plan,
+  features,
+  primaryWallet,
+  subscriptionEndsAt,
   preferences,
   notifications,
   children,
 }: {
   user: { name: string; email: string; role: "USER" | "ADMIN" | "SUPER_ADMIN" };
   plan: "FREE" | "PRO";
+  /** Effective per-user module activation (defaults already merged in). */
+  features?: Record<string, boolean>;
+  primaryWallet: {
+    id: string;
+    name: string;
+    balance: number;
+    currency: string;
+  } | null;
+  /** Jalali label for the active Pro subscription end date, when it exists. */
+  subscriptionEndsAt: string | null;
   preferences: ShellPreferences;
   notifications: ShellNotification[];
   children: ReactNode;
@@ -57,6 +77,37 @@ export function AppShell({
   const [menuOpen, setMenuOpen] = useState(false);
   const [userMenu, setUserMenu] = useState(false);
   const [notifMenu, setNotifMenu] = useState(false);
+  // Start collapsed so the calculator never covers the page (or the mobile
+  // sidebar) on first paint; desktop users get the full panel after mount.
+  const [floatingCalc, setFloatingCalc] = useState<FloatingCalculatorState>({
+    open: false,
+    edge: null,
+    position: null,
+  });
+  const [hideWalletBalance, setHideWalletBalance] = useState(preferences.hideBalance);
+  const currency = preferences.currency;
+
+  useEffect(() => {
+    const stored = loadFloatingCalculatorState();
+    if (stored) {
+      setFloatingCalc({
+        open: stored.open,
+        edge: stored.edge,
+        position: stored.position,
+      });
+      return;
+    }
+    // On wide screens the panel is useful out of the box; on phones it stays
+    // as a compact edge tab until the user asks for it.
+    if (window.innerWidth > 900) {
+      setFloatingCalc({ open: true, edge: null, position: null });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    saveFloatingCalculatorState(floatingCalc);
+  }, [floatingCalc]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -99,55 +150,143 @@ export function AppShell({
 
   const initial = user.name.trim().charAt(0) || "؟";
 
+  // Feature Management only reshapes the Pro experience; Free stays untouched.
+  const visibleNav =
+    plan === "PRO" && features
+      ? NAV_ITEMS.filter((item) => navItemEnabled(features, item.href))
+      : NAV_ITEMS;
+  const visibleProNav =
+    plan === "PRO" && features
+      ? PRO_NAV_ITEMS.filter((item) => navItemEnabled(features, item.href))
+      : PRO_NAV_ITEMS;
+
+  // Pro-only floating calculator (MiAD "Floating Calculator").
+  const calculatorEnabled = plan === "PRO" && features?.calculator === true;
+
   return (
     <>
       <div className="app">
         <aside className={`side${menuOpen ? " open" : ""}`} aria-label="منوی اصلی">
-          <Link className="logo" href="/dashboard">
-            <LogoMark />
-            MyFin
-          </Link>
-
-          <nav className="nav">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={isActive(item.href) ? "on" : undefined}
-              >
-                <NamedIcon name={item.icon} />
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="gap" />
-
-          <nav className="nav">
-            {user.role !== "USER" ? (
-              <Link href="/admin" className={isActive("/admin") ? "on" : undefined}>
-                <ShieldCheck />
-                پنل مدیریت
-              </Link>
-            ) : null}
-            <Link
-              href="/settings"
-              className={isActive("/settings") ? "on" : undefined}
-            >
-              <Settings />
-              تنظیمات
+          <div className="side-scroll">
+            <Link className="logo" href="/dashboard">
+              <LogoMark />
+              MyFin
             </Link>
-            <button type="button" onClick={signOut} disabled={signingOut}>
-              <LogOut />
-              {signingOut ? "در حال خروج…" : "خروج از حساب"}
-            </button>
-          </nav>
 
-          <Link className="pro" href="/billing">
-            <Crown />
-            <b>{plan === "PRO" ? "اشتراک حرفه‌ای فعال" : "ارتقا به حرفه‌ای"}</b>
-            <small>{plan === "PRO" ? "مدیریت اشتراک" : "امکانات بیشتر و نامحدود"}</small>
-          </Link>
+            <nav className="nav">
+              {visibleNav.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={isActive(item.href) ? "on" : undefined}
+                >
+                  <NamedIcon name={item.icon} />
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+
+            {plan === "PRO" && visibleProNav.length > 0 ? (
+              <>
+                <div className="nav-sep">ابزارهای حرفه‌ای</div>
+                <nav className="nav">
+                  {visibleProNav.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={isActive(item.href) ? "on" : undefined}
+                    >
+                      <NamedIcon name={item.icon} />
+                      {item.label}
+                    </Link>
+                  ))}
+                </nav>
+              </>
+            ) : null}
+
+            <div className="gap" />
+
+            <nav className="nav">
+              {user.role !== "USER" ? (
+                <Link href="/admin" className={isActive("/admin") ? "on" : undefined}>
+                  <ShieldCheck />
+                  پنل مدیریت
+                </Link>
+              ) : null}
+              <Link
+                href="/settings"
+                className={isActive("/settings") ? "on" : undefined}
+              >
+                <Settings />
+                تنظیمات
+              </Link>
+              <button type="button" onClick={signOut} disabled={signingOut}>
+                <LogOut />
+                {signingOut ? "در حال خروج…" : "خروج از حساب"}
+              </button>
+            </nav>
+          </div>
+
+          <section className="side-account" aria-label="کیف پول و اشتراک">
+            <div className="side-account-wallet">
+              {primaryWallet ? (
+                <>
+                  <button
+                    type="button"
+                    className="side-account-main"
+                    onClick={() => router.push(`/wallets/${primaryWallet.id}`)}
+                    title="مشاهده جزئیات کیف پول"
+                  >
+                    <span className="side-account-label">
+                      <Wallet size={12} aria-hidden="true" />
+                      <span>{primaryWallet.name}</span>
+                    </span>
+                    <span className="side-account-amount">
+                      <b dir="ltr">
+                        {hideWalletBalance
+                          ? "—"
+                          : formatMoney(primaryWallet.balance, currency)}
+                      </b>
+                      <em>{currencyLabel(currency)}</em>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="side-account-eye"
+                    onClick={() => setHideWalletBalance((value) => !value)}
+                    aria-label={hideWalletBalance ? "نمایش موجودی" : "مخفی کردن موجودی"}
+                  >
+                    {hideWalletBalance ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </button>
+                </>
+              ) : (
+                <div className="side-account-empty">موجودی فعلی ثبت نشده است</div>
+              )}
+            </div>
+
+            <div className="side-account-plan">
+              <div className="side-account-plan-row">
+                <span className={`side-account-badge ${plan === "PRO" ? "pro" : "free"}`}>
+                  {plan === "PRO" ? <Crown size={11} aria-hidden="true" /> : null}
+                  {plan === "PRO" ? "حرفه‌ای" : "رایگان"}
+                </span>
+                <Link
+                  className={`side-account-action ${plan === "PRO" ? "quiet" : "primary"}`}
+                  href="/billing"
+                  aria-label={plan === "PRO" ? "مدیریت اشتراک" : "ارتقا به حرفه‌ای"}
+                >
+                  {plan === "PRO" ? "مدیریت اشتراک" : "ارتقا به حرفه‌ای"}
+                </Link>
+              </div>
+              <small className="side-account-meta">
+                {plan === "PRO"
+                  ? subscriptionEndsAt
+                    ? `فعال تا ${subscriptionEndsAt}`
+                    : "اشتراک فعال"
+                  : "برای امکانات پیشرفته"}
+              </small>
+            </div>
+          </section>
         </aside>
 
         <div
@@ -250,8 +389,30 @@ export function AppShell({
         </main>
       </div>
 
+      {calculatorEnabled ? (
+        <FloatingCalculator
+          open={floatingCalc.open}
+          edge={floatingCalc.edge}
+          position={floatingCalc.position}
+          onClose={(edge, position) =>
+            setFloatingCalc({ open: false, edge, position })
+          }
+          onRestore={() =>
+            setFloatingCalc((current) => ({ ...current, open: true }))
+          }
+          onPositionChange={(position) =>
+            setFloatingCalc((current) =>
+              current.open ? { ...current, position } : current,
+            )
+          }
+          onEdgeChange={(edge) =>
+            setFloatingCalc((current) => ({ ...current, edge }))
+          }
+        />
+      ) : null}
+
       <nav className="bottom" aria-label="ناوبری پایین">
-        {NAV_ITEMS.slice(0, 2).map((item) => (
+        {visibleNav.slice(0, 2).map((item) => (
           <Link
             key={item.href}
             href={item.href}
@@ -271,7 +432,7 @@ export function AppShell({
           <Zap />
         </button>
 
-        {NAV_ITEMS.slice(2, 4).map((item) => (
+        {visibleNav.slice(2, 4).map((item) => (
           <Link
             key={item.href}
             href={item.href}

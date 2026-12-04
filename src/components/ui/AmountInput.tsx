@@ -27,6 +27,7 @@ export function AmountInput({
   placeholder = "۰",
   autoFocus,
   ariaLabel,
+  disabled = false,
 }: {
   id?: string;
   /** Raw amount as ASCII digits (without separators). */
@@ -35,6 +36,7 @@ export function AmountInput({
   placeholder?: string;
   autoFocus?: boolean;
   ariaLabel?: string;
+  disabled?: boolean;
 }) {
   const raw = toRawNumber(value);
 
@@ -49,6 +51,7 @@ export function AmountInput({
       autoComplete="off"
       autoFocus={autoFocus}
       aria-label={ariaLabel}
+      disabled={disabled}
       style={{ textAlign: "end" }}
     />
   );

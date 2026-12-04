@@ -85,6 +85,17 @@ export const NAV_ITEMS = [
   { href: "/reports", label: "گزارش‌ها", icon: "BarChart3" },
 ] as const;
 
+/** Pro-only navigation, rendered only for Pro/admin users. */
+export const PRO_NAV_ITEMS = [
+  { href: "/wallets", label: "کیف پول‌ها", icon: "Wallet" },
+  { href: "/debts", label: "بدهی و طلب", icon: "HandCoins" },
+  { href: "/net-worth", label: "ارزش خالص", icon: "TrendingUp" },
+  { href: "/reconciliation", label: "تطبیق موجودی", icon: "Scale" },
+  { href: "/documents", label: "اسناد حسابداری", icon: "ReceiptText" },
+  { href: "/reports/pro", label: "گزارش پیشرفته", icon: "BarChart3" },
+  { href: "/activity", label: "تاریخچه فعالیت", icon: "History" },
+] as const;
+
 export const GOAL_COLORS = [
   "#6D5EF0",
   "#2563EB",
