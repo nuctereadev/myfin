@@ -1,0 +1,13 @@
+﻿import "dotenv/config";
+import { Client } from "pg";
+const c = new Client({ connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL });
+await c.connect();
+const u = await c.query('select id,name,email,role,status from "user" where email=$1', ["test.miad@example.com"]);
+const id = u.rows[0].id;
+const sub = await c.query('select plan,status,"startsAt","endsAt" from subscription where "userId"=$1 order by "startsAt" desc limit 1', [id]);
+const set = await c.query('select "themeName","themeMode","currency" from user_settings where "userId"=$1', [id]);
+const w = await c.query('select count(*)::int as n, coalesce(sum("initialBalance"),0)::text as balance from wallet where "userId"=$1 and "deletedAt" is null', [id]);
+const tx = await c.query('select count(*)::int as n from "transaction" where "userId"=$1 and "deletedAt" is null', [id]);
+const f = await c.query('select count(*)::int as total, count(*) filter (where enabled)::int as enabled from user_feature where "userId"=$1', [id]);
+console.log(JSON.stringify({ user: u.rows[0], subscription: sub.rows[0], settings: set.rows[0], wallets: w.rows[0], transactions: tx.rows[0], features: f.rows[0] }, null, 2));
+await c.end();
