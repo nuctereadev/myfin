@@ -24,6 +24,8 @@ export interface DebtFormInitial {
   dueDate: string | null;
   description: string | null;
   walletId: string | null;
+  attachmentName?: string | null;
+  attachmentUrl?: string | null;
 }
 
 export function DebtForm({
@@ -32,6 +34,7 @@ export function DebtForm({
   initial,
   allowPayable = true,
   allowReceivable = true,
+  allowAttachment = false,
   onDone,
 }: {
   currency: Currency;
@@ -39,6 +42,7 @@ export function DebtForm({
   initial?: DebtFormInitial;
   allowPayable?: boolean;
   allowReceivable?: boolean;
+  allowAttachment?: boolean;
   onDone?: () => void;
 }) {
   const { toast } = useToast();
@@ -66,6 +70,10 @@ export function DebtForm({
   const [cashMovement, setCashMovement] = useState<"NONE" | "RECEIVE" | "PAY">(
     "NONE",
   );
+  const [attachmentName, setAttachmentName] = useState(
+    initial?.attachmentName ?? "",
+  );
+  const [attachmentUrl, setAttachmentUrl] = useState(initial?.attachmentUrl ?? "");
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -83,6 +91,8 @@ export function DebtForm({
       description,
       walletId: walletId || undefined,
       cashMovement: initial ? undefined : cashMovement,
+      attachmentName: allowAttachment ? attachmentName || undefined : undefined,
+      attachmentUrl: allowAttachment ? attachmentUrl || undefined : undefined,
     };
 
     startTransition(async () => {
@@ -240,6 +250,39 @@ export function DebtForm({
           rows={2}
         />
       </Field>
+
+      {allowAttachment ? (
+        <>
+          <Field
+            label="نام پیوست (اختیاری)"
+            htmlFor="debt-attachment-name"
+            error={errors.attachmentName}
+          >
+            <input
+              id="debt-attachment-name"
+              value={attachmentName}
+              onChange={(event) => setAttachmentName(event.target.value)}
+              placeholder="مثلاً قرارداد وام"
+              autoComplete="off"
+            />
+          </Field>
+          <Field
+            label="آدرس فایل پیوست (اختیاری)"
+            htmlFor="debt-attachment-url"
+            error={errors.attachmentUrl}
+            hint="لینک فایل سند (مثلاً گوگل‌درایو یا فضای ابری)."
+          >
+            <input
+              id="debt-attachment-url"
+              dir="ltr"
+              value={attachmentUrl}
+              onChange={(event) => setAttachmentUrl(event.target.value)}
+              placeholder="https://…"
+              autoComplete="off"
+            />
+          </Field>
+        </>
+      ) : null}
 
       <FormAlert message={error} />
       <button type="submit" className="btn" disabled={pending}>

@@ -4,6 +4,7 @@ import { PiggyBank, TrendingUp, Wallet } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getReports } from "@/lib/data";
 import { getEntitlements } from "@/lib/plans";
+import { getEnabledFeatureKeys } from "@/lib/features";
 import { faPercent } from "@/lib/format";
 import { currencyLabel, formatMoney } from "@/lib/currency";
 import { savingsRate } from "@/lib/finance";
@@ -40,10 +41,14 @@ function Change({
 export default async function ReportsPage() {
   const { user, preferences } = await requireUser();
   const { entitlements } = await getEntitlements(user.id, user.role);
+  const features = await getEnabledFeatureKeys(user.id);
   const data = await getReports(user.id, entitlements.historyMonths);
   const currency = preferences.currency;
   const unit = currencyLabel(currency);
   const rate = savingsRate(data.income, data.expense);
+  // Exports are a Pro entitlement; the "خروجی و پشتیبان‌گیری" toggle only
+  // controls whether the buttons are visible in the panel.
+  const exportsVisible = entitlements.exports && features.exports !== false;
 
   return (
     <div>
@@ -58,9 +63,16 @@ export default async function ReportsPage() {
               </Link>
             ) : null}
             {entitlements.exports ? (
-              <a className="btn ghost" href="/api/export">
-                خروجی CSV
-              </a>
+              exportsVisible ? (
+                <>
+                  <a className="btn ghost" href="/api/backup">
+                    پشتیبان‌گیری (JSON)
+                  </a>
+                  <a className="btn ghost" href="/api/export">
+                    خروجی CSV
+                  </a>
+                </>
+              ) : null
             ) : (
               <a className="btn ghost" href="/billing">
                 خروجی CSV (حرفه‌ای)

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HandCoins, Plus, ReceiptText } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getEntitlements } from "@/lib/plans";
+import { getEnabledFeatureKeys } from "@/lib/features";
 import { getDebts, getWalletOptions } from "@/lib/pro-data";
 import {
   DEBT_STATUS_LABELS,
@@ -65,13 +66,15 @@ export default async function DebtsPage({
     rawType === "PAYABLE" || rawType === "RECEIVABLE" ? rawType : undefined;
   const status = first(params.status) || undefined;
 
-  const [data, wallets] = await Promise.all([
+  const [data, wallets, features] = await Promise.all([
     getDebts(user.id, { type, status, q }),
     getWalletOptions(user.id),
+    getEnabledFeatureKeys(user.id),
   ]);
   const currency = preferences.currency;
   const unit = currencyLabel(currency);
   const canAccess = entitlements.debts || entitlements.receivables;
+  const allowAttachment = features.documentArchive === true;
 
   return (
     <div>
@@ -140,6 +143,7 @@ export default async function DebtsPage({
               wallets={wallets}
               allowPayable={entitlements.debts}
               allowReceivable={entitlements.receivables}
+              allowAttachment={allowAttachment}
             />
           </div>
         </details>

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getEntitlements } from "@/lib/plans";
+import { getEnabledFeatureKeys } from "@/lib/features";
 import { getDebtDetail, getWalletOptions } from "@/lib/pro-data";
 import {
   DEBT_STATUS_LABELS,
@@ -34,9 +35,10 @@ export default async function DebtDetailPage({
   const { id } = await params;
   const { user, preferences } = await requireUser();
   const { entitlements } = await getEntitlements(user.id, user.role);
-  const [detail, wallets] = await Promise.all([
+  const [detail, wallets, features] = await Promise.all([
     getDebtDetail(user.id, id),
     getWalletOptions(user.id),
+    getEnabledFeatureKeys(user.id),
   ]);
   if (!detail) notFound();
 
@@ -45,6 +47,7 @@ export default async function DebtDetailPage({
   const unit = currencyLabel(currency);
   const isPayable = debt.type === "PAYABLE";
   const canAccess = isPayable ? entitlements.debts : entitlements.receivables;
+  const allowAttachment = features.documentArchive === true;
   const open = debt.status !== "PAID" && debt.status !== "CANCELLED";
 
   return (
@@ -152,6 +155,24 @@ export default async function DebtDetailPage({
                 {debt.description}
               </p>
             ) : null}
+            {allowAttachment && (debt.attachmentName || debt.attachmentUrl) ? (
+              <div className="gm" style={{ marginTop: 8 }}>
+                <span>پیوست</span>
+                <span>
+                  {debt.attachmentUrl ? (
+                    <a
+                      href={debt.attachmentUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {debt.attachmentName || "مشاهده فایل"}
+                    </a>
+                  ) : (
+                    debt.attachmentName
+                  )}
+                </span>
+              </div>
+            ) : null}
             {debt.status !== "CANCELLED" ? (
               <details className="pro-fold" style={{ marginTop: 12, border: "1px solid var(--b)" }}>
                 <summary>ویرایش این مورد</summary>
@@ -161,6 +182,7 @@ export default async function DebtDetailPage({
                     wallets={wallets}
                     allowPayable={entitlements.debts}
                     allowReceivable={entitlements.receivables}
+                    allowAttachment={allowAttachment}
                     initial={{
                       id: debt.id,
                       type: debt.type,
@@ -172,6 +194,8 @@ export default async function DebtDetailPage({
                       dueDate: debt.dueDate,
                       description: debt.description,
                       walletId: debt.walletId,
+                      attachmentName: debt.attachmentName,
+                      attachmentUrl: debt.attachmentUrl,
                     }}
                   />
                 </div>
