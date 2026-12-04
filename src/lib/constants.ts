@@ -79,6 +79,7 @@ export const NAV_ITEMS = [
   { href: "/dashboard", label: "داشبورد", icon: "LayoutDashboard" },
   { href: "/transactions", label: "تراکنش‌ها", icon: "ArrowLeftRight" },
   { href: "/payments", label: "پرداخت‌ها", icon: "CalendarClock" },
+  { href: "/tasks", label: "تسک‌ها", icon: "ListChecks" },
   { href: "/goals", label: "اهداف مالی", icon: "Target" },
   { href: "/budgets", label: "بودجه‌بندی", icon: "PieChart" },
   { href: "/investments", label: "سرمایه‌گذاری", icon: "TrendingUp" },

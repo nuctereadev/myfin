@@ -22,6 +22,7 @@ export type FeatureKey =
   | "budgets"
   | "recurring"
   | "goals"
+  | "tasks"
   | "reminders"
   | "documentArchive"
   | "exports"
@@ -142,6 +143,17 @@ export const FEATURES: FeatureDefinition[] = [
     notificationModule: "goals",
   },
   {
+    key: "tasks",
+    title: "تسک‌ها و یادآورها",
+    description: "کارهای روزانه، کارهای تکرارشونده و اهداف ماهانه با یادآوری و پیگیری پیشرفت.",
+    icon: "ListChecks",
+    category: "planning",
+    requiresPro: false,
+    defaultEnabled: false,
+    href: "/tasks",
+    notificationModule: "tasks",
+  },
+  {
     key: "reminders",
     title: "یادآوری‌های مالی",
     description: "یادآوری سررسید بدهی، قسط و اهداف پس‌انداز.",
@@ -259,6 +271,7 @@ export const NAV_FEATURE: Record<string, FeatureKey> = {
   "/budgets": "budgets",
   "/goals": "goals",
   "/payments": "recurring",
+  "/tasks": "tasks",
   "/reports/pro": "analytics",
 };
 

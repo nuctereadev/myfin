@@ -177,6 +177,20 @@ export type WalletReconciliation = Prisma.WalletReconciliationModel
  */
 export type WalletDocumentSequence = Prisma.WalletDocumentSequenceModel
 /**
+ * Model Task
+ * *
+ *  * A personal to-do / monthly goal. Recurring tasks never flip their status:
+ *  * each occurrence is recorded in `TaskCompletion` with a Jalali period key, so
+ *  * “done today” rolls over automatically without a cron job.
+ */
+export type Task = Prisma.TaskModel
+/**
+ * Model TaskCompletion
+ * One completed occurrence. `dateKey` is a Jalali key (day, week start or
+ * month) so daily/weekly/monthly rollover is derived, never scheduled.
+ */
+export type TaskCompletion = Prisma.TaskCompletionModel
+/**
  * Model Investment
  * 
  */

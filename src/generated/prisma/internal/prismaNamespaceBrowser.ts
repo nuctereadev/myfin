@@ -76,6 +76,8 @@ export const ModelName = {
   DebtPayment: 'DebtPayment',
   WalletReconciliation: 'WalletReconciliation',
   WalletDocumentSequence: 'WalletDocumentSequence',
+  Task: 'Task',
+  TaskCompletion: 'TaskCompletion',
   Investment: 'Investment'
 } as const
 
@@ -512,6 +514,42 @@ export const WalletDocumentSequenceScalarFieldEnum = {
 } as const
 
 export type WalletDocumentSequenceScalarFieldEnum = (typeof WalletDocumentSequenceScalarFieldEnum)[keyof typeof WalletDocumentSequenceScalarFieldEnum]
+
+
+export const TaskScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  description: 'description',
+  kind: 'kind',
+  status: 'status',
+  priority: 'priority',
+  recurrence: 'recurrence',
+  dueDate: 'dueDate',
+  dueTime: 'dueTime',
+  reminderDays: 'reminderDays',
+  targetCount: 'targetCount',
+  color: 'color',
+  tags: 'tags',
+  completedAt: 'completedAt',
+  lastCompletedAt: 'lastCompletedAt',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
+
+
+export const TaskCompletionScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  userId: 'userId',
+  dateKey: 'dateKey',
+  completedAt: 'completedAt'
+} as const
+
+export type TaskCompletionScalarFieldEnum = (typeof TaskCompletionScalarFieldEnum)[keyof typeof TaskCompletionScalarFieldEnum]
 
 
 export const InvestmentScalarFieldEnum = {

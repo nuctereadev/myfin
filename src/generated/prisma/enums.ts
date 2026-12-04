@@ -204,3 +204,39 @@ export const AdjustmentReason = {
 } as const
 
 export type AdjustmentReason = (typeof AdjustmentReason)[keyof typeof AdjustmentReason]
+
+
+export const TaskKind = {
+  TASK: 'TASK',
+  GOAL: 'GOAL'
+} as const
+
+export type TaskKind = (typeof TaskKind)[keyof typeof TaskKind]
+
+
+export const TaskStatus = {
+  OPEN: 'OPEN',
+  DONE: 'DONE'
+} as const
+
+export type TaskStatus = (typeof TaskStatus)[keyof typeof TaskStatus]
+
+
+export const TaskPriority = {
+  LOW: 'LOW',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH',
+  URGENT: 'URGENT'
+} as const
+
+export type TaskPriority = (typeof TaskPriority)[keyof typeof TaskPriority]
+
+
+export const TaskRecurrence = {
+  NONE: 'NONE',
+  DAILY: 'DAILY',
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY'
+} as const
+
+export type TaskRecurrence = (typeof TaskRecurrence)[keyof typeof TaskRecurrence]

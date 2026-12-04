@@ -489,6 +489,43 @@ export const investmentSchema = z.object({
   note: optionalText(300),
 });
 
+const TASK_PRIORITY_VALUES = ["LOW", "MEDIUM", "HIGH", "URGENT"] as const;
+const TASK_RECURRENCE_VALUES = ["NONE", "DAILY", "WEEKLY", "MONTHLY"] as const;
+
+export const taskSchema = z.object({
+  title: requiredText("عنوان تسک", 120),
+  description: optionalText(500),
+  kind: z.enum(["TASK", "GOAL"]).optional(),
+  priority: z.enum(TASK_PRIORITY_VALUES).optional(),
+  recurrence: z.enum(TASK_RECURRENCE_VALUES).optional(),
+  dueDate: optionalDate("تاریخ"),
+  dueTime: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value, ctx) => {
+      if (!value) return undefined;
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+        ctx.addIssue({ code: "custom", message: "ساعت معتبر نیست" });
+        return z.NEVER;
+      }
+      return value;
+    }),
+  reminderDays: z.coerce.number().int().min(0).max(30).optional(),
+  targetCount: z.coerce.number().int().min(1).max(366).optional(),
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, "رنگ معتبر نیست")
+    .optional(),
+  tags: z.array(z.string().trim().min(1).max(24)).max(6).optional(),
+});
+
+export const taskUpdateSchema = taskSchema.extend({
+  id: z.string().min(1),
+});
+
+export type TaskInput = z.infer<typeof taskSchema>;
+
 export const preferencesSchema = z.object({
   currency: z.enum(["TOMAN", "RIAL"]),
   hideBalance: z.boolean(),

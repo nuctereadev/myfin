@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { ListChecks, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getEntitlements } from "@/lib/plans";
+import { getEnabledFeatureKeys } from "@/lib/features";
 import { prisma } from "@/lib/db";
 import { formatJalaliLong } from "@/lib/format";
 import { currencyLabel } from "@/lib/currency";
@@ -20,6 +21,8 @@ export const metadata: Metadata = {
 export default async function SettingsPage() {
   const { user, preferences } = await requireUser();
   const { entitlements } = await getEntitlements(user.id, user.role);
+  const features = await getEnabledFeatureKeys(user.id);
+  const tasksEnabled = features.tasks === true;
   const settings = await prisma.userSettings.findUnique({
     where: { userId: user.id },
   });
@@ -38,6 +41,38 @@ export default async function SettingsPage() {
         title="تنظیمات"
         subtitle="پروفایل، نمایش مبالغ و اعلان‌های حساب"
       />
+
+      <Link
+        className="card flat"
+        href="/tasks"
+        style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}
+      >
+        <span
+          className="ic"
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: 12,
+            display: "grid",
+            placeItems: "center",
+            background: "color-mix(in srgb, var(--ok) 14%, transparent)",
+            color: "var(--ok)",
+          }}
+        >
+          <ListChecks size={18} />
+        </span>
+        <span style={{ flex: 1 }}>
+          <b style={{ display: "block" }}>تسک‌ها و یادآورها</b>
+          <small className="muted">
+            {tasksEnabled
+              ? "فعال است — کارهای روزانه، تکرارشونده و اهداف ماه را باز کنید."
+              : "غیرفعال است — برای فعال‌سازی وارد بخش تسک‌ها شوید."}
+          </small>
+        </span>
+        <span className={`pill ${tasksEnabled ? "g" : ""}`}>
+          {tasksEnabled ? "فعال" : "غیرفعال"}
+        </span>
+      </Link>
 
       {entitlements.plan === "PRO" ? (
         <Link

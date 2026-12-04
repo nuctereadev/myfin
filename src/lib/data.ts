@@ -12,7 +12,8 @@ import {
   type CategorySlice,
   type MonthSeriesPoint,
 } from "./finance";
-import { daysUntil, formatJalali, relativeDueLabel } from "./format";
+import { daysUntil, fa, formatJalali, relativeDueLabel } from "./format";
+import { isTaskDone } from "./task-defs";
 import { paymentStatus, type PaymentStatus } from "./payment-status";
 
 export { paymentStatus };
@@ -647,7 +648,8 @@ export async function getNotifications(userId: string): Promise<NotificationItem
   const current = currentMonthSlot(now);
   const previous = monthSlotOf(new Date(current.startsAt.getTime() - DAY * 2));
 
-  const [payments, goals, currentIncome, previousIncome, covered] = await Promise.all([
+  const [payments, goals, currentIncome, previousIncome, covered, tasks] =
+    await Promise.all([
     prisma.payment.findMany({
       where: { userId, paidAt: null, cancelledAt: null },
       orderBy: { dueDate: "asc" },
@@ -677,6 +679,12 @@ export async function getNotifications(userId: string): Promise<NotificationItem
     prisma.payment.count({
       where: { userId, paidAt: { not: null } },
     }),
+    prisma.task.findMany({
+      where: { userId, archivedAt: null, status: "OPEN", dueDate: { not: null } },
+      include: { completions: { select: { dateKey: true } } },
+      orderBy: { dueDate: "asc" },
+      take: 12,
+    }),
   ]);
 
   const items: NotificationItem[] = [];
@@ -697,6 +705,51 @@ export async function getNotifications(userId: string): Promise<NotificationItem
         icon: "CalendarClock",
         text: `${payment.title} ${relativeDueLabel(payment.dueDate, now)} سررسید می‌شود`,
         time: formatJalali(payment.dueDate),
+        tone: "info",
+      });
+    }
+  }
+
+  // Tasks module reminders: only when the user has enabled it (the layout
+  // suppresses `task-` items otherwise).
+  for (const task of tasks) {
+    if (!task.dueDate) continue;
+    const schedule = {
+      kind: task.kind,
+      recurrence: task.recurrence,
+      dueDate: task.dueDate,
+      status: task.status,
+      targetCount: task.targetCount,
+      completedAt: task.completedAt,
+    };
+    if (isTaskDone(schedule, task.completions, now)) continue;
+
+    const days = daysUntil(task.dueDate, now);
+    const lead = Math.max(1, task.reminderDays);
+    if (days < 0) {
+      // A recurring row only becomes "late" for one-shot work.
+      if (task.recurrence !== "NONE") continue;
+      items.push({
+        id: `task-late-${task.id}`,
+        icon: "ListChecks",
+        text: `«${task.title}» ${fa(Math.abs(days))} روز از موعد گذشته است`,
+        time: formatJalali(task.dueDate),
+        tone: "warn",
+      });
+    } else if (days === 0) {
+      items.push({
+        id: `task-today-${task.id}`,
+        icon: "ListChecks",
+        text: `«${task.title}» برای امروز است`,
+        time: "امروز",
+        tone: "info",
+      });
+    } else if (task.recurrence === "NONE" && days <= lead) {
+      items.push({
+        id: `task-soon-${task.id}`,
+        icon: "ListChecks",
+        text: `«${task.title}» ${relativeDueLabel(task.dueDate, now)} سررسید می‌شود`,
+        time: formatJalali(task.dueDate),
         tone: "info",
       });
     }

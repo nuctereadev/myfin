@@ -15,6 +15,7 @@ const NOTIFICATION_MODULE: Record<string, FeatureKey> = {
   "pay-late": "reminders",
   "pay-soon": "reminders",
   "goal-": "goals",
+  "task-": "tasks",
 };
 
 function notificationEnabled(

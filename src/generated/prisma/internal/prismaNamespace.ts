@@ -422,6 +422,8 @@ export const ModelName = {
   DebtPayment: 'DebtPayment',
   WalletReconciliation: 'WalletReconciliation',
   WalletDocumentSequence: 'WalletDocumentSequence',
+  Task: 'Task',
+  TaskCompletion: 'TaskCompletion',
   Investment: 'Investment'
 } as const
 
@@ -438,7 +440,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "userSettings" | "userFeature" | "transaction" | "payment" | "goal" | "budget" | "category" | "subscription" | "subscriptionEvent" | "platformSetting" | "goalContribution" | "budgetTransfer" | "auditLog" | "wallet" | "walletGroup" | "walletOpeningBalance" | "walletTransfer" | "debt" | "debtPayment" | "walletReconciliation" | "walletDocumentSequence" | "investment"
+    modelProps: "user" | "session" | "account" | "verification" | "userSettings" | "userFeature" | "transaction" | "payment" | "goal" | "budget" | "category" | "subscription" | "subscriptionEvent" | "platformSetting" | "goalContribution" | "budgetTransfer" | "auditLog" | "wallet" | "walletGroup" | "walletOpeningBalance" | "walletTransfer" | "debt" | "debtPayment" | "walletReconciliation" | "walletDocumentSequence" | "task" | "taskCompletion" | "investment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2292,6 +2294,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Task: {
+      payload: Prisma.$TaskPayload<ExtArgs>
+      fields: Prisma.TaskFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TaskFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TaskFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>
+        }
+        findFirst: {
+          args: Prisma.TaskFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TaskFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>
+        }
+        findMany: {
+          args: Prisma.TaskFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>[]
+        }
+        create: {
+          args: Prisma.TaskCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>
+        }
+        createMany: {
+          args: Prisma.TaskCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TaskCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>[]
+        }
+        delete: {
+          args: Prisma.TaskDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>
+        }
+        update: {
+          args: Prisma.TaskUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>
+        }
+        deleteMany: {
+          args: Prisma.TaskDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TaskUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TaskUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>[]
+        }
+        upsert: {
+          args: Prisma.TaskUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskPayload>
+        }
+        aggregate: {
+          args: Prisma.TaskAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTask>
+        }
+        groupBy: {
+          args: Prisma.TaskGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TaskGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TaskCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TaskCountAggregateOutputType> | number
+        }
+      }
+    }
+    TaskCompletion: {
+      payload: Prisma.$TaskCompletionPayload<ExtArgs>
+      fields: Prisma.TaskCompletionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TaskCompletionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TaskCompletionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>
+        }
+        findFirst: {
+          args: Prisma.TaskCompletionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TaskCompletionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>
+        }
+        findMany: {
+          args: Prisma.TaskCompletionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>[]
+        }
+        create: {
+          args: Prisma.TaskCompletionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>
+        }
+        createMany: {
+          args: Prisma.TaskCompletionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TaskCompletionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>[]
+        }
+        delete: {
+          args: Prisma.TaskCompletionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>
+        }
+        update: {
+          args: Prisma.TaskCompletionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>
+        }
+        deleteMany: {
+          args: Prisma.TaskCompletionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TaskCompletionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TaskCompletionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>[]
+        }
+        upsert: {
+          args: Prisma.TaskCompletionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>
+        }
+        aggregate: {
+          args: Prisma.TaskCompletionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTaskCompletion>
+        }
+        groupBy: {
+          args: Prisma.TaskCompletionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TaskCompletionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TaskCompletionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TaskCompletionCountAggregateOutputType> | number
+        }
+      }
+    }
     Investment: {
       payload: Prisma.$InvestmentPayload<ExtArgs>
       fields: Prisma.InvestmentFieldRefs
@@ -2824,6 +2974,42 @@ export const WalletDocumentSequenceScalarFieldEnum = {
 export type WalletDocumentSequenceScalarFieldEnum = (typeof WalletDocumentSequenceScalarFieldEnum)[keyof typeof WalletDocumentSequenceScalarFieldEnum]
 
 
+export const TaskScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  description: 'description',
+  kind: 'kind',
+  status: 'status',
+  priority: 'priority',
+  recurrence: 'recurrence',
+  dueDate: 'dueDate',
+  dueTime: 'dueTime',
+  reminderDays: 'reminderDays',
+  targetCount: 'targetCount',
+  color: 'color',
+  tags: 'tags',
+  completedAt: 'completedAt',
+  lastCompletedAt: 'lastCompletedAt',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
+
+
+export const TaskCompletionScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  userId: 'userId',
+  dateKey: 'dateKey',
+  completedAt: 'completedAt'
+} as const
+
+export type TaskCompletionScalarFieldEnum = (typeof TaskCompletionScalarFieldEnum)[keyof typeof TaskCompletionScalarFieldEnum]
+
+
 export const InvestmentScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -3231,6 +3417,62 @@ export type ListEnumAdjustmentReasonFieldRefInput<$PrismaModel> = FieldRefInputT
 
 
 /**
+ * Reference to a field of type 'TaskKind'
+ */
+export type EnumTaskKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaskKind'>
+    
+
+
+/**
+ * Reference to a field of type 'TaskKind[]'
+ */
+export type ListEnumTaskKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaskKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TaskStatus'
+ */
+export type EnumTaskStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaskStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TaskStatus[]'
+ */
+export type ListEnumTaskStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaskStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TaskPriority'
+ */
+export type EnumTaskPriorityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaskPriority'>
+    
+
+
+/**
+ * Reference to a field of type 'TaskPriority[]'
+ */
+export type ListEnumTaskPriorityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaskPriority[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TaskRecurrence'
+ */
+export type EnumTaskRecurrenceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaskRecurrence'>
+    
+
+
+/**
+ * Reference to a field of type 'TaskRecurrence[]'
+ */
+export type ListEnumTaskRecurrenceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaskRecurrence[]'>
+    
+
+
+/**
  * Reference to a field of type 'InvestmentKind'
  */
 export type EnumInvestmentKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvestmentKind'>
@@ -3433,6 +3675,8 @@ export type GlobalOmitConfig = {
   debtPayment?: Prisma.DebtPaymentOmit
   walletReconciliation?: Prisma.WalletReconciliationOmit
   walletDocumentSequence?: Prisma.WalletDocumentSequenceOmit
+  task?: Prisma.TaskOmit
+  taskCompletion?: Prisma.TaskCompletionOmit
   investment?: Prisma.InvestmentOmit
 }
 

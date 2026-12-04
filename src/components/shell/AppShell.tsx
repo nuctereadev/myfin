@@ -163,10 +163,13 @@ export function AppShell({
   const initial = user.name.trim().charAt(0) || "؟";
 
   // Feature Management only reshapes the Pro experience; Free stays untouched.
-  const visibleNav =
+  // Tasks are the exception: they are off for everyone until enabled from
+  // Settings → تسک‌ها و یادآورها, so both plans honor that one switch.
+  const visibleNav = (
     plan === "PRO" && features
       ? NAV_ITEMS.filter((item) => navItemEnabled(features, item.href))
-      : NAV_ITEMS;
+      : NAV_ITEMS
+  ).filter((item) => item.href !== "/tasks" || features?.tasks === true);
   const visibleProNav =
     plan === "PRO" && features
       ? PRO_NAV_ITEMS.filter((item) => navItemEnabled(features, item.href))

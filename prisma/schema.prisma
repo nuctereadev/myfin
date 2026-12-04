@@ -47,6 +47,8 @@ model User {
   reconciliations WalletReconciliation[]
   features        UserFeature[]
   documentSequences WalletDocumentSequence[]
+  tasks           Task[]
+  taskCompletions TaskCompletion[]
 
   role   Role          @default(USER)
   status AccountStatus @default(ACTIVE)
@@ -733,6 +735,89 @@ model WalletDocumentSequence {
 
   @@unique([userId, year])
   @@map("wallet_document_sequence")
+}
+
+// ---------------------------------------------------------------------------
+// Tasks & reminders (activatable module, disabled by default)
+// ---------------------------------------------------------------------------
+
+enum TaskKind {
+  TASK
+  GOAL
+}
+
+enum TaskStatus {
+  OPEN
+  DONE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskRecurrence {
+  NONE
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+/**
+ * A personal to-do / monthly goal. Recurring tasks never flip their status:
+ * each occurrence is recorded in `TaskCompletion` with a Jalali period key, so
+ * “done today” rolls over automatically without a cron job.
+ */
+model Task {
+  id          String     @id @default(cuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  kind        TaskKind   @default(TASK)
+  status      TaskStatus @default(OPEN)
+  priority    TaskPriority @default(MEDIUM)
+  recurrence  TaskRecurrence @default(NONE)
+  /** First/target date. For recurring rows this is the starting date. */
+  dueDate     DateTime?
+  /** Optional local time “HH:MM” used by browser reminders. */
+  dueTime     String?
+  /** How many days before `dueDate` the task should surface in reminders. */
+  reminderDays Int       @default(0)
+  /** Monthly goals can require N check-ins instead of a single completion. */
+  targetCount Int?
+  color       String?
+  tags        String[]   @default([])
+  completedAt DateTime?
+  lastCompletedAt DateTime?
+  archivedAt  DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  completions TaskCompletion[]
+
+  @@index([userId, status, dueDate])
+  @@index([userId, kind])
+  @@index([userId, archivedAt])
+  @@map("task")
+}
+
+/// One completed occurrence. `dateKey` is a Jalali key (day, week start or
+/// month) so daily/weekly/monthly rollover is derived, never scheduled.
+model TaskCompletion {
+  id          String   @id @default(cuid())
+  taskId      String
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dateKey     String
+  completedAt DateTime @default(now())
+
+  @@unique([taskId, dateKey])
+  @@index([userId, dateKey])
+  @@map("task_completion")
 }
 
 model Investment {

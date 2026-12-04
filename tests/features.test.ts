@@ -36,6 +36,7 @@ describe("feature management defaults", () => {
     expect(byKey.budgets.enabled).toBe(false);
     expect(byKey.recurring.enabled).toBe(false);
     expect(byKey.goals.enabled).toBe(false);
+    expect(byKey.tasks.enabled).toBe(false);
     expect(byKey.reminders.enabled).toBe(false);
     expect(byKey.documentArchive.enabled).toBe(false);
     expect(byKey.exports.enabled).toBe(false);
@@ -61,6 +62,7 @@ describe("feature management defaults", () => {
     expect(byKey.budgets.lockedByPlan).toBe(false);
     expect(byKey.goals.lockedByPlan).toBe(false);
     expect(byKey.recurring.lockedByPlan).toBe(false);
+    expect(byKey.tasks.lockedByPlan).toBe(false);
 
     // Pro users see nothing locked.
     const pro = buildFeatureStates(stored([]), "PRO");
@@ -97,7 +99,7 @@ describe("feature management defaults", () => {
     const states = buildFeatureStates(rows, "PRO");
     expect(states.every((s) => !s.enabled)).toBe(true);
     // The definitions still exist: re-enabling is always possible.
-    expect(FEATURES).toHaveLength(12);
+    expect(FEATURES).toHaveLength(13);
     expect(FEATURE_MAP.documents.href).toBe("/documents");
     // Locked state is derived from the plan, not from the toggle.
     expect(states.find((s) => s.key === "multiWallets")?.lockedByPlan).toBe(false);
@@ -147,6 +149,8 @@ describe("navigation gating", () => {
     expect(navItemEnabled(enabled, "/budgets")).toBe(false);
     expect(navItemEnabled(enabled, "/goals")).toBe(false);
     expect(navItemEnabled(enabled, "/payments")).toBe(false);
+    expect(navItemEnabled(enabled, "/tasks")).toBe(true);
+    expect(navItemEnabled({ tasks: false }, "/tasks")).toBe(false);
     expect(navItemEnabled(enabled, "/reports/pro")).toBe(false);
 
     // Untouched / unmapped items stay visible.
