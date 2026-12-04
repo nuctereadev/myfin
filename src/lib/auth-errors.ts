@@ -14,6 +14,19 @@ export function authErrorMessage(message?: string): string {
   if (text.includes("invalid email")) {
     return "ایمیل وارد شده معتبر نیست";
   }
+  if (
+    text.includes("invalid token") ||
+    text.includes("token expired") ||
+    text.includes("expired token")
+  ) {
+    return "لینک بازیابی منقضی شده یا قبلاً استفاده شده است؛ لینک تازه بگیرید";
+  }
+  if (text.includes("reset password isn't enabled")) {
+    return "بازیابی رمز عبور موقتاً در دسترس نیست";
+  }
+  if (text.includes("user not found")) {
+    return "حسابی با این مشخصات پیدا نشد";
+  }
   if (text.includes("rate limit")) {
     return "تلاش‌های بیش از حد؛ کمی بعد دوباره امتحان کنید";
   }

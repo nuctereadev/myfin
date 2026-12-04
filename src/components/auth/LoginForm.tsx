@@ -72,6 +72,10 @@ export function LoginForm() {
           />
         </Field>
 
+        <div className="auth-forgot">
+          <Link href="/forgot-password">رمز عبور را فراموش کرده‌ای؟</Link>
+        </div>
+
         {error ? (
           <div className="alert" role="alert">
             <AlertTriangle />

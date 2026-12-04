@@ -3,6 +3,12 @@ import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { nextCookies } from "better-auth/next-js";
 import { prisma } from "./db";
 import { applySignupTrial } from "./platform-settings";
+import { appLink } from "./app-url";
+import { sendEmail } from "./email";
+import { resetPasswordEmail } from "./email-templates";
+
+/** How long a reset link stays usable; must match the copy in the email. */
+const RESET_TOKEN_TTL_MINUTES = 60;
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -42,6 +48,39 @@ export const auth = betterAuth({
     autoSignIn: true,
     minPasswordLength: 8,
     maxPasswordLength: 128,
+    resetPasswordTokenExpiresIn: RESET_TOKEN_TTL_MINUTES * 60,
+    /** A reset means the old password may be compromised: drop every session. */
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, token }) => {
+      // The link points at our own page, which posts the raw token back to
+      // Better Auth. The token is single-use and expires with the TTL above.
+      const resetUrl = appLink(
+        `/reset-password?token=${encodeURIComponent(token)}`,
+      );
+      const content = resetPasswordEmail({
+        name: user.name,
+        resetUrl,
+        expiresInMinutes: RESET_TOKEN_TTL_MINUTES,
+      });
+
+      try {
+        await sendEmail({ to: user.email, ...content });
+      } catch (error) {
+        // Delivery problems are logged, never returned: the endpoint must not
+        // reveal whether an address exists in the database.
+        console.error("[email] password reset delivery failed", error);
+      }
+    },
+    onPasswordReset: async ({ user }) => {
+      await prisma.auditLog.create({
+        data: {
+          userId: user.id,
+          action: "PASSWORD_RESET",
+          targetType: "user",
+          targetId: user.id,
+        },
+      });
+    },
   },
   session: {
     expiresIn: 60 * 60 * 24 * 30,

@@ -2532,6 +2532,28 @@
     font-weight: 700;
   }
 
+  .auth-forgot {
+    text-align: end;
+    margin-top: -4px;
+    font-size: 12px;
+  }
+
+  .auth-forgot a {
+    color: var(--p);
+    font-weight: 600;
+  }
+
+  .hint-note {
+    margin: 14px 0 0;
+    font-size: 12px;
+    line-height: 1.9;
+    color: var(--m);
+  }
+
+  .auth-card .btn + .alt {
+    margin-top: 14px;
+  }
+
   .auth-mob {
     display: none;
   }
