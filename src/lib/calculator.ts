@@ -39,6 +39,19 @@ export function formatScaled(value: bigint, scale: number): string {
   return signed;
 }
 
+/** Groups the integer part of a decimal string with thousands separators for display. */
+export function formatDisplay(raw: string): string {
+  if (!raw) return "0";
+  const negative = raw.startsWith("-");
+  const body = negative ? raw.slice(1) : raw;
+  const dot = body.indexOf(".");
+  const intPart = dot === -1 ? body : body.slice(0, dot);
+  const fracPart = dot === -1 ? "" : body.slice(dot + 1);
+  const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const result = dot === -1 ? grouped : `${grouped}.${fracPart}`;
+  return (negative && result !== "0" ? "-" : "") + result;
+}
+
 function align(value: ScaledValue, scale: number): bigint {
   const factor = 10n ** BigInt(Math.max(0, scale - value.scale));
   return value.value * factor;

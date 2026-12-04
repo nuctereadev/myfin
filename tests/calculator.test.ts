@@ -6,6 +6,7 @@ import {
   calcMul,
   calcSub,
   clampPosition,
+  formatDisplay,
   formatScaled,
   parseDecimal,
   resolveRelease,
@@ -44,6 +45,17 @@ describe("floating calculator — decimal arithmetic", () => {
     expect(parseDecimal("12.34")).toEqual({ value: 1234n, scale: 2 });
     expect(formatScaled(1234n, 2)).toBe("12.34");
     expect(formatScaled(-1234n, 2)).toBe("-12.34");
+  });
+
+  it("groups the integer part with thousands separators for display", () => {
+    expect(formatDisplay("2000000")).toBe("2,000,000");
+    expect(formatDisplay("1234")).toBe("1,234");
+    expect(formatDisplay("12")).toBe("12");
+    expect(formatDisplay("0")).toBe("0");
+    expect(formatDisplay("0.5")).toBe("0.5");
+    expect(formatDisplay("1234.5678")).toBe("1,234.5678");
+    expect(formatDisplay("-1234")).toBe("-1,234");
+    expect(formatDisplay("0.")).toBe("0.");
   });
 });
 

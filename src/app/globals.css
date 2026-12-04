@@ -3791,7 +3791,7 @@ body.reduce-motion *::after {
 
 .fc-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 6px;
 }
 
@@ -3819,9 +3819,14 @@ body.reduce-motion *::after {
 }
 
 .fc-key.fc-eq {
+  grid-row: span 2;
   background: var(--p);
   color: #fff;
   border-color: var(--p);
+}
+
+.fc-key.fc-zero {
+  grid-column: span 2;
 }
 
 .fc-key.fc-fn {
@@ -3855,6 +3860,118 @@ body.reduce-motion *::after {
   right: 0;
   border-radius: 14px 0 0 14px;
   border-left: 1px solid var(--b);
+}
+
+.fc-tab-hint {
+  animation: fc-tab-pulse 1.3s ease-in-out infinite;
+}
+
+@keyframes fc-tab-pulse {
+  0%,
+  100% {
+    box-shadow: var(--sh);
+  }
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--p) 35%, transparent), var(--sh);
+  }
+}
+
+.fc-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--p);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  border-radius: 12px;
+  box-shadow: var(--sh);
+  animation: fc-hint-in 0.35s var(--ease) both;
+}
+
+.fc-hint-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  cursor: pointer;
+}
+
+.fc-hint-close:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.fc-hint-left,
+.fc-hint-right {
+  position: fixed;
+  z-index: 45;
+  max-width: 240px;
+}
+
+.fc-hint-left {
+  left: 30px;
+}
+
+.fc-hint-right {
+  right: 30px;
+}
+
+.fc-hint-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: 100%;
+}
+
+.fc-hint-left::before,
+.fc-hint-right::before,
+.fc-hint-panel::before {
+  content: "";
+  position: absolute;
+  border: 7px solid transparent;
+}
+
+.fc-hint-left::before {
+  right: 100%;
+  top: 16px;
+  border-right-color: var(--p);
+}
+
+.fc-hint-right::before {
+  left: 100%;
+  top: 16px;
+  border-left-color: var(--p);
+}
+
+.fc-hint-panel::before {
+  bottom: 100%;
+  left: 24px;
+  border-bottom-color: var(--p);
+}
+
+@keyframes fc-hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-hint,
+  .fc-tab-hint {
+    animation: none;
+  }
 }
 
 @media (max-width: 560px) {

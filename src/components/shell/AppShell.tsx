@@ -84,6 +84,10 @@ export function AppShell({
     edge: null,
     position: null,
   });
+  // Persisting must wait until the stored state has been applied; otherwise the
+  // save effect writes the pre-hydration default and — under React StrictMode's
+  // double effect invocation — that stale default gets re-read as the truth.
+  const [calcHydrated, setCalcHydrated] = useState(false);
   const [hideWalletBalance, setHideWalletBalance] = useState(preferences.hideBalance);
   const currency = preferences.currency;
 
@@ -95,19 +99,19 @@ export function AppShell({
         edge: stored.edge,
         position: stored.position,
       });
-      return;
-    }
-    // On wide screens the panel is useful out of the box; on phones it stays
-    // as a compact edge tab until the user asks for it.
-    if (window.innerWidth > 900) {
+    } else if (window.innerWidth > 900) {
+      // On wide screens the panel is useful out of the box; on phones it stays
+      // as a compact edge tab until the user asks for it.
       setFloatingCalc({ open: true, edge: null, position: null });
     }
+    setCalcHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
+    if (!calcHydrated) return;
     saveFloatingCalculatorState(floatingCalc);
-  }, [floatingCalc]);
+  }, [calcHydrated, floatingCalc]);
 
   useEffect(() => {
     setMenuOpen(false);
