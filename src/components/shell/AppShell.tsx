@@ -30,6 +30,7 @@ import { useToast } from "@/components/providers/ToastProvider";
 import { useModal } from "@/components/modals/ModalProvider";
 import { NamedIcon } from "@/components/ui/Icon";
 import { LogoMark } from "@/components/brand/Brand";
+import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 
 export interface ShellNotification {
   id: string;
@@ -498,6 +499,8 @@ export function AppShell({
           </Link>
         ))}
       </nav>
+
+      <InstallPrompt />
     </>
   );
 }
