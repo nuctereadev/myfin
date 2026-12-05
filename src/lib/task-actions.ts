@@ -159,7 +159,9 @@ export async function toggleTask(taskId: string): Promise<ActionResult<{ done: b
     }
     await prisma.task.update({
       where: { id: task.id },
-      data: { lastCompletedAt: new Date() },
+      data: {
+        lastCompletedAt: existing ? task.lastCompletedAt : new Date(),
+      },
     });
     revalidateTasks();
     return { ok: true, data: { done: !existing } };
@@ -177,7 +179,9 @@ export async function toggleTask(taskId: string): Promise<ActionResult<{ done: b
     }
     await prisma.task.update({
       where: { id: task.id },
-      data: { lastCompletedAt: new Date() },
+      data: {
+        lastCompletedAt: existing ? task.lastCompletedAt : new Date(),
+      },
     });
     revalidateTasks();
     return { ok: true, data: { done: !existing } };
@@ -207,4 +211,77 @@ export async function deleteTask(taskId: string): Promise<ActionResult> {
 
   revalidateTasks();
   return { ok: true };
+}
+
+/**
+ * Moves the due date to `days` from today (0 = today, 1 = tomorrow, 7 = next
+ * week). Used by the quick snooze buttons so an overdue task can be cleared
+ * without opening the full editor.
+ */
+export async function rescheduleTask(
+  taskId: string,
+  days: number,
+): Promise<ActionResult> {
+  const { user } = await requireUser();
+  if (!(await tasksEnabled(user.id))) return disabled();
+
+  const offset = Math.trunc(days);
+  if (!Number.isFinite(offset) || offset < 0 || offset > 365) {
+    return { ok: false, error: "زمان انتخابی معتبر نیست" };
+  }
+
+  const task = await prisma.task.findFirst({
+    where: { id: taskId, userId: user.id, archivedAt: null },
+    select: { id: true },
+  });
+  if (!task) return { ok: false, error: "تسک پیدا نشد" };
+
+  const base = normalizeToday(new Date());
+  await prisma.task.update({
+    where: { id: task.id },
+    data: { dueDate: new Date(base.getTime() + offset * 86_400_000) },
+  });
+
+  revalidateTasks();
+  return { ok: true };
+}
+
+/** Creates an independent copy of a task, without its completion history. */
+export async function duplicateTask(
+  taskId: string,
+): Promise<ActionResult<{ id: string }>> {
+  const { user } = await requireUser();
+  if (!(await tasksEnabled(user.id))) return disabled();
+
+  const task = await prisma.task.findFirst({
+    where: { id: taskId, userId: user.id, archivedAt: null },
+  });
+  if (!task) return { ok: false, error: "تسک پیدا نشد" };
+
+  const suffix = " (کپی)";
+  const title =
+    task.title.length + suffix.length > 120
+      ? `${task.title.slice(0, 120 - suffix.length).trimEnd()}${suffix}`
+      : `${task.title}${suffix}`;
+
+  const copy = await prisma.task.create({
+    data: {
+      userId: user.id,
+      title,
+      description: task.description,
+      kind: task.kind,
+      priority: task.priority,
+      recurrence: task.recurrence,
+      dueDate: task.dueDate,
+      dueTime: task.dueTime,
+      reminderDays: task.reminderDays,
+      targetCount: task.targetCount,
+      color: task.color,
+      tags: task.tags,
+    },
+    select: { id: true },
+  });
+
+  revalidateTasks();
+  return { ok: true, data: { id: copy.id } };
 }

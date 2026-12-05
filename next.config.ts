@@ -18,6 +18,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  devIndicators: false,
   serverExternalPackages: ["pg", "@prisma/client", "@prisma/adapter-pg"],
   async headers() {
     return [

@@ -36,6 +36,8 @@ export interface TaskDto {
   tags: string[];
   color: string | null;
   createdAt: string;
+  lastCompletedAt: string | null;
+  completionCount: number;
   bucket: TaskBucket;
   done: boolean;
   doneToday: boolean;
@@ -60,6 +62,7 @@ export interface TaskBoardData {
   stats: TaskStats;
   history: { key: string; label: number; count: number; isToday: boolean }[];
   todayKey: string;
+  todayISO: string;
   monthLabel: string;
 }
 
@@ -99,6 +102,8 @@ export async function getTaskBoard(
       completedAt: row.completedAt,
     };
     const completions = row.completions.map((c) => ({ dateKey: c.dateKey }));
+    const lastCompletedAt =
+      row.lastCompletedAt ?? row.completions[0]?.completedAt ?? null;
     return {
       id: row.id,
       title: row.title,
@@ -114,6 +119,8 @@ export async function getTaskBoard(
       tags: row.tags,
       color: row.color,
       createdAt: row.createdAt.toISOString(),
+      lastCompletedAt: lastCompletedAt ? lastCompletedAt.toISOString() : null,
+      completionCount: row.completions.length,
       bucket: taskBucket(schedule, completions, now),
       done: isTaskDone(schedule, completions, now),
       doneToday: taskDoneToday(schedule, completions, now),
@@ -168,6 +175,7 @@ export async function getTaskBoard(
     },
     history: taskHistory(allCompletions, now),
     todayKey: jalaliDayKey(normalizeToday(now)),
+    todayISO: normalizeToday(now).toISOString(),
     monthLabel: monthKey,
   };
 }
