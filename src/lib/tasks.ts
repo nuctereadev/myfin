@@ -116,7 +116,7 @@ export async function getTaskBoard(
       dueTime: row.dueTime,
       reminderDays: row.reminderDays,
       targetCount: row.targetCount,
-      tags: row.tags,
+      tags: row.tags ?? [],
       color: row.color,
       createdAt: row.createdAt.toISOString(),
       lastCompletedAt: lastCompletedAt ? lastCompletedAt.toISOString() : null,

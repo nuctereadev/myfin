@@ -296,7 +296,7 @@ export function TaskBoard({ data }: { data: TaskBoardData }) {
   const tagOptions = useMemo(() => {
     const map = new Map<string, number>();
     for (const task of data.tasks) {
-      for (const tag of task.tags) {
+      for (const tag of task.tags ?? []) {
         map.set(tag, (map.get(tag) ?? 0) + 1);
       }
     }
@@ -317,11 +317,11 @@ export function TaskBoard({ data }: { data: TaskBoardData }) {
       if (priorities.length > 0 && !priorities.includes(task.priority)) {
         return false;
       }
-      if (tags.length > 0 && !tags.some((tag) => task.tags.includes(tag))) {
+      if (tags.length > 0 && !tags.some((tag) => (task.tags ?? []).includes(tag))) {
         return false;
       }
       if (needle) {
-        const haystack = [task.title, task.description ?? "", ...task.tags]
+        const haystack = [task.title, task.description ?? "", ...(task.tags ?? [])]
           .join(" ")
           .toLowerCase();
         if (!haystack.includes(needle)) return false;
@@ -978,7 +978,8 @@ export function TaskBoard({ data }: { data: TaskBoardData }) {
               </header>
               <ul className="tk-list">
                 {group.tasks.map((task) => {
-                  const priority = TASK_PRIORITY_META[task.priority];
+                  const priority =
+                    TASK_PRIORITY_META[task.priority] ?? TASK_PRIORITY_META.MEDIUM;
                   const late = task.bucket === "overdue" && !task.done;
                   const goal = task.kind === "GOAL";
                   const checked = goal
@@ -1054,14 +1055,14 @@ export function TaskBoard({ data }: { data: TaskBoardData }) {
                               {fa(task.streak)}
                             </span>
                           ) : null}
-                          {task.tags.slice(0, 2).map((tag) => (
+                          {(task.tags ?? []).slice(0, 2).map((tag) => (
                             <span className="tk-mini" key={tag}>
                               #{tag}
                             </span>
                           ))}
-                          {task.tags.length > 2 ? (
+                          {(task.tags ?? []).length > 2 ? (
                             <span className="tk-mini">
-                              +{fa(task.tags.length - 2)}
+                              +{fa((task.tags ?? []).length - 2)}
                             </span>
                           ) : null}
                         </span>
@@ -1120,14 +1121,16 @@ export function TaskBoard({ data }: { data: TaskBoardData }) {
                 className="tk-color-dot"
                 style={{
                   background:
-                    detail.color ?? TASK_PRIORITY_META[detail.priority].color,
+                    detail.color ??
+                    (TASK_PRIORITY_META[detail.priority] ?? TASK_PRIORITY_META.MEDIUM)
+                      .color,
                 }}
               />
               <div className="tk-sheet-title">
                 <h3>{detail.title}</h3>
                 <div className="tk-sheet-pills">
-                  <span className={`pill ${TASK_PRIORITY_META[detail.priority].tone}`}>
-                    {TASK_PRIORITY_META[detail.priority].label}
+                  <span className={`pill ${(TASK_PRIORITY_META[detail.priority] ?? TASK_PRIORITY_META.MEDIUM).tone}`}>
+                    {(TASK_PRIORITY_META[detail.priority] ?? TASK_PRIORITY_META.MEDIUM).label}
                   </span>
                   {detail.kind === "GOAL" ? (
                     <span className="pill p">
@@ -1216,7 +1219,7 @@ export function TaskBoard({ data }: { data: TaskBoardData }) {
                 </div>
                 <div>
                   <dt>اولویت</dt>
-                  <dd>{TASK_PRIORITY_META[detail.priority].label}</dd>
+                  <dd>{(TASK_PRIORITY_META[detail.priority] ?? TASK_PRIORITY_META.MEDIUM).label}</dd>
                 </div>
               </dl>
 
