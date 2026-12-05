@@ -34,7 +34,8 @@ describe("feature management defaults", () => {
     expect(byKey.reconciliation.enabled).toBe(false);
     expect(byKey.analytics.enabled).toBe(false);
     expect(byKey.budgets.enabled).toBe(false);
-    expect(byKey.recurring.enabled).toBe(false);
+    // Payments (bills, installments, debts) stay on: they are everyday work.
+    expect(byKey.recurring.enabled).toBe(true);
     expect(byKey.goals.enabled).toBe(false);
     expect(byKey.tasks.enabled).toBe(false);
     expect(byKey.reminders.enabled).toBe(false);
@@ -97,7 +98,10 @@ describe("feature management defaults", () => {
       ["debts", false],
     ]);
     const states = buildFeatureStates(rows, "PRO");
-    expect(states.every((s) => !s.enabled)).toBe(true);
+    const byKey = index(states);
+    expect(byKey.multiWallets.enabled).toBe(false);
+    expect(byKey.documents.enabled).toBe(false);
+    expect(byKey.debts.enabled).toBe(false);
     // The definitions still exist: re-enabling is always possible.
     expect(FEATURES).toHaveLength(13);
     expect(FEATURE_MAP.documents.href).toBe("/documents");

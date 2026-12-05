@@ -122,12 +122,13 @@ export const FEATURES: FeatureDefinition[] = [
   },
   {
     key: "recurring",
-    title: "تراکنش‌های تکرارشونده",
-    description: "حقوق، اجاره، قبض و اشتراک‌ها با زمان‌بندی خودکار.",
+    title: "پرداخت‌ها و اقساط",
+    description:
+      "قبض، قسط و بدهی‌هایی که باید پرداخت شوند؛ با تسویه، پرداخت جزئی و تیک انجام‌شده.",
     icon: "CalendarClock",
     category: "planning",
     requiresPro: false,
-    defaultEnabled: false,
+    defaultEnabled: true,
     href: "/payments",
     notificationModule: "recurring",
   },
