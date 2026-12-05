@@ -94,10 +94,10 @@ export async function getTaskBoard(
 
   const tasks: TaskDto[] = rows.map((row) => {
     const schedule = {
-      kind: row.kind as TaskKind,
-      recurrence: row.recurrence as TaskRecurrence,
+      kind: (row.kind ?? "TASK") as TaskKind,
+      recurrence: (row.recurrence ?? "NONE") as TaskRecurrence,
       dueDate: row.dueDate,
-      status: row.status as TaskStatus,
+      status: (row.status ?? "OPEN") as TaskStatus,
       targetCount: row.targetCount,
       completedAt: row.completedAt,
     };
@@ -108,10 +108,10 @@ export async function getTaskBoard(
       id: row.id,
       title: row.title,
       description: row.description,
-      kind: row.kind as TaskKind,
-      status: row.status as TaskStatus,
-      priority: row.priority as TaskPriority,
-      recurrence: row.recurrence as TaskRecurrence,
+      kind: (row.kind ?? "TASK") as TaskKind,
+      status: (row.status ?? "OPEN") as TaskStatus,
+      priority: (row.priority ?? "MEDIUM") as TaskPriority,
+      recurrence: (row.recurrence ?? "NONE") as TaskRecurrence,
       dueDate: row.dueDate ? row.dueDate.toISOString() : null,
       dueTime: row.dueTime,
       reminderDays: row.reminderDays,
