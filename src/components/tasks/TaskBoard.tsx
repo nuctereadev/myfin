@@ -30,7 +30,6 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { useModal } from "@/components/modals/ModalProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import {
   createTask,
@@ -271,7 +270,6 @@ function groupTasks(tasks: TaskDto[], view: TaskView): TaskGroup[] {
 
 export function TaskBoard({ data }: { data: TaskBoardData }) {
   const { toast } = useToast();
-  const { open } = useModal();
   const [, startTransition] = useTransition();
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -518,13 +516,23 @@ export function TaskBoard({ data }: { data: TaskBoardData }) {
   }
 
   function remove(task: TaskDto) {
-    open({
-      kind: "delete",
-      data: {
-        title: "حذف تسک",
-        message: `تسک «${task.title}» و همه سوابق انجام آن حذف شود؟`,
-        run: () => deleteTask(task.id),
-      },
+    if (
+      !window.confirm(
+        `تسک «${task.title}» و همه سوابق انجام آن حذف شود؟`,
+      )
+    ) {
+      return;
+    }
+    setBusyId(task.id);
+    startTransition(async () => {
+      const result = await deleteTask(task.id);
+      if (result.ok) {
+        toast("تسک حذف شد");
+        setDetailId(null);
+      } else {
+        toast(result.error, "error");
+      }
+      setBusyId(null);
     });
   }
 
