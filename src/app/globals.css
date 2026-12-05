@@ -5510,6 +5510,10 @@ body.reduce-motion *::after {
   animation: tk-up 0.28s var(--ease);
 }
 
+.tk-sheet-form {
+  width: min(620px, 100%);
+}
+
 .tk-sheet-head {
   display: flex;
   align-items: flex-start;
