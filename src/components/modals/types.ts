@@ -1,4 +1,4 @@
-import type { ActionResult } from "@/lib/validations";
+﻿import type { ActionResult } from "@/lib/validations";
 
 export interface TransactionFormData {
   id: string;
@@ -12,7 +12,6 @@ export interface TransactionFormData {
   paymentSource?: string | null;
   walletId?: string | null;
   personName?: string | null;
-  bankCardId?: string | null;
   affectsCash?: boolean;
 }
 
@@ -112,15 +111,15 @@ export type ModalState =
   | { kind: "delete"; data: DeleteFormData };
 
 export const MODAL_TITLES: Record<ModalState["kind"], string> = {
-  transaction: "ثبت تراکنش",
-  payment: "ثبت پرداخت",
-  pay: "پرداخت قسط",
-  goal: "هدف مالی جدید",
-  fund: "ثبت پس‌انداز",
-  withdraw: "برداشت از هدف",
-  budget: "بودجه ماهانه",
-  transfer: "انتقال بین بودجه‌ها",
-  category: "دسته‌بندی سفارشی",
-  investment: "سرمایه‌گذاری جدید",
-  delete: "تأیید حذف",
+  transaction: "╪½╪¿╪¬ ╪¬╪▒╪º┌⌐┘å╪┤",
+  payment: "╪½╪¿╪¬ ┘╛╪▒╪»╪º╪«╪¬",
+  pay: "┘╛╪▒╪»╪º╪«╪¬ ┘é╪│╪╖",
+  goal: "┘ç╪»┘ü ┘à╪º┘ä█î ╪¼╪»█î╪»",
+  fund: "╪½╪¿╪¬ ┘╛╪│ΓÇî╪º┘å╪»╪º╪▓",
+  withdraw: "╪¿╪▒╪»╪º╪┤╪¬ ╪º╪▓ ┘ç╪»┘ü",
+  budget: "╪¿┘ê╪»╪¼┘ç ┘à╪º┘ç╪º┘å┘ç",
+  transfer: "╪º┘å╪¬┘é╪º┘ä ╪¿█î┘å ╪¿┘ê╪»╪¼┘çΓÇî┘ç╪º",
+  category: "╪»╪│╪¬┘çΓÇî╪¿┘å╪»█î ╪│┘ü╪º╪▒╪┤█î",
+  investment: "╪│╪▒┘à╪º█î┘çΓÇî┌»╪░╪º╪▒█î ╪¼╪»█î╪»",
+  delete: "╪¬╪ú█î█î╪» ╪¡╪░┘ü",
 };

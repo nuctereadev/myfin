@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+﻿import { describe, it, expect } from "vitest";
 import { transactionSchema } from "@/lib/validations";
 
 describe("Transaction BankCardId Schema Integration", () => {
@@ -16,6 +16,7 @@ describe("Transaction BankCardId Schema Integration", () => {
 
     const result = transactionSchema.safeParse(validData);
     expect(result.success).toBe(true);
+    if (!result.success) return;
     expect(result.data.bankCardId).toBeUndefined();
   });
 
@@ -34,6 +35,7 @@ describe("Transaction BankCardId Schema Integration", () => {
 
     const result = transactionSchema.safeParse(validData);
     expect(result.success).toBe(true);
+    if (!result.success) return;
     expect(result.data.bankCardId).toBe("card-123");
   });
 
@@ -52,6 +54,7 @@ describe("Transaction BankCardId Schema Integration", () => {
 
     const result = transactionSchema.safeParse(validData);
     expect(result.success).toBe(true);
+    if (!result.success) return;
     expect(result.data.bankCardId).toBeNull();
   });
 });

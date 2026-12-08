@@ -36,6 +36,8 @@ import {
   walletTransferUpdateSchema,
   type ActionResult,
 } from "@/lib/validations";
+import { bankAccountProfileSchema, bankCardSchema, bankCardUpdateSchema } from "@/lib/validations";
+export type { ActionResult };
 import { getWalletOverview } from "@/lib/pro-data";
 import type { Prisma } from "@/generated/prisma/client";
 
@@ -2152,6 +2154,180 @@ export async function verifyTransaction(input: unknown): Promise<ActionResult> {
     });
   });
 
+  revalidatePro();
+  return { ok: true };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Bank account profile (1:1 with a BANK/CREDIT_CARD wallet)                   */
+/* -------------------------------------------------------------------------- */
+
+async function assertBankWallet(userId: string, walletId: string) {
+  const wallet = await prisma.wallet.findFirst({
+    where: { id: walletId, userId, deletedAt: null },
+    select: { id: true, type: true },
+  });
+  if (!wallet) return { ok: false as const, error: failure("کیف پول پیدا نشد") };
+  if (wallet.type !== "BANK" && wallet.type !== "CREDIT_CARD") {
+    return { ok: false as const, error: failure("پروفایل بانکی فقط برای حساب بانکی یا کارت اعتباری مجاز است") };
+  }
+  return { ok: true as const, wallet };
+}
+
+export async function upsertBankAccountProfile(input: unknown): Promise<ActionResult> {
+  const context = await proContext("multipleWallets", "مدیریت حساب بانکی محدود به اشتراک حرفه‌ای است");
+  if (!context.ok) return context.error;
+  const parsed = bankAccountProfileSchema.safeParse(input);
+  if (!parsed.success) return invalid(fieldErrorsOf(parsed.error));
+  const data = parsed.data;
+  const owned = await assertBankWallet(context.user.id, data.walletId);
+  if (!owned.ok) return owned.error;
+
+  const profile = await prisma.bankAccountProfile.upsert({
+    where: { walletId: data.walletId },
+    create: {
+      userId: context.user.id,
+      walletId: data.walletId,
+      bankName: data.bankName,
+      accountHolderName: data.accountHolderName || null,
+      accountNumber: data.accountNumber || null,
+      iban: data.iban || null,
+      branchName: data.branchName || null,
+      accountType: data.accountType || null,
+      description: data.description || null,
+    },
+    update: {
+      bankName: data.bankName,
+      accountHolderName: data.accountHolderName || null,
+      accountNumber: data.accountNumber || null,
+      iban: data.iban || null,
+      branchName: data.branchName || null,
+      accountType: data.accountType || null,
+      description: data.description || null,
+    },
+    select: { id: true },
+  });
+  revalidatePro();
+  return { ok: true, data: { id: profile.id } };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Bank cards (belong to a wallet; no balance)                                 */
+/* -------------------------------------------------------------------------- */
+
+export async function createBankCard(input: unknown): Promise<ActionResult<{ id: string }>> {
+  const context = await proContext("multipleWallets", "مدیریت کارت بانکی محدود به اشتراک حرفه‌ای است");
+  if (!context.ok) return context.error as ActionResult<{ id: string }>;
+  const parsed = bankCardSchema.safeParse(input);
+  if (!parsed.success) return invalid(fieldErrorsOf(parsed.error)) as ActionResult<{ id: string }>;
+  const data = parsed.data;
+  const owned = await assertBankWallet(context.user.id, data.walletId);
+  if (!owned.ok) return owned.error as ActionResult<{ id: string }>;
+
+  const card = await prisma.$transaction(async (tx) => {
+    if (data.isDefault) {
+      await tx.bankCard.updateMany({ where: { userId: context.user.id, walletId: data.walletId, isDefault: true }, data: { isDefault: false } });
+    }
+    return tx.bankCard.create({
+      data: {
+        userId: context.user.id,
+        walletId: data.walletId,
+        title: data.title,
+        last4: data.last4,
+        cardHolderName: data.cardHolderName || null,
+        expiryMonth: data.expiryMonth ?? null,
+        expiryYear: data.expiryYear ?? null,
+        cardType: (data.cardType as any) ?? "DEBIT",
+        cardNetwork: data.cardNetwork || null,
+        color: data.color || null,
+        isDefault: data.isDefault ?? false,
+      },
+      select: { id: true },
+    });
+  });
+  revalidatePro();
+  return { ok: true, data: { id: card.id } };
+}
+
+export async function updateBankCard(input: unknown): Promise<ActionResult> {
+  const context = await proContext("multipleWallets", "مدیریت کارت بانکی محدود به اشتراک حرفه‌ای است");
+  if (!context.ok) return context.error;
+  const parsed = bankCardUpdateSchema.safeParse(input);
+  if (!parsed.success) return invalid(fieldErrorsOf(parsed.error));
+  const data = parsed.data;
+
+  const existing = await prisma.bankCard.findFirst({
+    where: { id: data.id, userId: context.user.id },
+    select: { id: true, walletId: true, isArchived: true },
+  });
+  if (!existing) return failure("کارت پیدا نشد");
+  const owned = await assertBankWallet(context.user.id, data.walletId);
+  if (!owned.ok) return owned.error;
+  if (existing.walletId !== data.walletId) return failure("انتقال کارت به کیف پول دیگر مجاز نیست");
+
+  await prisma.$transaction(async (tx) => {
+    if (data.isDefault && !existing.isArchived) {
+      await tx.bankCard.updateMany({ where: { userId: context.user.id, walletId: data.walletId, isDefault: true, NOT: { id: data.id } }, data: { isDefault: false } });
+    }
+    await tx.bankCard.update({
+      where: { id: data.id },
+      data: {
+        title: data.title,
+        last4: data.last4,
+        cardHolderName: data.cardHolderName || null,
+        expiryMonth: data.expiryMonth ?? null,
+        expiryYear: data.expiryYear ?? null,
+        cardType: (data.cardType as any) ?? "DEBIT",
+        cardNetwork: data.cardNetwork || null,
+        color: data.color || null,
+        isDefault: existing.isArchived ? false : (data.isDefault ?? false),
+      },
+    });
+  });
+  revalidatePro();
+  return { ok: true };
+}
+
+export async function archiveBankCard(id: string): Promise<ActionResult> {
+  const context = await proContext("multipleWallets", "مدیریت کارت بانکی محدود به اشتراک حرفه‌ای است");
+  if (!context.ok) return context.error;
+  const card = await prisma.bankCard.findFirst({ where: { id, userId: context.user.id }, select: { id: true } });
+  if (!card) return failure("کارت پیدا نشد");
+  await prisma.bankCard.update({ where: { id }, data: { isArchived: true, archivedAt: new Date(), isDefault: false } });
+  revalidatePro();
+  return { ok: true };
+}
+
+export async function restoreBankCard(id: string): Promise<ActionResult> {
+  const context = await proContext("multipleWallets", "مدیریت کارت بانکی محدود به اشتراک حرفه‌ای است");
+  if (!context.ok) return context.error;
+  const card = await prisma.bankCard.findFirst({ where: { id, userId: context.user.id }, select: { id: true } });
+  if (!card) return failure("کارت پیدا نشد");
+  await prisma.bankCard.update({ where: { id }, data: { isArchived: false, archivedAt: null } });
+  revalidatePro();
+  return { ok: true };
+}
+
+export async function setDefaultBankCard(id: string): Promise<ActionResult> {
+  const context = await proContext("multipleWallets", "مدیریت کارت بانکی محدود به اشتراک حرفه‌ای است");
+  if (!context.ok) return context.error;
+  const card = await prisma.bankCard.findFirst({ where: { id, userId: context.user.id }, select: { id: true, walletId: true, isArchived: true } });
+  if (!card) return failure("کارت پیدا نشد");
+  if (card.isArchived) return failure("کارت بایگانی‌شده را نمی‌توان پیش‌فرض کرد");
+  await prisma.$transaction(async (tx) => {
+    await tx.bankCard.updateMany({ where: { userId: context.user.id, walletId: card.walletId, isDefault: true }, data: { isDefault: false } });
+    await tx.bankCard.update({ where: { id }, data: { isDefault: true } });
+  });
+  revalidatePro();
+  return { ok: true };
+}
+
+export async function removeDefaultBankCard(id: string): Promise<ActionResult> {
+  const context = await proContext("multipleWallets", "مدیریت کارت بانکی محدود به اشتراک حرفه‌ای است");
+  if (!context.ok) return context.error;
+  const card = await prisma.bankCard.findFirst({ where: { id, userId: context.user.id }, select: { id: true } });
+  if (!card) return failure("کارت پیدا نشد");
+  await prisma.bankCard.update({ where: { id }, data: { isDefault: false } });
   revalidatePro();
   return { ok: true };
 }

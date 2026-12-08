@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { requireUser } from "@/lib/session";
 import { getEntitlements } from "@/lib/plans";
 import { getWalletOverview } from "@/lib/pro-data";
@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { WalletsPageShell } from "@/components/pro/WalletsPageShell";
 
 export const metadata: Metadata = {
-  title: "کیف پول‌ها",
+  title: "┌⌐█î┘ü ┘╛┘ê┘äΓÇî┘ç╪º",
 };
 
 export default async function WalletsPage() {

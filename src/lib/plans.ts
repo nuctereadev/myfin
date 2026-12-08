@@ -24,6 +24,8 @@ export interface Entitlements {
   receivables: boolean;
   thirdPartyPurchases: boolean;
   multipleWallets: boolean;
+  bankAccounts: boolean;
+  bankCards: boolean;
   reconciliation: boolean;
   netWorth: boolean;
   advancedAnalytics: boolean;
@@ -55,6 +57,8 @@ export const PLAN_ENTITLEMENTS: Record<PlanName, Entitlements> = {
     receivables: false,
     thirdPartyPurchases: false,
     multipleWallets: false,
+    bankAccounts: false,
+    bankCards: false,
     reconciliation: false,
     netWorth: false,
     advancedAnalytics: false,
@@ -80,6 +84,8 @@ export const PLAN_ENTITLEMENTS: Record<PlanName, Entitlements> = {
     receivables: true,
     thirdPartyPurchases: true,
     multipleWallets: true,
+    bankAccounts: true,
+    bankCards: true,
     reconciliation: true,
     netWorth: true,
     advancedAnalytics: true,
