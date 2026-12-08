@@ -1,9 +1,14 @@
 ﻿-- Additive: bank account profiles + bank cards + optional transaction bankCardId.
 -- Wallet remains canonical balance container. No data rewrite.
+-- Made idempotent so a previously failed deploy can be safely recovered.
 
-CREATE TYPE "BankCardType" AS ENUM ('DEBIT', 'CREDIT', 'PREPAID', 'OTHER');
+DO $$ BEGIN
+  CREATE TYPE "BankCardType" AS ENUM ('DEBIT', 'CREDIT', 'PREPAID', 'OTHER');
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;
 
-CREATE TABLE "bank_account_profile" (
+CREATE TABLE IF NOT EXISTS "bank_account_profile" (
   "id" TEXT NOT NULL,
   "userId" TEXT NOT NULL,
   "walletId" TEXT NOT NULL,
@@ -19,7 +24,7 @@ CREATE TABLE "bank_account_profile" (
   CONSTRAINT "bank_account_profile_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "bank_card" (
+CREATE TABLE IF NOT EXISTS "bank_card" (
   "id" TEXT NOT NULL,
   "userId" TEXT NOT NULL,
   "walletId" TEXT NOT NULL,
@@ -39,20 +44,30 @@ CREATE TABLE "bank_card" (
   CONSTRAINT "bank_card_pkey" PRIMARY KEY ("id")
 );
 
-ALTER TABLE "transaction" ADD COLUMN "bankCardId" TEXT;
+ALTER TABLE "transaction" ADD COLUMN IF NOT EXISTS "bankCardId" TEXT;
 
-CREATE UNIQUE INDEX "bank_account_profile_walletId_key" ON "bank_account_profile"("walletId");
-CREATE INDEX "bank_account_profile_userId_idx" ON "bank_account_profile"("userId");
-CREATE INDEX "bank_card_userId_idx" ON "bank_card"("userId");
-CREATE INDEX "bank_card_walletId_isArchived_idx" ON "bank_card"("walletId", "isArchived");
-CREATE INDEX "bank_card_walletId_isDefault_idx" ON "bank_card"("walletId", "isDefault");
-CREATE INDEX "transaction_userId_bankCardId_idx" ON "transaction"("userId", "bankCardId");
+CREATE UNIQUE INDEX IF NOT EXISTS "bank_account_profile_walletId_key" ON "bank_account_profile"("walletId");
+CREATE INDEX IF NOT EXISTS "bank_account_profile_userId_idx" ON "bank_account_profile"("userId");
+CREATE INDEX IF NOT EXISTS "bank_card_userId_idx" ON "bank_card"("userId");
+CREATE INDEX IF NOT EXISTS "bank_card_walletId_isArchived_idx" ON "bank_card"("walletId", "isArchived");
+CREATE INDEX IF NOT EXISTS "bank_card_walletId_isDefault_idx" ON "bank_card"("walletId", "isDefault");
+CREATE INDEX IF NOT EXISTS "transaction_userId_bankCardId_idx" ON "transaction"("userId", "bankCardId");
 
-ALTER TABLE "bank_account_profile" ADD CONSTRAINT "bank_account_profile_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "bank_account_profile" ADD CONSTRAINT "bank_account_profile_walletId_fkey" FOREIGN KEY ("walletId") REFERENCES "wallet"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "bank_card" ADD CONSTRAINT "bank_card_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "bank_card" ADD CONSTRAINT "bank_card_walletId_fkey" FOREIGN KEY ("walletId") REFERENCES "wallet"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "transaction" ADD CONSTRAINT "transaction_bankCardId_fkey" FOREIGN KEY ("bankCardId") REFERENCES "bank_card"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+DO $$ BEGIN
+  ALTER TABLE "bank_account_profile" ADD CONSTRAINT "bank_account_profile_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+DO $$ BEGIN
+  ALTER TABLE "bank_account_profile" ADD CONSTRAINT "bank_account_profile_walletId_fkey" FOREIGN KEY ("walletId") REFERENCES "wallet"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+DO $$ BEGIN
+  ALTER TABLE "bank_card" ADD CONSTRAINT "bank_card_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+DO $$ BEGIN
+  ALTER TABLE "bank_card" ADD CONSTRAINT "bank_card_walletId_fkey" FOREIGN KEY ("walletId") REFERENCES "wallet"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+DO $$ BEGIN
+  ALTER TABLE "transaction" ADD CONSTRAINT "transaction_bankCardId_fkey" FOREIGN KEY ("bankCardId") REFERENCES "bank_card"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
 
 -- At most one active default card per wallet (server also enforces transactionally).
-CREATE UNIQUE INDEX "bank_card_one_active_default_per_wallet" ON "bank_card"("walletId") WHERE "isDefault" = true AND "isArchived" = false;
+CREATE UNIQUE INDEX IF NOT EXISTS "bank_card_one_active_default_per_wallet" ON "bank_card"("walletId") WHERE "isDefault" = true AND "isArchived" = false;

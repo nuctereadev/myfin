@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+﻿import { spawnSync } from "node:child_process";
 
 /**
  * Applies pending Prisma migrations during a deployment build.
@@ -12,12 +12,35 @@ import { spawnSync } from "node:child_process";
 const databaseUrl = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
 const isDeployment = Boolean(process.env.VERCEL || process.env.CI);
 
+// Additive migrations that are safe to mark rolled-back and re-apply because
+// their SQL is written to be idempotent. This recovers from a previously failed
+// deploy (Prisma P3009) without manual DB intervention.
+const RECOVERABLE_FAILED_MIGRATIONS = new Set([
+  "20261208170000_bank_accounts_cards",
+]);
+
 function describeHost(url) {
   try {
     return new URL(url).hostname;
   } catch {
     return "unknown-host";
   }
+}
+
+function run(args) {
+  return spawnSync("pnpm", ["exec", "prisma", ...args], {
+    stdio: "inherit",
+    shell: true,
+    env: process.env,
+  });
+}
+
+function runCapture(args) {
+  return spawnSync("pnpm", ["exec", "prisma", ...args], {
+    encoding: "utf8",
+    shell: true,
+    env: process.env,
+  });
 }
 
 if (!databaseUrl) {
@@ -35,11 +58,30 @@ if (!databaseUrl) {
 
 console.log(`[db] Applying migrations against ${describeHost(databaseUrl)}`);
 
-const result = spawnSync("pnpm", ["exec", "prisma", "migrate", "deploy"], {
-  stdio: "inherit",
-  shell: true,
-  env: process.env,
-});
+let result = run(["migrate", "deploy"]);
+
+if (result.status !== 0) {
+  // Attempt safe recovery for a known failed additive migration (P3009).
+  const status = runCapture(["migrate", "status"]);
+  const output = `${status.stdout ?? ""}\n${status.stderr ?? ""}`;
+  const failed = [...RECOVERABLE_FAILED_MIGRATIONS].filter((name) =>
+    output.includes(name) && /failed/i.test(output),
+  );
+
+  if (failed.length > 0) {
+    console.warn(
+      `[db] Detected failed recoverable migration(s): ${failed.join(", ")}. Marking rolled back and retrying deploy...`,
+    );
+    for (const name of failed) {
+      const resolved = run(["migrate", "resolve", "--rolled-back", name]);
+      if (resolved.status !== 0) {
+        console.error(`[db] Failed to resolve migration ${name}.`);
+        process.exit(resolved.status ?? 1);
+      }
+    }
+    result = run(["migrate", "deploy"]);
+  }
+}
 
 if (result.error) {
   console.error("[db] Failed to start `prisma migrate deploy`:", result.error.message);
