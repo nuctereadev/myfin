@@ -518,6 +518,50 @@ export type EnumWalletTypeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumWalletTypeFilter<$PrismaModel>
 }
 
+export type IntNullableFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
+}
+
+export type EnumBankCardTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.BankCardType | Prisma.EnumBankCardTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.BankCardType[] | Prisma.ListEnumBankCardTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BankCardType[] | Prisma.ListEnumBankCardTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBankCardTypeFilter<$PrismaModel> | $Enums.BankCardType
+}
+
+export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+  _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
+}
+
+export type EnumBankCardTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BankCardType | Prisma.EnumBankCardTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.BankCardType[] | Prisma.ListEnumBankCardTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BankCardType[] | Prisma.ListEnumBankCardTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBankCardTypeWithAggregatesFilter<$PrismaModel> | $Enums.BankCardType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBankCardTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBankCardTypeFilter<$PrismaModel>
+}
+
 export type EnumDebtTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.DebtType | Prisma.EnumDebtTypeFieldRefInput<$PrismaModel>
   in?: $Enums.DebtType[] | Prisma.ListEnumDebtTypeFieldRefInput<$PrismaModel>
@@ -631,17 +675,6 @@ export type EnumTaskRecurrenceFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumTaskRecurrenceFilter<$PrismaModel> | $Enums.TaskRecurrence
 }
 
-export type IntNullableFilter<$PrismaModel = never> = {
-  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
-  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
-  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
-  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
-}
-
 export type EnumTaskKindWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.TaskKind | Prisma.EnumTaskKindFieldRefInput<$PrismaModel>
   in?: $Enums.TaskKind[] | Prisma.ListEnumTaskKindFieldRefInput<$PrismaModel>
@@ -680,22 +713,6 @@ export type EnumTaskRecurrenceWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTaskRecurrenceFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTaskRecurrenceFilter<$PrismaModel>
-}
-
-export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
-  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
-  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
-  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
-  _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
 }
 
 export type EnumInvestmentKindFilter<$PrismaModel = never> = {
@@ -1216,6 +1233,39 @@ export type NestedEnumWalletTypeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumWalletTypeFilter<$PrismaModel>
 }
 
+export type NestedEnumBankCardTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.BankCardType | Prisma.EnumBankCardTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.BankCardType[] | Prisma.ListEnumBankCardTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BankCardType[] | Prisma.ListEnumBankCardTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBankCardTypeFilter<$PrismaModel> | $Enums.BankCardType
+}
+
+export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+  _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumBankCardTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BankCardType | Prisma.EnumBankCardTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.BankCardType[] | Prisma.ListEnumBankCardTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BankCardType[] | Prisma.ListEnumBankCardTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBankCardTypeWithAggregatesFilter<$PrismaModel> | $Enums.BankCardType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBankCardTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBankCardTypeFilter<$PrismaModel>
+}
+
 export type NestedEnumDebtTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.DebtType | Prisma.EnumDebtTypeFieldRefInput<$PrismaModel>
   in?: $Enums.DebtType[] | Prisma.ListEnumDebtTypeFieldRefInput<$PrismaModel>
@@ -1367,22 +1417,6 @@ export type NestedEnumTaskRecurrenceWithAggregatesFilter<$PrismaModel = never> =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTaskRecurrenceFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTaskRecurrenceFilter<$PrismaModel>
-}
-
-export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
-  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
-  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
-  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
-  _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumInvestmentKindFilter<$PrismaModel = never> = {

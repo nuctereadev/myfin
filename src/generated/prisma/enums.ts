@@ -206,6 +206,16 @@ export const AdjustmentReason = {
 export type AdjustmentReason = (typeof AdjustmentReason)[keyof typeof AdjustmentReason]
 
 
+export const BankCardType = {
+  DEBIT: 'DEBIT',
+  CREDIT: 'CREDIT',
+  PREPAID: 'PREPAID',
+  OTHER: 'OTHER'
+} as const
+
+export type BankCardType = (typeof BankCardType)[keyof typeof BankCardType]
+
+
 export const TaskKind = {
   TASK: 'TASK',
   GOAL: 'GOAL'

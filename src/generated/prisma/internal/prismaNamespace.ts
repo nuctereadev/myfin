@@ -415,6 +415,8 @@ export const ModelName = {
   BudgetTransfer: 'BudgetTransfer',
   AuditLog: 'AuditLog',
   Wallet: 'Wallet',
+  BankAccountProfile: 'BankAccountProfile',
+  BankCard: 'BankCard',
   WalletGroup: 'WalletGroup',
   WalletOpeningBalance: 'WalletOpeningBalance',
   WalletTransfer: 'WalletTransfer',
@@ -440,7 +442,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "userSettings" | "userFeature" | "transaction" | "payment" | "goal" | "budget" | "category" | "subscription" | "subscriptionEvent" | "platformSetting" | "goalContribution" | "budgetTransfer" | "auditLog" | "wallet" | "walletGroup" | "walletOpeningBalance" | "walletTransfer" | "debt" | "debtPayment" | "walletReconciliation" | "walletDocumentSequence" | "task" | "taskCompletion" | "investment"
+    modelProps: "user" | "session" | "account" | "verification" | "userSettings" | "userFeature" | "transaction" | "payment" | "goal" | "budget" | "category" | "subscription" | "subscriptionEvent" | "platformSetting" | "goalContribution" | "budgetTransfer" | "auditLog" | "wallet" | "bankAccountProfile" | "bankCard" | "walletGroup" | "walletOpeningBalance" | "walletTransfer" | "debt" | "debtPayment" | "walletReconciliation" | "walletDocumentSequence" | "task" | "taskCompletion" | "investment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1776,6 +1778,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    BankAccountProfile: {
+      payload: Prisma.$BankAccountProfilePayload<ExtArgs>
+      fields: Prisma.BankAccountProfileFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BankAccountProfileFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankAccountProfilePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BankAccountProfileFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankAccountProfilePayload>
+        }
+        findFirst: {
+          args: Prisma.BankAccountProfileFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankAccountProfilePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BankAccountProfileFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankAccountProfilePayload>
+        }
+        findMany: {
+          args: Prisma.BankAccountProfileFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankAccountProfilePayload>[]
+        }
+        create: {
+          args: Prisma.BankAccountProfileCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankAccountProfilePayload>
+        }
+        createMany: {
+          args: Prisma.BankAccountProfileCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BankAccountProfileCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankAccountProfilePayload>[]
+        }
+        delete: {
+          args: Prisma.BankAccountProfileDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankAccountProfilePayload>
+        }
+        update: {
+          args: Prisma.BankAccountProfileUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankAccountProfilePayload>
+        }
+        deleteMany: {
+          args: Prisma.BankAccountProfileDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BankAccountProfileUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BankAccountProfileUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankAccountProfilePayload>[]
+        }
+        upsert: {
+          args: Prisma.BankAccountProfileUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankAccountProfilePayload>
+        }
+        aggregate: {
+          args: Prisma.BankAccountProfileAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBankAccountProfile>
+        }
+        groupBy: {
+          args: Prisma.BankAccountProfileGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BankAccountProfileGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BankAccountProfileCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BankAccountProfileCountAggregateOutputType> | number
+        }
+      }
+    }
+    BankCard: {
+      payload: Prisma.$BankCardPayload<ExtArgs>
+      fields: Prisma.BankCardFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BankCardFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankCardPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BankCardFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankCardPayload>
+        }
+        findFirst: {
+          args: Prisma.BankCardFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankCardPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BankCardFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankCardPayload>
+        }
+        findMany: {
+          args: Prisma.BankCardFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankCardPayload>[]
+        }
+        create: {
+          args: Prisma.BankCardCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankCardPayload>
+        }
+        createMany: {
+          args: Prisma.BankCardCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BankCardCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankCardPayload>[]
+        }
+        delete: {
+          args: Prisma.BankCardDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankCardPayload>
+        }
+        update: {
+          args: Prisma.BankCardUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankCardPayload>
+        }
+        deleteMany: {
+          args: Prisma.BankCardDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BankCardUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BankCardUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankCardPayload>[]
+        }
+        upsert: {
+          args: Prisma.BankCardUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankCardPayload>
+        }
+        aggregate: {
+          args: Prisma.BankCardAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBankCard>
+        }
+        groupBy: {
+          args: Prisma.BankCardGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BankCardGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BankCardCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BankCardCountAggregateOutputType> | number
+        }
+      }
+    }
     WalletGroup: {
       payload: Prisma.$WalletGroupPayload<ExtArgs>
       fields: Prisma.WalletGroupFieldRefs
@@ -2659,6 +2809,7 @@ export const TransactionScalarFieldEnum = {
   budgetId: 'budgetId',
   paymentSource: 'paymentSource',
   walletId: 'walletId',
+  bankCardId: 'bankCardId',
   linkedDebtId: 'linkedDebtId',
   affectsCash: 'affectsCash',
   affectsReports: 'affectsReports',
@@ -2854,6 +3005,46 @@ export const WalletScalarFieldEnum = {
 } as const
 
 export type WalletScalarFieldEnum = (typeof WalletScalarFieldEnum)[keyof typeof WalletScalarFieldEnum]
+
+
+export const BankAccountProfileScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  walletId: 'walletId',
+  bankName: 'bankName',
+  accountHolderName: 'accountHolderName',
+  accountNumber: 'accountNumber',
+  iban: 'iban',
+  branchName: 'branchName',
+  accountType: 'accountType',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BankAccountProfileScalarFieldEnum = (typeof BankAccountProfileScalarFieldEnum)[keyof typeof BankAccountProfileScalarFieldEnum]
+
+
+export const BankCardScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  walletId: 'walletId',
+  title: 'title',
+  last4: 'last4',
+  cardHolderName: 'cardHolderName',
+  expiryMonth: 'expiryMonth',
+  expiryYear: 'expiryYear',
+  cardType: 'cardType',
+  cardNetwork: 'cardNetwork',
+  color: 'color',
+  isDefault: 'isDefault',
+  isArchived: 'isArchived',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BankCardScalarFieldEnum = (typeof BankCardScalarFieldEnum)[keyof typeof BankCardScalarFieldEnum]
 
 
 export const WalletGroupScalarFieldEnum = {
@@ -3347,6 +3538,20 @@ export type ListEnumWalletTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$P
 
 
 /**
+ * Reference to a field of type 'BankCardType'
+ */
+export type EnumBankCardTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BankCardType'>
+    
+
+
+/**
+ * Reference to a field of type 'BankCardType[]'
+ */
+export type ListEnumBankCardTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BankCardType[]'>
+    
+
+
+/**
  * Reference to a field of type 'DebtType'
  */
 export type EnumDebtTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DebtType'>
@@ -3668,6 +3873,8 @@ export type GlobalOmitConfig = {
   budgetTransfer?: Prisma.BudgetTransferOmit
   auditLog?: Prisma.AuditLogOmit
   wallet?: Prisma.WalletOmit
+  bankAccountProfile?: Prisma.BankAccountProfileOmit
+  bankCard?: Prisma.BankCardOmit
   walletGroup?: Prisma.WalletGroupOmit
   walletOpeningBalance?: Prisma.WalletOpeningBalanceOmit
   walletTransfer?: Prisma.WalletTransferOmit

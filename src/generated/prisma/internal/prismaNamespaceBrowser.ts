@@ -69,6 +69,8 @@ export const ModelName = {
   BudgetTransfer: 'BudgetTransfer',
   AuditLog: 'AuditLog',
   Wallet: 'Wallet',
+  BankAccountProfile: 'BankAccountProfile',
+  BankCard: 'BankCard',
   WalletGroup: 'WalletGroup',
   WalletOpeningBalance: 'WalletOpeningBalance',
   WalletTransfer: 'WalletTransfer',
@@ -201,6 +203,7 @@ export const TransactionScalarFieldEnum = {
   budgetId: 'budgetId',
   paymentSource: 'paymentSource',
   walletId: 'walletId',
+  bankCardId: 'bankCardId',
   linkedDebtId: 'linkedDebtId',
   affectsCash: 'affectsCash',
   affectsReports: 'affectsReports',
@@ -396,6 +399,46 @@ export const WalletScalarFieldEnum = {
 } as const
 
 export type WalletScalarFieldEnum = (typeof WalletScalarFieldEnum)[keyof typeof WalletScalarFieldEnum]
+
+
+export const BankAccountProfileScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  walletId: 'walletId',
+  bankName: 'bankName',
+  accountHolderName: 'accountHolderName',
+  accountNumber: 'accountNumber',
+  iban: 'iban',
+  branchName: 'branchName',
+  accountType: 'accountType',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BankAccountProfileScalarFieldEnum = (typeof BankAccountProfileScalarFieldEnum)[keyof typeof BankAccountProfileScalarFieldEnum]
+
+
+export const BankCardScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  walletId: 'walletId',
+  title: 'title',
+  last4: 'last4',
+  cardHolderName: 'cardHolderName',
+  expiryMonth: 'expiryMonth',
+  expiryYear: 'expiryYear',
+  cardType: 'cardType',
+  cardNetwork: 'cardNetwork',
+  color: 'color',
+  isDefault: 'isDefault',
+  isArchived: 'isArchived',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BankCardScalarFieldEnum = (typeof BankCardScalarFieldEnum)[keyof typeof BankCardScalarFieldEnum]
 
 
 export const WalletGroupScalarFieldEnum = {

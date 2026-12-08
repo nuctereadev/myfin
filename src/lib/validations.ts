@@ -144,6 +144,7 @@ export const transactionSchema = z.object({
   kind: z.enum(TRANSACTION_KINDS).optional(),
   paymentSource: z.enum(PAYMENT_SOURCES).optional(),
   walletId: optionalText(40),
+  bankCardId: optionalText(40),
   personName: optionalText(80),
   createDebt: z.boolean().optional(),
 });
@@ -543,6 +544,41 @@ export const themePreferenceSchema = z.object({
 export const profileSchema = z.object({
   name: requiredText("نام", 60),
 });
+
+
+
+const ibanValue = z
+  .string()
+  .trim()
+  .max(34)
+  .optional()
+  .transform((v) => (v ? v.replace(/\s+/g, "").toUpperCase() : undefined))
+  .refine((v) => !v || /^[A-Z]{2}[0-9A-Z]{2,32}$/.test(v), "شماره شبا معتبر نیست");
+
+export const bankAccountProfileSchema = z.object({
+  walletId: z.string().min(1),
+  bankName: requiredText("نام بانک", 60),
+  accountHolderName: optionalText(80),
+  accountNumber: optionalText(40),
+  iban: ibanValue,
+  branchName: optionalText(60),
+  accountType: optionalText(40),
+  description: optionalText(300),
+});
+
+export const bankCardSchema = z.object({
+  walletId: z.string().min(1),
+  title: requiredText("نام کارت", 60),
+  last4: z.string().trim().regex(/^\d{4}$/, "چهار رقم آخر کارت را وارد کنید"),
+  cardHolderName: optionalText(80),
+  expiryMonth: z.union([z.coerce.number().int().min(1).max(12), z.literal(""), z.undefined()]).optional().transform((v)=> (v === "" || v === undefined ? undefined : Number(v))),
+  expiryYear: z.union([z.coerce.number().int().min(1300).max(1500), z.literal(""), z.undefined()]).optional().transform((v)=> (v === "" || v === undefined ? undefined : Number(v))),
+  cardType: z.enum(["DEBIT","CREDIT","PREPAID","OTHER"]).optional(),
+  cardNetwork: optionalText(30),
+  color: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/,"رنگ معتبر نیست").optional().or(z.literal("")).transform((v)=> v || undefined),
+  isDefault: z.boolean().optional(),
+});
+export const bankCardUpdateSchema = bankCardSchema.extend({ id: z.string().min(1) });
 
 export type TransactionInput = z.infer<typeof transactionSchema>;
 export type PaymentInput = z.infer<typeof paymentSchema>;

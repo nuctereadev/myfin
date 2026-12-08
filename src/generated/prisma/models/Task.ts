@@ -754,14 +754,6 @@ export type EnumTaskRecurrenceFieldUpdateOperationsInput = {
   set?: $Enums.TaskRecurrence
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type TaskUpdatetagsInput = {
   set?: string[]
   push?: string | string[]

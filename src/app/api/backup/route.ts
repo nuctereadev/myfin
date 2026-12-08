@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getOptionalUser } from "@/lib/session";
 import { getEntitlements } from "@/lib/plans";
@@ -24,7 +24,7 @@ export async function GET() {
   const { entitlements } = await getEntitlements(context.user.id, context.user.role);
   if (!entitlements.exports) {
     return NextResponse.json(
-      { error: "پشتیبان‌گیری مخصوص اشتراک حرفه‌ای است" },
+      { error: "ظ¾ط´طھغŒط¨ط§ظ†â€Œع¯غŒط±غŒ ظ…ط®طµظˆطµ ط§ط´طھط±ط§ع© ط­ط±ظپظ‡â€Œط§غŒ ط§ط³طھ" },
       { status: 403 },
     );
   }
@@ -43,6 +43,8 @@ export async function GET() {
     wallets,
     walletGroups,
     walletOpeningBalances,
+    bankAccountProfiles,
+    bankCards,
     walletTransfers,
     debts,
     debtPayments,
@@ -59,6 +61,8 @@ export async function GET() {
     prisma.wallet.findMany({ where: { userId } }),
     prisma.walletGroup.findMany({ where: { userId } }),
     prisma.walletOpeningBalance.findMany({ where: { userId } }),
+    prisma.bankAccountProfile.findMany({ where: { userId } }),
+    prisma.bankCard.findMany({ where: { userId } }),
     prisma.walletTransfer.findMany({ where: { userId } }),
     prisma.debt.findMany({ where: { userId } }),
     prisma.debtPayment.findMany({ where: { userId } }),
@@ -80,6 +84,7 @@ export async function GET() {
       investments: investments.length,
       categories: categories.length,
       wallets: wallets.length,
+      bankCards: bankCards.length,
       debts: debts.length,
     },
     transactions,
@@ -93,6 +98,8 @@ export async function GET() {
     wallets,
     walletGroups,
     walletOpeningBalances,
+    bankAccountProfiles,
+    bankCards,
     walletTransfers,
     debts,
     debtPayments,
@@ -110,3 +117,4 @@ export async function GET() {
     },
   });
 }
+

@@ -136,6 +136,17 @@ export type AuditLog = Prisma.AuditLogModel
  */
 export type Wallet = Prisma.WalletModel
 /**
+ * Model BankAccountProfile
+ * Optional bank-account metadata for a BANK/CREDIT_CARD Wallet (1:1).
+ * Wallet remains the canonical balance container.
+ */
+export type BankAccountProfile = Prisma.BankAccountProfileModel
+/**
+ * Model BankCard
+ * Payment card linked to a Wallet. Cards never hold balance.
+ */
+export type BankCard = Prisma.BankCardModel
+/**
  * Model WalletGroup
  * * Organizational container only; never owns or duplicates a balance.
  */

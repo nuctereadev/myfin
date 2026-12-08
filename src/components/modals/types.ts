@@ -12,6 +12,7 @@ export interface TransactionFormData {
   paymentSource?: string | null;
   walletId?: string | null;
   personName?: string | null;
+  bankCardId?: string | null;
   affectsCash?: boolean;
 }
 

@@ -1,4 +1,4 @@
-import type { Prisma } from "@/generated/prisma/client";
+﻿import type { Prisma } from "@/generated/prisma/client";
 
 export type FinancialAction =
   | "transaction.created"
@@ -31,7 +31,15 @@ export type FinancialAction =
   | "reconciliation.reversed"
   | "reconciliation.dismissed"
   | "reconciliation.draft_updated"
-  | "reconciliation.draft_deleted";
+  | "reconciliation.draft_deleted"
+  | "bank_profile.created"
+  | "bank_profile.updated"
+  | "bank_profile.deleted"
+  | "bank_card.created"
+  | "bank_card.updated"
+  | "bank_card.archived"
+  | "bank_card.restored"
+  | "bank_card.default_set";
 
 export interface ActivityInput {
   userId: string;
@@ -45,7 +53,9 @@ export interface ActivityInput {
     | "wallet_transfer"
     | "debt"
     | "debt_payment"
-    | "reconciliation";
+    | "reconciliation"
+    | "bank_account_profile"
+    | "bank_card";
   targetId: string;
   before?: unknown;
   after?: unknown;
@@ -92,3 +102,4 @@ export async function logFinancialActivity(
     },
   });
 }
+

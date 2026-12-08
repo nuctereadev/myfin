@@ -45,6 +45,8 @@ model User {
   debtPayments DebtPayment[]
   walletTransfers WalletTransfer[]
   reconciliations WalletReconciliation[]
+  bankAccountProfiles BankAccountProfile[]
+  bankCards    BankCard[]
   features        UserFeature[]
   documentSequences WalletDocumentSequence[]
   tasks           Task[]
@@ -200,6 +202,8 @@ model Transaction {
   paymentSource PaymentSource @default(OWN_WALLET)
   walletId      String?
   wallet        Wallet?       @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  bankCardId    String?
+  bankCard      BankCard?     @relation(fields: [bankCardId], references: [id], onDelete: SetNull)
   linkedDebtId  String?
   linkedDebt    Debt?         @relation("LinkedDebt", fields: [linkedDebtId], references: [id], onDelete: SetNull)
   debtPayment   DebtPayment?
@@ -222,6 +226,7 @@ model Transaction {
   @@index([userId, deletedAt])
   @@index([userId, walletId])
   @@index([userId, kind])
+  @@index([userId, bankCardId])
   @@map("transaction")
 }
 
@@ -565,12 +570,72 @@ model Wallet {
   debts              Debt[]
   debtPayments       DebtPayment[]
   reconciliations    WalletReconciliation[]
+  bankProfile        BankAccountProfile?
+  bankCards          BankCard[]
 
   @@unique([userId, name])
   @@index([userId, archivedAt])
   @@index([userId, deletedAt])
   @@index([userId, groupId])
   @@map("wallet")
+}
+
+/// Optional bank-account metadata for a BANK/CREDIT_CARD Wallet (1:1).
+/// Wallet remains the canonical balance container.
+model BankAccountProfile {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  walletId          String   @unique
+  wallet            Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  bankName          String
+  accountHolderName String?
+  accountNumber     String?
+  iban              String?
+  branchName        String?
+  accountType       String?
+  description       String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([userId])
+  @@map("bank_account_profile")
+}
+
+enum BankCardType {
+  DEBIT
+  CREDIT
+  PREPAID
+  OTHER
+}
+
+/// Payment card linked to a Wallet. Cards never hold balance.
+model BankCard {
+  id             String       @id @default(cuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  walletId       String
+  wallet         Wallet       @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  title          String
+  last4          String
+  cardHolderName String?
+  expiryMonth    Int?
+  expiryYear     Int?
+  cardType       BankCardType @default(DEBIT)
+  cardNetwork    String?
+  color          String?
+  isDefault      Boolean      @default(false)
+  isArchived     Boolean      @default(false)
+  archivedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  transactions Transaction[]
+
+  @@index([userId])
+  @@index([walletId, isArchived])
+  @@index([walletId, isDefault])
+  @@map("bank_card")
 }
 
 /** Organizational container only; never owns or duplicates a balance. */

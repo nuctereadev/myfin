@@ -34,7 +34,7 @@ export function TransactionForm({
   /** Pre-selects a wallet when the form is opened from a wallet card. */
   presetWalletId?: string;
   currency: Currency;
-  wallets?: { id: string; name: string }[];
+  wallets?: { id: string; name: string; bankCards?: Array<{ id: string; last4: string; isDefault: boolean; isArchived: boolean }> }[];
   advancedTransactions?: boolean;
   multipleWallets?: boolean;
   thirdPartyPurchases?: boolean;
@@ -60,6 +60,9 @@ export function TransactionForm({
   const [walletId, setWalletId] = useState(initial?.walletId ?? presetWalletId ?? "");
   const [personName, setPersonName] = useState(initial?.personName ?? "");
   const [isRefund, setIsRefund] = useState(initial?.kind === "REFUND");
+  const [bankCardId, setBankCardId] = useState<string | undefined>(
+    initial?.bankCardId,
+  );
 
   const categories = type === "INCOME" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
   const thirdParty = type === "EXPENSE" && paymentSource !== "OWN_WALLET";
@@ -71,6 +74,7 @@ export function TransactionForm({
     if (next === "INCOME") {
       setPaymentSource("OWN_WALLET");
       setPersonName("");
+      setBankCardId(undefined);
     }
   }
 
@@ -93,6 +97,8 @@ export function TransactionForm({
             paymentSource,
             walletId: thirdParty ? undefined : walletId || undefined,
             personName: thirdParty ? personName : undefined,
+            bankCardId:
+              thirdParty || !walletId ? undefined : bankCardId || undefined,
           }
         : {}),
     };
@@ -103,7 +109,7 @@ export function TransactionForm({
         : await createTransaction(payload);
 
       if (result.ok) {
-        toast(initial ? "تراکنش ویرایش شد" : "تراکنش ثبت شد");
+        toast(initial ? "تراکنشSuccessfully created" : "تراکنشSuccessfully created", "success");
         onDone();
         return;
       }
@@ -114,36 +120,26 @@ export function TransactionForm({
 
   return (
     <form onSubmit={submit} noValidate>
-      <Field label="نوع تراکنش">
+      <Field label="عنوان فرم">
         <div className="seg">
           <button
             type="button"
             className={`expense${type === "EXPENSE" ? " on" : ""}`}
             onClick={() => changeType("EXPENSE")}
           >
-            هزینه
+            Expense
           </button>
           <button
             type="button"
             className={`income${type === "INCOME" ? " on" : ""}`}
             onClick={() => changeType("INCOME")}
           >
-            درآمد
+            Income
           </button>
         </div>
       </Field>
 
-      <Field label="عنوان" htmlFor="tx-title" error={errors.title}>
-        <input
-          id="tx-title"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          placeholder="مثلاً خرید هفتگی"
-          autoComplete="off"
-        />
-      </Field>
-
-      <Field label={amountLabel(currency)} htmlFor="tx-amount" error={errors.amount}>
+      <Field label="مبلغ" htmlFor="tx-amount" error={errors.amount}>
         <AmountInput id="tx-amount" value={amount} onChange={setAmount} />
       </Field>
 
@@ -167,27 +163,14 @@ export function TransactionForm({
 
       {advancedTransactions ? (
         <>
-          <div className="row" style={{ padding: "4px 0" }}>
-            <span>بازگشت وجه (Refund)</span>
-            <span className="sw">
-              <input
-                type="checkbox"
-                checked={isRefund}
-                onChange={(event) => setIsRefund(event.target.checked)}
-                aria-label="بازگشت وجه"
-              />
-              <i />
-            </span>
-          </div>
-
           {type === "EXPENSE" ? (
             <Field
-              label="منبع پرداخت"
+              label="منابع مالی"
               htmlFor="tx-source"
               error={errors.paymentSource}
               hint={
                 thirdPartyPurchases
-                  ? "اگر شخص دیگری هزینه را پرداخت کرده، مبلغ از کیف پول شما کم نمی‌شود و یک بدهی ثبت می‌گردد."
+                  ? "شیفتYPE_PARTY purchases for third-party purchases, OWN_WALLET for wallet expenses"
                   : undefined
               }
             >
@@ -211,7 +194,7 @@ export function TransactionForm({
 
           {thirdParty ? (
             <Field
-              label="پرداخت‌کننده"
+              label="نام personne"
               htmlFor="tx-person"
               error={errors.personName}
             >
@@ -219,7 +202,7 @@ export function TransactionForm({
                 id="tx-person"
                 value={personName}
                 onChange={(event) => setPersonName(event.target.value)}
-                placeholder="نام شخص یا سازمان"
+                placeholder="نام شخصThird party person name"
                 autoComplete="off"
               />
             </Field>
@@ -230,14 +213,19 @@ export function TransactionForm({
               label="کیف پول"
               htmlFor="tx-wallet"
               error={errors.walletId}
-              hint="در صورت خالی گذاشتن، تراکنش به کیف پول مشخصی متصل نمی‌شود."
+              hint="کیف پول را انتخاب کنید"
             >
               <select
                 id="tx-wallet"
                 value={walletId}
-                onChange={(event) => setWalletId(event.target.value)}
+                onChange={(event) => {
+                  const selectedWalletId = event.target.value;
+                  setWalletId(selectedWalletId);
+                  // When wallet changes, clear bank card selection
+                  setBankCardId(undefined);
+                }}
               >
-                <option value="">بدون کیف پول مشخص</option>
+                <option value="">-- choose wallet --</option>
                 {wallets.map((wallet) => (
                   <option key={wallet.id} value={wallet.id}>
                     {wallet.name}
@@ -246,23 +234,107 @@ export function TransactionForm({
               </select>
             </Field>
           ) : null}
+
+          {/* Bank card selector - appears when wallet is selected and wallet has cards */}
+          {multipleWallets && walletId && (
+            <Field
+              label="کارت بانکی"
+              htmlFor="tx-bank-card"
+              error={errors.bankCardId}
+              hint="کارت مرتبط با این کیف پول"
+            >
+              <select
+                id="tx-bank-card"
+                value={bankCardId ?? ""}
+                onChange={(event) => setBankCardId(event.target.value || undefined)}
+              >
+                <option value="">-- select card --</option>
+                {wallets
+                  .find((w) => w.id === walletId)
+                  ?.bankCards
+                  .filter((c) => !c.isArchived)
+                  .map((card) => (
+                    <option
+                      key={card.id}
+                      value={card.id}
+                      title={`${card.last4} - ${card.cardHolderName || ""}`}>
+                      {card.last4}
+                    </option>
+                  ))}
+              </select>
+              {wallets.find((w) => w.id === walletId)?.cardCount > 0 && (
+                <div className="text-xs mt-1">
+                  <span>
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <rect x="3" y="3" width="7" height="7" />
+                      <rect x="14" y="3" width="7" height="7" />
+                      <rect x="3" y="14" width="7" height="7" />
+                      <rect x="14" y="14" width="7" height="7" />
+                    </svg>
+                  </span>
+                  {wallets.find((w) => w.id === walletId)?.cardCount} کارت{'s'} {wallets.find((w) => w.id === walletId)?.cardCount > 1 ? "(یک کارت را انتخاب کنید)" : ""}
+                </div>
+              )}
+              {/* Offer to add card if no cards exist */}
+              {wallets.find((w) => w.id === walletId)?.cardCount === 0 && (
+                <button
+                  className="text-primary hover:underline text-sm mt-1"
+                  onClick={() => {
+                    toast("یک کارت بانکی اضافه کنید", "info");
+                  }}
+                >
+                  add card
+                </button>
+              )}
+            </Field>
+          )}
+
+          {thirdParty ? (
+            <Field
+              label="نام Person"
+              htmlFor="tx-person"
+              error={errors.personName}
+            >
+              <input
+                id="tx-person"
+                value={personName}
+                onChange={(event) => setPersonName(event.target.value)}
+                placeholder="نام PersonThird party person name"
+                autoComplete="off"
+              />
+            </Field>
+          ) : null}
+
+          {multipleWallets && !thirdParty ? (
+            <Field
+              label=" توضیحات"
+              htmlFor="tx-note"
+              error={errors.note}
+            >
+              <textarea
+                id="tx-note"
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+                rows={2}
+                placeholder="Title or description optional"
+              />
+            </Field>
+          ) : null}
         </>
       ) : null}
-
-      <Field label="یادداشت (اختیاری)" htmlFor="tx-note" error={errors.note}>
-        <textarea
-          id="tx-note"
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-          rows={2}
-        />
-      </Field>
 
       <FormAlert message={error} />
 
       <button type="submit" className="btn" disabled={pending}>
         {pending ? <span className="spinner" /> : null}
-        {initial ? "ذخیره تغییرات" : "ثبت تراکنش"}
+        {initial ? "ویرایش_transaction" : "افزودن_transaction"}
       </button>
     </form>
   );

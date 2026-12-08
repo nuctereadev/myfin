@@ -361,6 +361,8 @@ export type WalletWhereInput = {
   debts?: Prisma.DebtListRelationFilter
   debtPayments?: Prisma.DebtPaymentListRelationFilter
   reconciliations?: Prisma.WalletReconciliationListRelationFilter
+  bankProfile?: Prisma.XOR<Prisma.BankAccountProfileNullableScalarRelationFilter, Prisma.BankAccountProfileWhereInput> | null
+  bankCards?: Prisma.BankCardListRelationFilter
 }
 
 export type WalletOrderByWithRelationInput = {
@@ -394,6 +396,8 @@ export type WalletOrderByWithRelationInput = {
   debts?: Prisma.DebtOrderByRelationAggregateInput
   debtPayments?: Prisma.DebtPaymentOrderByRelationAggregateInput
   reconciliations?: Prisma.WalletReconciliationOrderByRelationAggregateInput
+  bankProfile?: Prisma.BankAccountProfileOrderByWithRelationInput
+  bankCards?: Prisma.BankCardOrderByRelationAggregateInput
 }
 
 export type WalletWhereUniqueInput = Prisma.AtLeast<{
@@ -431,6 +435,8 @@ export type WalletWhereUniqueInput = Prisma.AtLeast<{
   debts?: Prisma.DebtListRelationFilter
   debtPayments?: Prisma.DebtPaymentListRelationFilter
   reconciliations?: Prisma.WalletReconciliationListRelationFilter
+  bankProfile?: Prisma.XOR<Prisma.BankAccountProfileNullableScalarRelationFilter, Prisma.BankAccountProfileWhereInput> | null
+  bankCards?: Prisma.BankCardListRelationFilter
 }, "id" | "userId_name">
 
 export type WalletOrderByWithAggregationInput = {
@@ -518,6 +524,8 @@ export type WalletCreateInput = {
   debts?: Prisma.DebtCreateNestedManyWithoutWalletInput
   debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardCreateNestedManyWithoutWalletInput
 }
 
 export type WalletUncheckedCreateInput = {
@@ -549,6 +557,8 @@ export type WalletUncheckedCreateInput = {
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutWalletInput
   debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardUncheckedCreateNestedManyWithoutWalletInput
 }
 
 export type WalletUpdateInput = {
@@ -580,6 +590,8 @@ export type WalletUpdateInput = {
   debts?: Prisma.DebtUpdateManyWithoutWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateInput = {
@@ -611,6 +623,8 @@ export type WalletUncheckedUpdateInput = {
   debts?: Prisma.DebtUncheckedUpdateManyWithoutWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUncheckedUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletCreateManyInput = {
@@ -854,6 +868,34 @@ export type EnumWalletTypeFieldUpdateOperationsInput = {
   set?: $Enums.WalletType
 }
 
+export type WalletCreateNestedOneWithoutBankProfileInput = {
+  create?: Prisma.XOR<Prisma.WalletCreateWithoutBankProfileInput, Prisma.WalletUncheckedCreateWithoutBankProfileInput>
+  connectOrCreate?: Prisma.WalletCreateOrConnectWithoutBankProfileInput
+  connect?: Prisma.WalletWhereUniqueInput
+}
+
+export type WalletUpdateOneRequiredWithoutBankProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.WalletCreateWithoutBankProfileInput, Prisma.WalletUncheckedCreateWithoutBankProfileInput>
+  connectOrCreate?: Prisma.WalletCreateOrConnectWithoutBankProfileInput
+  upsert?: Prisma.WalletUpsertWithoutBankProfileInput
+  connect?: Prisma.WalletWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WalletUpdateToOneWithWhereWithoutBankProfileInput, Prisma.WalletUpdateWithoutBankProfileInput>, Prisma.WalletUncheckedUpdateWithoutBankProfileInput>
+}
+
+export type WalletCreateNestedOneWithoutBankCardsInput = {
+  create?: Prisma.XOR<Prisma.WalletCreateWithoutBankCardsInput, Prisma.WalletUncheckedCreateWithoutBankCardsInput>
+  connectOrCreate?: Prisma.WalletCreateOrConnectWithoutBankCardsInput
+  connect?: Prisma.WalletWhereUniqueInput
+}
+
+export type WalletUpdateOneRequiredWithoutBankCardsNestedInput = {
+  create?: Prisma.XOR<Prisma.WalletCreateWithoutBankCardsInput, Prisma.WalletUncheckedCreateWithoutBankCardsInput>
+  connectOrCreate?: Prisma.WalletCreateOrConnectWithoutBankCardsInput
+  upsert?: Prisma.WalletUpsertWithoutBankCardsInput
+  connect?: Prisma.WalletWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WalletUpdateToOneWithWhereWithoutBankCardsInput, Prisma.WalletUpdateWithoutBankCardsInput>, Prisma.WalletUncheckedUpdateWithoutBankCardsInput>
+}
+
 export type WalletCreateNestedManyWithoutGroupInput = {
   create?: Prisma.XOR<Prisma.WalletCreateWithoutGroupInput, Prisma.WalletUncheckedCreateWithoutGroupInput> | Prisma.WalletCreateWithoutGroupInput[] | Prisma.WalletUncheckedCreateWithoutGroupInput[]
   connectOrCreate?: Prisma.WalletCreateOrConnectWithoutGroupInput | Prisma.WalletCreateOrConnectWithoutGroupInput[]
@@ -1012,6 +1054,8 @@ export type WalletCreateWithoutUserInput = {
   debts?: Prisma.DebtCreateNestedManyWithoutWalletInput
   debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardCreateNestedManyWithoutWalletInput
 }
 
 export type WalletUncheckedCreateWithoutUserInput = {
@@ -1042,6 +1086,8 @@ export type WalletUncheckedCreateWithoutUserInput = {
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutWalletInput
   debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardUncheckedCreateNestedManyWithoutWalletInput
 }
 
 export type WalletCreateOrConnectWithoutUserInput = {
@@ -1125,6 +1171,8 @@ export type WalletCreateWithoutTransactionsInput = {
   debts?: Prisma.DebtCreateNestedManyWithoutWalletInput
   debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardCreateNestedManyWithoutWalletInput
 }
 
 export type WalletUncheckedCreateWithoutTransactionsInput = {
@@ -1155,6 +1203,8 @@ export type WalletUncheckedCreateWithoutTransactionsInput = {
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutWalletInput
   debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardUncheckedCreateNestedManyWithoutWalletInput
 }
 
 export type WalletCreateOrConnectWithoutTransactionsInput = {
@@ -1201,6 +1251,8 @@ export type WalletUpdateWithoutTransactionsInput = {
   debts?: Prisma.DebtUpdateManyWithoutWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateWithoutTransactionsInput = {
@@ -1231,6 +1283,296 @@ export type WalletUncheckedUpdateWithoutTransactionsInput = {
   debts?: Prisma.DebtUncheckedUpdateManyWithoutWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUncheckedUpdateManyWithoutWalletNestedInput
+}
+
+export type WalletCreateWithoutBankProfileInput = {
+  id?: string
+  name: string
+  type?: $Enums.WalletType
+  customType?: string | null
+  icon?: string | null
+  color?: string | null
+  currency?: $Enums.Currency
+  initialBalance?: bigint | number
+  description?: string | null
+  accountNumber?: string | null
+  isPrimary?: boolean
+  isHidden?: boolean
+  allowNegative?: boolean
+  creditLimit?: bigint | number | null
+  sortOrder?: number
+  archivedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutWalletsInput
+  group?: Prisma.WalletGroupCreateNestedOneWithoutWalletsInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutWalletInput
+  openingBalance?: Prisma.WalletOpeningBalanceCreateNestedOneWithoutWalletInput
+  outgoingTransfers?: Prisma.WalletTransferCreateNestedManyWithoutFromWalletInput
+  incomingTransfers?: Prisma.WalletTransferCreateNestedManyWithoutToWalletInput
+  debts?: Prisma.DebtCreateNestedManyWithoutWalletInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutWalletInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutWalletInput
+  bankCards?: Prisma.BankCardCreateNestedManyWithoutWalletInput
+}
+
+export type WalletUncheckedCreateWithoutBankProfileInput = {
+  id?: string
+  userId: string
+  name: string
+  type?: $Enums.WalletType
+  customType?: string | null
+  icon?: string | null
+  color?: string | null
+  currency?: $Enums.Currency
+  initialBalance?: bigint | number
+  description?: string | null
+  accountNumber?: string | null
+  groupId?: string | null
+  isPrimary?: boolean
+  isHidden?: boolean
+  allowNegative?: boolean
+  creditLimit?: bigint | number | null
+  sortOrder?: number
+  archivedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutWalletInput
+  openingBalance?: Prisma.WalletOpeningBalanceUncheckedCreateNestedOneWithoutWalletInput
+  outgoingTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutFromWalletInput
+  incomingTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutToWalletInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutWalletInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutWalletInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutWalletInput
+  bankCards?: Prisma.BankCardUncheckedCreateNestedManyWithoutWalletInput
+}
+
+export type WalletCreateOrConnectWithoutBankProfileInput = {
+  where: Prisma.WalletWhereUniqueInput
+  create: Prisma.XOR<Prisma.WalletCreateWithoutBankProfileInput, Prisma.WalletUncheckedCreateWithoutBankProfileInput>
+}
+
+export type WalletUpsertWithoutBankProfileInput = {
+  update: Prisma.XOR<Prisma.WalletUpdateWithoutBankProfileInput, Prisma.WalletUncheckedUpdateWithoutBankProfileInput>
+  create: Prisma.XOR<Prisma.WalletCreateWithoutBankProfileInput, Prisma.WalletUncheckedCreateWithoutBankProfileInput>
+  where?: Prisma.WalletWhereInput
+}
+
+export type WalletUpdateToOneWithWhereWithoutBankProfileInput = {
+  where?: Prisma.WalletWhereInput
+  data: Prisma.XOR<Prisma.WalletUpdateWithoutBankProfileInput, Prisma.WalletUncheckedUpdateWithoutBankProfileInput>
+}
+
+export type WalletUpdateWithoutBankProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumWalletTypeFieldUpdateOperationsInput | $Enums.WalletType
+  customType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
+  initialBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowNegative?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  creditLimit?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutWalletsNestedInput
+  group?: Prisma.WalletGroupUpdateOneWithoutWalletsNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutWalletNestedInput
+  openingBalance?: Prisma.WalletOpeningBalanceUpdateOneWithoutWalletNestedInput
+  outgoingTransfers?: Prisma.WalletTransferUpdateManyWithoutFromWalletNestedInput
+  incomingTransfers?: Prisma.WalletTransferUpdateManyWithoutToWalletNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutWalletNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutWalletNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUpdateManyWithoutWalletNestedInput
+}
+
+export type WalletUncheckedUpdateWithoutBankProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumWalletTypeFieldUpdateOperationsInput | $Enums.WalletType
+  customType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
+  initialBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowNegative?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  creditLimit?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutWalletNestedInput
+  openingBalance?: Prisma.WalletOpeningBalanceUncheckedUpdateOneWithoutWalletNestedInput
+  outgoingTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutFromWalletNestedInput
+  incomingTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutToWalletNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutWalletNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutWalletNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUncheckedUpdateManyWithoutWalletNestedInput
+}
+
+export type WalletCreateWithoutBankCardsInput = {
+  id?: string
+  name: string
+  type?: $Enums.WalletType
+  customType?: string | null
+  icon?: string | null
+  color?: string | null
+  currency?: $Enums.Currency
+  initialBalance?: bigint | number
+  description?: string | null
+  accountNumber?: string | null
+  isPrimary?: boolean
+  isHidden?: boolean
+  allowNegative?: boolean
+  creditLimit?: bigint | number | null
+  sortOrder?: number
+  archivedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutWalletsInput
+  group?: Prisma.WalletGroupCreateNestedOneWithoutWalletsInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutWalletInput
+  openingBalance?: Prisma.WalletOpeningBalanceCreateNestedOneWithoutWalletInput
+  outgoingTransfers?: Prisma.WalletTransferCreateNestedManyWithoutFromWalletInput
+  incomingTransfers?: Prisma.WalletTransferCreateNestedManyWithoutToWalletInput
+  debts?: Prisma.DebtCreateNestedManyWithoutWalletInput
+  debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutWalletInput
+  reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileCreateNestedOneWithoutWalletInput
+}
+
+export type WalletUncheckedCreateWithoutBankCardsInput = {
+  id?: string
+  userId: string
+  name: string
+  type?: $Enums.WalletType
+  customType?: string | null
+  icon?: string | null
+  color?: string | null
+  currency?: $Enums.Currency
+  initialBalance?: bigint | number
+  description?: string | null
+  accountNumber?: string | null
+  groupId?: string | null
+  isPrimary?: boolean
+  isHidden?: boolean
+  allowNegative?: boolean
+  creditLimit?: bigint | number | null
+  sortOrder?: number
+  archivedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutWalletInput
+  openingBalance?: Prisma.WalletOpeningBalanceUncheckedCreateNestedOneWithoutWalletInput
+  outgoingTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutFromWalletInput
+  incomingTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutToWalletInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutWalletInput
+  debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutWalletInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedCreateNestedOneWithoutWalletInput
+}
+
+export type WalletCreateOrConnectWithoutBankCardsInput = {
+  where: Prisma.WalletWhereUniqueInput
+  create: Prisma.XOR<Prisma.WalletCreateWithoutBankCardsInput, Prisma.WalletUncheckedCreateWithoutBankCardsInput>
+}
+
+export type WalletUpsertWithoutBankCardsInput = {
+  update: Prisma.XOR<Prisma.WalletUpdateWithoutBankCardsInput, Prisma.WalletUncheckedUpdateWithoutBankCardsInput>
+  create: Prisma.XOR<Prisma.WalletCreateWithoutBankCardsInput, Prisma.WalletUncheckedCreateWithoutBankCardsInput>
+  where?: Prisma.WalletWhereInput
+}
+
+export type WalletUpdateToOneWithWhereWithoutBankCardsInput = {
+  where?: Prisma.WalletWhereInput
+  data: Prisma.XOR<Prisma.WalletUpdateWithoutBankCardsInput, Prisma.WalletUncheckedUpdateWithoutBankCardsInput>
+}
+
+export type WalletUpdateWithoutBankCardsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumWalletTypeFieldUpdateOperationsInput | $Enums.WalletType
+  customType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
+  initialBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowNegative?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  creditLimit?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutWalletsNestedInput
+  group?: Prisma.WalletGroupUpdateOneWithoutWalletsNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutWalletNestedInput
+  openingBalance?: Prisma.WalletOpeningBalanceUpdateOneWithoutWalletNestedInput
+  outgoingTransfers?: Prisma.WalletTransferUpdateManyWithoutFromWalletNestedInput
+  incomingTransfers?: Prisma.WalletTransferUpdateManyWithoutToWalletNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutWalletNestedInput
+  debtPayments?: Prisma.DebtPaymentUpdateManyWithoutWalletNestedInput
+  reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUpdateOneWithoutWalletNestedInput
+}
+
+export type WalletUncheckedUpdateWithoutBankCardsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumWalletTypeFieldUpdateOperationsInput | $Enums.WalletType
+  customType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
+  initialBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowNegative?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  creditLimit?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutWalletNestedInput
+  openingBalance?: Prisma.WalletOpeningBalanceUncheckedUpdateOneWithoutWalletNestedInput
+  outgoingTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutFromWalletNestedInput
+  incomingTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutToWalletNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutWalletNestedInput
+  debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutWalletNestedInput
+  reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedUpdateOneWithoutWalletNestedInput
 }
 
 export type WalletCreateWithoutGroupInput = {
@@ -1261,6 +1603,8 @@ export type WalletCreateWithoutGroupInput = {
   debts?: Prisma.DebtCreateNestedManyWithoutWalletInput
   debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardCreateNestedManyWithoutWalletInput
 }
 
 export type WalletUncheckedCreateWithoutGroupInput = {
@@ -1291,6 +1635,8 @@ export type WalletUncheckedCreateWithoutGroupInput = {
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutWalletInput
   debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardUncheckedCreateNestedManyWithoutWalletInput
 }
 
 export type WalletCreateOrConnectWithoutGroupInput = {
@@ -1347,6 +1693,8 @@ export type WalletCreateWithoutOpeningBalanceInput = {
   debts?: Prisma.DebtCreateNestedManyWithoutWalletInput
   debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardCreateNestedManyWithoutWalletInput
 }
 
 export type WalletUncheckedCreateWithoutOpeningBalanceInput = {
@@ -1377,6 +1725,8 @@ export type WalletUncheckedCreateWithoutOpeningBalanceInput = {
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutWalletInput
   debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardUncheckedCreateNestedManyWithoutWalletInput
 }
 
 export type WalletCreateOrConnectWithoutOpeningBalanceInput = {
@@ -1423,6 +1773,8 @@ export type WalletUpdateWithoutOpeningBalanceInput = {
   debts?: Prisma.DebtUpdateManyWithoutWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateWithoutOpeningBalanceInput = {
@@ -1453,6 +1805,8 @@ export type WalletUncheckedUpdateWithoutOpeningBalanceInput = {
   debts?: Prisma.DebtUncheckedUpdateManyWithoutWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUncheckedUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletCreateWithoutOutgoingTransfersInput = {
@@ -1483,6 +1837,8 @@ export type WalletCreateWithoutOutgoingTransfersInput = {
   debts?: Prisma.DebtCreateNestedManyWithoutWalletInput
   debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardCreateNestedManyWithoutWalletInput
 }
 
 export type WalletUncheckedCreateWithoutOutgoingTransfersInput = {
@@ -1513,6 +1869,8 @@ export type WalletUncheckedCreateWithoutOutgoingTransfersInput = {
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutWalletInput
   debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardUncheckedCreateNestedManyWithoutWalletInput
 }
 
 export type WalletCreateOrConnectWithoutOutgoingTransfersInput = {
@@ -1548,6 +1906,8 @@ export type WalletCreateWithoutIncomingTransfersInput = {
   debts?: Prisma.DebtCreateNestedManyWithoutWalletInput
   debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardCreateNestedManyWithoutWalletInput
 }
 
 export type WalletUncheckedCreateWithoutIncomingTransfersInput = {
@@ -1578,6 +1938,8 @@ export type WalletUncheckedCreateWithoutIncomingTransfersInput = {
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutWalletInput
   debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardUncheckedCreateNestedManyWithoutWalletInput
 }
 
 export type WalletCreateOrConnectWithoutIncomingTransfersInput = {
@@ -1624,6 +1986,8 @@ export type WalletUpdateWithoutOutgoingTransfersInput = {
   debts?: Prisma.DebtUpdateManyWithoutWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateWithoutOutgoingTransfersInput = {
@@ -1654,6 +2018,8 @@ export type WalletUncheckedUpdateWithoutOutgoingTransfersInput = {
   debts?: Prisma.DebtUncheckedUpdateManyWithoutWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUncheckedUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUpsertWithoutIncomingTransfersInput = {
@@ -1695,6 +2061,8 @@ export type WalletUpdateWithoutIncomingTransfersInput = {
   debts?: Prisma.DebtUpdateManyWithoutWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateWithoutIncomingTransfersInput = {
@@ -1725,6 +2093,8 @@ export type WalletUncheckedUpdateWithoutIncomingTransfersInput = {
   debts?: Prisma.DebtUncheckedUpdateManyWithoutWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUncheckedUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletCreateWithoutDebtsInput = {
@@ -1755,6 +2125,8 @@ export type WalletCreateWithoutDebtsInput = {
   incomingTransfers?: Prisma.WalletTransferCreateNestedManyWithoutToWalletInput
   debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardCreateNestedManyWithoutWalletInput
 }
 
 export type WalletUncheckedCreateWithoutDebtsInput = {
@@ -1785,6 +2157,8 @@ export type WalletUncheckedCreateWithoutDebtsInput = {
   incomingTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutToWalletInput
   debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardUncheckedCreateNestedManyWithoutWalletInput
 }
 
 export type WalletCreateOrConnectWithoutDebtsInput = {
@@ -1831,6 +2205,8 @@ export type WalletUpdateWithoutDebtsInput = {
   incomingTransfers?: Prisma.WalletTransferUpdateManyWithoutToWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateWithoutDebtsInput = {
@@ -1861,6 +2237,8 @@ export type WalletUncheckedUpdateWithoutDebtsInput = {
   incomingTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutToWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUncheckedUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletCreateWithoutDebtPaymentsInput = {
@@ -1891,6 +2269,8 @@ export type WalletCreateWithoutDebtPaymentsInput = {
   incomingTransfers?: Prisma.WalletTransferCreateNestedManyWithoutToWalletInput
   debts?: Prisma.DebtCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardCreateNestedManyWithoutWalletInput
 }
 
 export type WalletUncheckedCreateWithoutDebtPaymentsInput = {
@@ -1921,6 +2301,8 @@ export type WalletUncheckedCreateWithoutDebtPaymentsInput = {
   incomingTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutToWalletInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutWalletInput
   reconciliations?: Prisma.WalletReconciliationUncheckedCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardUncheckedCreateNestedManyWithoutWalletInput
 }
 
 export type WalletCreateOrConnectWithoutDebtPaymentsInput = {
@@ -1967,6 +2349,8 @@ export type WalletUpdateWithoutDebtPaymentsInput = {
   incomingTransfers?: Prisma.WalletTransferUpdateManyWithoutToWalletNestedInput
   debts?: Prisma.DebtUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateWithoutDebtPaymentsInput = {
@@ -1997,6 +2381,8 @@ export type WalletUncheckedUpdateWithoutDebtPaymentsInput = {
   incomingTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutToWalletNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUncheckedUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletCreateWithoutReconciliationsInput = {
@@ -2027,6 +2413,8 @@ export type WalletCreateWithoutReconciliationsInput = {
   incomingTransfers?: Prisma.WalletTransferCreateNestedManyWithoutToWalletInput
   debts?: Prisma.DebtCreateNestedManyWithoutWalletInput
   debtPayments?: Prisma.DebtPaymentCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardCreateNestedManyWithoutWalletInput
 }
 
 export type WalletUncheckedCreateWithoutReconciliationsInput = {
@@ -2057,6 +2445,8 @@ export type WalletUncheckedCreateWithoutReconciliationsInput = {
   incomingTransfers?: Prisma.WalletTransferUncheckedCreateNestedManyWithoutToWalletInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutWalletInput
   debtPayments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutWalletInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedCreateNestedOneWithoutWalletInput
+  bankCards?: Prisma.BankCardUncheckedCreateNestedManyWithoutWalletInput
 }
 
 export type WalletCreateOrConnectWithoutReconciliationsInput = {
@@ -2103,6 +2493,8 @@ export type WalletUpdateWithoutReconciliationsInput = {
   incomingTransfers?: Prisma.WalletTransferUpdateManyWithoutToWalletNestedInput
   debts?: Prisma.DebtUpdateManyWithoutWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateWithoutReconciliationsInput = {
@@ -2133,6 +2525,8 @@ export type WalletUncheckedUpdateWithoutReconciliationsInput = {
   incomingTransfers?: Prisma.WalletTransferUncheckedUpdateManyWithoutToWalletNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUncheckedUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletCreateManyUserInput = {
@@ -2186,6 +2580,8 @@ export type WalletUpdateWithoutUserInput = {
   debts?: Prisma.DebtUpdateManyWithoutWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateWithoutUserInput = {
@@ -2216,6 +2612,8 @@ export type WalletUncheckedUpdateWithoutUserInput = {
   debts?: Prisma.DebtUncheckedUpdateManyWithoutWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUncheckedUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateManyWithoutUserInput = {
@@ -2292,6 +2690,8 @@ export type WalletUpdateWithoutGroupInput = {
   debts?: Prisma.DebtUpdateManyWithoutWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateWithoutGroupInput = {
@@ -2322,6 +2722,8 @@ export type WalletUncheckedUpdateWithoutGroupInput = {
   debts?: Prisma.DebtUncheckedUpdateManyWithoutWalletNestedInput
   debtPayments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutWalletNestedInput
   reconciliations?: Prisma.WalletReconciliationUncheckedUpdateManyWithoutWalletNestedInput
+  bankProfile?: Prisma.BankAccountProfileUncheckedUpdateOneWithoutWalletNestedInput
+  bankCards?: Prisma.BankCardUncheckedUpdateManyWithoutWalletNestedInput
 }
 
 export type WalletUncheckedUpdateManyWithoutGroupInput = {
@@ -2359,6 +2761,7 @@ export type WalletCountOutputType = {
   debts: number
   debtPayments: number
   reconciliations: number
+  bankCards: number
 }
 
 export type WalletCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2368,6 +2771,7 @@ export type WalletCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   debts?: boolean | WalletCountOutputTypeCountDebtsArgs
   debtPayments?: boolean | WalletCountOutputTypeCountDebtPaymentsArgs
   reconciliations?: boolean | WalletCountOutputTypeCountReconciliationsArgs
+  bankCards?: boolean | WalletCountOutputTypeCountBankCardsArgs
 }
 
 /**
@@ -2422,6 +2826,13 @@ export type WalletCountOutputTypeCountReconciliationsArgs<ExtArgs extends runtim
   where?: Prisma.WalletReconciliationWhereInput
 }
 
+/**
+ * WalletCountOutputType without action
+ */
+export type WalletCountOutputTypeCountBankCardsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BankCardWhereInput
+}
+
 
 export type WalletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2454,6 +2865,8 @@ export type WalletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   debts?: boolean | Prisma.Wallet$debtsArgs<ExtArgs>
   debtPayments?: boolean | Prisma.Wallet$debtPaymentsArgs<ExtArgs>
   reconciliations?: boolean | Prisma.Wallet$reconciliationsArgs<ExtArgs>
+  bankProfile?: boolean | Prisma.Wallet$bankProfileArgs<ExtArgs>
+  bankCards?: boolean | Prisma.Wallet$bankCardsArgs<ExtArgs>
   _count?: boolean | Prisma.WalletCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["wallet"]>
 
@@ -2544,6 +2957,8 @@ export type WalletInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   debts?: boolean | Prisma.Wallet$debtsArgs<ExtArgs>
   debtPayments?: boolean | Prisma.Wallet$debtPaymentsArgs<ExtArgs>
   reconciliations?: boolean | Prisma.Wallet$reconciliationsArgs<ExtArgs>
+  bankProfile?: boolean | Prisma.Wallet$bankProfileArgs<ExtArgs>
+  bankCards?: boolean | Prisma.Wallet$bankCardsArgs<ExtArgs>
   _count?: boolean | Prisma.WalletCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type WalletIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2567,6 +2982,8 @@ export type $WalletPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     debts: Prisma.$DebtPayload<ExtArgs>[]
     debtPayments: Prisma.$DebtPaymentPayload<ExtArgs>[]
     reconciliations: Prisma.$WalletReconciliationPayload<ExtArgs>[]
+    bankProfile: Prisma.$BankAccountProfilePayload<ExtArgs> | null
+    bankCards: Prisma.$BankCardPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3008,6 +3425,8 @@ export interface Prisma__WalletClient<T, Null = never, ExtArgs extends runtime.T
   debts<T extends Prisma.Wallet$debtsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Wallet$debtsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebtPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   debtPayments<T extends Prisma.Wallet$debtPaymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Wallet$debtPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebtPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reconciliations<T extends Prisma.Wallet$reconciliationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Wallet$reconciliationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalletReconciliationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  bankProfile<T extends Prisma.Wallet$bankProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Wallet$bankProfileArgs<ExtArgs>>): Prisma.Prisma__BankAccountProfileClient<runtime.Types.Result.GetResult<Prisma.$BankAccountProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  bankCards<T extends Prisma.Wallet$bankCardsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Wallet$bankCardsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BankCardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3638,6 +4057,49 @@ export type Wallet$reconciliationsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.WalletReconciliationScalarFieldEnum | Prisma.WalletReconciliationScalarFieldEnum[]
+}
+
+/**
+ * Wallet.bankProfile
+ */
+export type Wallet$bankProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BankAccountProfile
+   */
+  select?: Prisma.BankAccountProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BankAccountProfile
+   */
+  omit?: Prisma.BankAccountProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BankAccountProfileInclude<ExtArgs> | null
+  where?: Prisma.BankAccountProfileWhereInput
+}
+
+/**
+ * Wallet.bankCards
+ */
+export type Wallet$bankCardsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BankCard
+   */
+  select?: Prisma.BankCardSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BankCard
+   */
+  omit?: Prisma.BankCardOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BankCardInclude<ExtArgs> | null
+  where?: Prisma.BankCardWhereInput
+  orderBy?: Prisma.BankCardOrderByWithRelationInput | Prisma.BankCardOrderByWithRelationInput[]
+  cursor?: Prisma.BankCardWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BankCardScalarFieldEnum | Prisma.BankCardScalarFieldEnum[]
 }
 
 /**
