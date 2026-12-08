@@ -70,7 +70,7 @@ if (result.status !== 0) {
 
   if (failed.length > 0) {
     console.warn(
-      `[db] Detected failed recoverable migration(s): ${failed.join(", ")}. Marking rolled back and retrying deploy...`,
+      `[db] Detected failed recoverable migration(s): ${failed.join(", ")}. Marking rolled back and retrying deploy (idempotent)...`,
     );
     for (const name of failed) {
       const resolved = run(["migrate", "resolve", "--rolled-back", name]);
