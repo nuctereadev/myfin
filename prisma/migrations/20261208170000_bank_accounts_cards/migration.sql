@@ -1,4 +1,4 @@
-﻿-- Additive: bank account profiles + bank cards + optional transaction bankCardId.
+-- Additive: bank account profiles + bank cards + optional transaction bankCardId.
 -- Wallet remains canonical balance container. No data rewrite.
 -- Made idempotent so a previously failed deploy can be safely recovered.
 
