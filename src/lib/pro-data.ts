@@ -1,4 +1,4 @@
-﻿import { prisma } from "./db";
+import { prisma } from "./db";
 import type { Prisma } from "@/generated/prisma/client";
 import {
   cashDelta,
@@ -403,7 +403,7 @@ export function resolveRange(
   if (key === "today") {
     return {
       key: "today",
-      label: "╪º┘à╪▒┘ê╪▓",
+      label: "امروز",
       start: today,
       end: new Date(today.getTime() + DAY),
     };
@@ -412,14 +412,14 @@ export function resolveRange(
   if (key === "week") {
     const offset = (today.getUTCDay() + 1) % 7;
     const start = new Date(today.getTime() - offset * DAY);
-    return { key: "week", label: "╪º█î┘å ┘ç┘ü╪¬┘ç", start, end: new Date(start.getTime() + 7 * DAY) };
+    return { key: "week", label: "این هفته", start, end: new Date(start.getTime() + 7 * DAY) };
   }
 
   if (key === "last-month") {
     const shifted = shiftJalaliMonth(j.year, j.month, -1);
     return {
       key: "last-month",
-      label: `┘à╪º┘ç ${jalaliMonthName(shifted.month)}`,
+      label: `ماه ${jalaliMonthName(shifted.month)}`,
       start: startOfJalaliMonth(shifted.year, shifted.month),
       end: endOfJalaliMonth(shifted.year, shifted.month),
     };
@@ -428,7 +428,7 @@ export function resolveRange(
   if (key === "year") {
     return {
       key: "year",
-      label: `╪│╪º┘ä ${j.year}`,
+      label: `سال ${j.year}`,
       start: startOfJalaliMonth(j.year, 1),
       end: endOfJalaliMonth(j.year, 12),
     };
@@ -440,7 +440,7 @@ export function resolveRange(
     if (start && rawEnd && Number.isFinite(start.getTime()) && Number.isFinite(rawEnd.getTime())) {
       return {
         key: "custom",
-        label: "╪¿╪º╪▓┘ç ╪│┘ü╪º╪▒╪┤█î",
+        label: "بازه سفارشی",
         start,
         end: new Date(rawEnd.getTime() + DAY),
       };
@@ -449,7 +449,7 @@ export function resolveRange(
 
   return {
     key: "month",
-    label: `┘à╪º┘ç ${jalaliMonthName(j.month)}`,
+    label: `ماه ${jalaliMonthName(j.month)}`,
     start: startOfJalaliMonth(j.year, j.month),
     end: endOfJalaliMonth(j.year, j.month),
   };

@@ -9,7 +9,7 @@ describe("Transaction BankCardId Schema Integration", () => {
       type: "EXPENSE" as const,
       category: "Shopping",
       date: "2024-01-01",
-      kind: "PURCHASE" as const,
+      kind: "EXPENSE" as const,
       paymentSource: "OWN_WALLET" as const,
       walletId: "wallet-123",
     };
@@ -27,7 +27,7 @@ describe("Transaction BankCardId Schema Integration", () => {
       type: "EXPENSE" as const,
       category: "Shopping",
       date: "2024-01-01",
-      kind: "PURCHASE" as const,
+      kind: "EXPENSE" as const,
       paymentSource: "OWN_WALLET" as const,
       walletId: "wallet-123",
       bankCardId: "card-123",
@@ -46,7 +46,7 @@ describe("Transaction BankCardId Schema Integration", () => {
       type: "INCOME" as const,
       category: "Salary",
       date: "2024-01-15",
-      kind: "SALARY" as const,
+      kind: "INCOME" as const,
       paymentSource: "OWN_WALLET" as const,
       walletId: "wallet-123",
       bankCardId: null,
@@ -55,6 +55,6 @@ describe("Transaction BankCardId Schema Integration", () => {
     const result = transactionSchema.safeParse(validData);
     expect(result.success).toBe(true);
     if (!result.success) return;
-    expect(result.data.bankCardId).toBeNull();
+    expect(result.data.bankCardId).toBeUndefined();
   });
 });

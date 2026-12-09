@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
@@ -92,12 +92,12 @@ export function WalletsPageShell({
       });
       if (result.ok) {
         setOpenForm(false);
-        toast("┌⌐█î┘ü ┘╛┘ê┘ä ╪¿╪º ┘à┘ê┘ü┘é█î╪¬ ╪│╪º╪«╪¬┘ç ╪┤╪»", "success");
+        toast("کیف پول با موفقیت ساخته شد", "success");
         // Refresh the server-rendered list so the new wallet appears without
         // a manual page reload.
         router.refresh();
       } else {
-        toast(result.error ?? "╪«╪╖╪º ╪»╪▒ ╪│╪º╪«╪¬ ┌⌐█î┘ü ┘╛┘ê┘ä", "error");
+        toast(result.error ?? "خطا در ساخت کیف پول", "error");
       }
     });
   }
@@ -105,32 +105,32 @@ export function WalletsPageShell({
   return (
     <div>
       <PageHeader
-        title="┌⌐█î┘ü ┘╛┘ê┘äΓÇî┘ç╪º"
+        title="کیف پول‌ها"
         subtitle={
           overview.wallets.length === 0
-            ? "┘ç┘å┘ê╪▓ ┌⌐█î┘ü ┘╛┘ê┘ä█î ╪½╪¿╪¬ ┘å┌⌐╪▒╪»┘çΓÇî╪º█î"
-            : `${fa(active.length)} ┌⌐█î┘ü ┘╛┘ê┘ä ┘ü╪╣╪º┘ä ΓÇó ${fa(
+            ? "هنوز کیف پولی ثبت نکرده‌ای"
+            : `${fa(active.length)} کیف پول فعال • ${fa(
                 overview.wallets.length - active.length,
-              )} ╪¿╪º█î┌»╪º┘å█î`
+              )} بایگانی`
         }
         actions={
           <Link className="btn ghost" href="/reconciliation">
-            ╪¬╪╖╪¿█î┘é ┘à┘ê╪¼┘ê╪»█î
+            تطبیق موجودی
           </Link>
         }
       />
 
       <ProGate
         enabled={entitlements.multipleWallets}
-        title="┌å┘å╪» ┌⌐█î┘ü ┘╛┘ê┘ä ┘ü┘é╪╖ ╪¿╪º ╪º╪┤╪¬╪▒╪º┌⌐ ╪¡╪▒┘ü┘çΓÇî╪º█î ╪º╪│╪¬"
-        description="╪¿╪º ╪º╪▒╪¬┘é╪º ╪¿┘ç MyFin Pro ┘à█îΓÇî╪¬┘ê╪º┘å█î╪» ┌å┘å╪» ╪¡╪│╪º╪¿ ┘ê ┌⌐█î┘ü ┘╛┘ê┘ä ╪¼╪»╪º┌»╪º┘å┘ç ╪»╪º╪┤╪¬┘ç ╪¿╪º╪┤█î╪»╪î ╪¿█î┘å ╪ó┘åΓÇî┘ç╪º ┘╛┘ê┘ä ┘à┘å╪¬┘é┘ä ┌⌐┘å█î╪» ┘ê ┘à┘ê╪¼┘ê╪»█î ┘ç╪▒┌⌐╪»╪º┘à ╪▒╪º ╪¿╪º ╪¿╪º┘å┌⌐ ╪¬╪╖╪¿█î┘é ╪»┘ç█î╪»."
+        title="چند کیف پول فقط با اشتراک حرفه‌ای است"
+        description="با ارتقا به MyFin Pro می‌توانید چند حساب و کیف پول جداگانه داشته باشید، بین آن‌ها پول منتقل کنید و موجودی هرکدام را با بانک تطبیق دهید."
       >
         <div className="g4" style={{ marginBottom: 16 }}>
           <article className="card sc" style={{ ["--c" as string]: "#2563EB" }}>
             <span className="ic">
               <WalletIcon />
             </span>
-            <small>┘à┘ê╪¼┘ê╪»█î ┘å┘é╪»█î ┌⌐┘ä</small>
+            <small>موجودی نقدی کل</small>
             <b>{formatMoney(overview.totalCash, currency as Currency)}</b>
             <em>{unit}</em>
           </article>
@@ -138,7 +138,7 @@ export function WalletsPageShell({
             <span className="ic">
               <NamedIcon name="PiggyBank" />
             </span>
-            <small>╪¿╪º┘å┌⌐█î ┘ê ┘╛╪│ΓÇî╪º┘å╪»╪º╪▓</small>
+            <small>بانکی و پس‌انداز</small>
             <b>{formatMoney(overview.totalBank + overview.totalSavings, currency as Currency)}</b>
             <em>{unit}</em>
           </article>
@@ -146,23 +146,23 @@ export function WalletsPageShell({
             <span className="ic">
               <NamedIcon name="TrendingUp" />
             </span>
-            <small>╪│╪▒┘à╪º█î┘çΓÇî┌»╪░╪º╪▒█î</small>
+            <small>سرمایه‌گذاری</small>
             <b>{formatMoney(overview.totalInvestments, currency as Currency)}</b>
-            <em>{unit} ΓÇó ╪»╪º╪▒╪º█î█î ┘à╪¼╪▓╪º</em>
+            <em>{unit} • دارایی مجزا</em>
           </article>
           <article className="card sc" style={{ ["--c" as string]: "#F05270" }}>
             <span className="ic">
               <NamedIcon name="CreditCard" />
             </span>
-            <small>╪¿╪»┘ç█î ┌⌐╪º╪▒╪¬ ╪º╪╣╪¬╪¿╪º╪▒█î</small>
+            <small>بدهی کارت اعتباری</small>
             <b>{formatMoney(overview.totalLiabilities, currency as Currency)}</b>
-            <em>{unit} ΓÇó daxil ┘å╪┤╪»┘ç ╪»╪▒ ┘å┘é╪»</em>
+            <em>{unit} • شامل نشده در نقد</em>
           </article>
           <article className="card sc" style={{ ["--c" as string]: "#2563EB" }}>
             <span className="ic">
               <NamedIcon name="ShieldCheck" />
             </span>
-            <small>╪»╪º╪▒╪º█î█î ┌⌐┘ä</small>
+            <small>دارایی کل</small>
             <b>{formatMoney(overview.totalAssets, currency as Currency)}</b>
             <em>{unit}</em>
           </article>
@@ -170,24 +170,24 @@ export function WalletsPageShell({
             <span className="ic">
               <NamedIcon name="Users" />
             </span>
-            <small>┘ü╪╣╪º┘ä┘ç / ╪¿╪º█î┌»╪º┘å█îΓÇî╪┤╪»┘ç</small>
+            <small>فعاله / بایگانی‌شده</small>
             <b>
               {fa(overview.activeCount)} / {fa(overview.archivedCount)}
             </b>
-            <em>┌⌐█î┘ü ┘╛┘ê┘ä</em>
+            <em>کیف پول</em>
           </article>
         </div>
 
         <details className="card pro-fold" style={{ marginBottom: 16, display: "grid" }}>
           <summary>
             <Plus size={16} />
-            ┌⌐█î┘ü ┘╛┘ê┘ä ╪¼╪»█î╪»
+            کیف پول جدید
           </summary>
           <div className="pro-fold-body" style={{ display: "contents" }}>
             <form action={handleCreate} className="grid-fill">
               <div style={{ gridColumn: "1 / -1" }}>
                 <label className="fld">
-                  <span>┘å╪º┘à ┌⌐█î┘ü ┘╛┘ê┘ä</span>
+                  <span>نام کیف پول</span>
                   <input
                     name="name"
                     required
@@ -198,7 +198,7 @@ export function WalletsPageShell({
               </div>
               <div style={{ gridColumn: "span 2" }}>
                 <label className="fld">
-                  <span>┘å┘ê╪╣</span>
+                  <span>نوع</span>
                   <select name="type" defaultValue="CASH">
                     {[
                       "BANK",
@@ -224,7 +224,7 @@ export function WalletsPageShell({
               </div>
               <div style={{ gridColumn: "span 2" }}>
                 <label className="fld">
-                  <span>┘à┘ê╪¼┘ê╪»█î ╪º┘ü╪¬╪¬╪º╪¡█î┘ç (╪¬┘ê┘à╪º┘å)</span>
+                  <span>موجودی افتتاحیه (تومان)</span>
                   <input
                     name="initialBalance"
                     type="number"
@@ -235,20 +235,20 @@ export function WalletsPageShell({
               </div>
               <div style={{ gridColumn: "1 / -1" }}>
                 <label className="fld">
-                  <span>╪¬┘ê╪╢█î╪¡╪º╪¬ (╪º╪«╪¬█î╪º╪▒█î)</span>
+                  <span>توضیحات (اختیاری)</span>
                   <input name="description" />
                 </label>
               </div>
               <div style={{ gridColumn: "1 / -1", display: "flex", gap: 8, marginTop: 8 }}>
                 <button className="btn" type="submit">
-                  ╪│╪º╪«╪¬ ┌⌐█î┘ü ┘╛┘ê┘ä
+                  ساخت کیف پول
                 </button>
                 <button
                   type="button"
                   className="btn ghost"
                   onClick={() => setOpenForm(false)}
                 >
-                  ┘ä╪║┘ê
+                  لغو
                 </button>
               </div>
             </form>
@@ -259,15 +259,15 @@ export function WalletsPageShell({
           <div className="card flat">
             <EmptyState
               icon="Wallet"
-              title="┌⌐█î┘ü ┘╛┘ê┘ä█î ╪¿╪▒╪º█î ┘╛█î┌»█î╪▒█î ┘à┘ê╪¼┘ê╪»█î ┘å╪»╪º╪▒█î╪»"
-              description="╪¿╪º ╪│╪º╪«╪¬ ╪º┘ê┘ä█î┘å ┌⌐█î┘ü ┘╛┘ê┘ä╪î ╪¬╪▒╪º┌⌐┘å╪┤ΓÇî┘ç╪º█î ┘å┘é╪»█î ╪▒╪º ╪¿┘ç ╪¡╪│╪º╪¿ █î╪º ┌⌐█î┘ü ┘╛┘ê┘ä ┘à╪┤╪«╪╡ ┘à╪¬╪╡┘ä ┌⌐┘å█î╪» ┘ê ┘à┘ê╪¼┘ê╪»█î ┘ç╪▒ ╪¡╪│╪º╪¿ ╪▒╪º ╪¼╪»╪º┌»╪º┘å┘ç ╪¿╪¿█î┘å█î╪»."
+              title="کیف پولی برای پیگیری موجودی ندارید"
+              description="با ساخت اولین کیف پول، تراکنش‌های نقدی را به حساب یا کیف پول مشخص متصل کنید و موجودی هر حساب را جداگانه ببینید."
             />
           </div>
         ) : (
           <>
             {entitlements.walletGroups && overview.groups.length > 0 ? (
               <>
-                <h3 style={{ margin: "0 16px 8px" }}>┌»╪▒┘ê┘çΓÇî╪¿┘å╪»█î</h3>
+                <h3 style={{ margin: "0 16px 8px" }}>گروه‌بندی</h3>
                 <div className="grid-fill" style={{ marginBottom: 16 }}>
                   {overview.groups.map((group) => {
                     const groupWallets = overview.wallets.filter(
@@ -294,7 +294,7 @@ export function WalletsPageShell({
                           )}
                         </b>
                         <small className="muted" style={{ margin: "0 16px" }}>
-                          {fa(group.walletCount)} ┌⌐█î┘ü ┘╛┘ê┘ä
+                          {fa(group.walletCount)} کیف پول
                         </small>
                       </Link>
                     );
@@ -303,7 +303,7 @@ export function WalletsPageShell({
               </>
             ) : null}
 
-            <h3 style={{ margin: "0 16px 8px" }}>┌⌐█î┘ü ┘╛┘ê┘äΓÇî┘ç╪º</h3>
+            <h3 style={{ margin: "0 16px 8px" }}>کیف پول‌ها</h3>
             <div className="grid-fill">
               {overview.wallets.map((wallet) => (
                 <WalletCard

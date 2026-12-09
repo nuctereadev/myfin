@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useTransition } from "react";
 import { createTransaction, updateTransaction } from "@/lib/actions";
@@ -103,7 +103,7 @@ export function TransactionForm({
         : await createTransaction(payload);
 
       if (result.ok) {
-        toast(initial ? "╪¬╪▒╪º┌⌐┘å╪┤ ┘ê█î╪▒╪º█î╪┤ ╪┤╪»" : "╪¬╪▒╪º┌⌐┘å╪┤ ╪½╪¿╪¬ ╪┤╪»");
+        toast(initial ? "تراکنش ویرایش شد" : "تراکنش ثبت شد");
         onDone();
         return;
       }
@@ -114,31 +114,31 @@ export function TransactionForm({
 
   return (
     <form onSubmit={submit} noValidate>
-      <Field label="┘å┘ê╪╣ ╪¬╪▒╪º┌⌐┘å╪┤">
+      <Field label="نوع تراکنش">
         <div className="seg">
           <button
             type="button"
             className={`expense${type === "EXPENSE" ? " on" : ""}`}
             onClick={() => changeType("EXPENSE")}
           >
-            ┘ç╪▓█î┘å┘ç
+            هزینه
           </button>
           <button
             type="button"
             className={`income${type === "INCOME" ? " on" : ""}`}
             onClick={() => changeType("INCOME")}
           >
-            ╪»╪▒╪ó┘à╪»
+            درآمد
           </button>
         </div>
       </Field>
 
-      <Field label="╪╣┘å┘ê╪º┘å" htmlFor="tx-title" error={errors.title}>
+      <Field label="عنوان" htmlFor="tx-title" error={errors.title}>
         <input
           id="tx-title"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          placeholder="┘à╪½┘ä╪º┘ï ╪«╪▒█î╪» ┘ç┘ü╪¬┌»█î"
+          placeholder="مثلاً خرید هفتگی"
           autoComplete="off"
         />
       </Field>
@@ -147,7 +147,7 @@ export function TransactionForm({
         <AmountInput id="tx-amount" value={amount} onChange={setAmount} />
       </Field>
 
-      <Field label="╪»╪│╪¬┘çΓÇî╪¿┘å╪»█î" htmlFor="tx-category" error={errors.category}>
+      <Field label="دسته‌بندی" htmlFor="tx-category" error={errors.category}>
         <select
           id="tx-category"
           value={category}
@@ -161,20 +161,20 @@ export function TransactionForm({
         </select>
       </Field>
 
-      <Field label="╪¬╪º╪▒█î╪«" htmlFor="tx-date" error={errors.date}>
+      <Field label="تاریخ" htmlFor="tx-date" error={errors.date}>
         <JalaliDateInput id="tx-date" value={date} onChange={setDate} />
       </Field>
 
       {advancedTransactions ? (
         <>
           <div className="row" style={{ padding: "4px 0" }}>
-            <span>╪¿╪º╪▓┌»╪┤╪¬ ┘ê╪¼┘ç (Refund)</span>
+            <span>بازگشت وجه (Refund)</span>
             <span className="sw">
               <input
                 type="checkbox"
                 checked={isRefund}
                 onChange={(event) => setIsRefund(event.target.checked)}
-                aria-label="╪¿╪º╪▓┌»╪┤╪¬ ┘ê╪¼┘ç"
+                aria-label="بازگشت وجه"
               />
               <i />
             </span>
@@ -182,12 +182,12 @@ export function TransactionForm({
 
           {type === "EXPENSE" ? (
             <Field
-              label="┘à┘å╪¿╪╣ ┘╛╪▒╪»╪º╪«╪¬"
+              label="منبع پرداخت"
               htmlFor="tx-source"
               error={errors.paymentSource}
               hint={
                 thirdPartyPurchases
-                  ? "╪º┌»╪▒ ╪┤╪«╪╡ ╪»█î┌»╪▒█î ┘ç╪▓█î┘å┘ç ╪▒╪º ┘╛╪▒╪»╪º╪«╪¬ ┌⌐╪▒╪»┘ç╪î ┘à╪¿┘ä╪║ ╪º╪▓ ┌⌐█î┘ü ┘╛┘ê┘ä ╪┤┘à╪º ┌⌐┘à ┘å┘à█îΓÇî╪┤┘ê╪» ┘ê █î┌⌐ ╪¿╪»┘ç█î ╪½╪¿╪¬ ┘à█îΓÇî┌»╪▒╪»╪»."
+                  ? "اگر شخص دیگری هزینه را پرداخت کرده، مبلغ از کیف پول شما کم نمی‌شود و یک بدهی ثبت می‌گردد."
                   : undefined
               }
             >
@@ -211,7 +211,7 @@ export function TransactionForm({
 
           {thirdParty ? (
             <Field
-              label="┘╛╪▒╪»╪º╪«╪¬ΓÇî┌⌐┘å┘å╪»┘ç"
+              label="پرداخت‌کننده"
               htmlFor="tx-person"
               error={errors.personName}
             >
@@ -219,7 +219,7 @@ export function TransactionForm({
                 id="tx-person"
                 value={personName}
                 onChange={(event) => setPersonName(event.target.value)}
-                placeholder="┘å╪º┘à ╪┤╪«╪╡ █î╪º ╪│╪º╪▓┘à╪º┘å"
+                placeholder="نام شخص یا سازمان"
                 autoComplete="off"
               />
             </Field>
@@ -227,17 +227,17 @@ export function TransactionForm({
 
           {multipleWallets && !thirdParty ? (
             <Field
-              label="┌⌐█î┘ü ┘╛┘ê┘ä"
+              label="کیف پول"
               htmlFor="tx-wallet"
               error={errors.walletId}
-              hint="╪»╪▒ ╪╡┘ê╪▒╪¬ ╪«╪º┘ä█î ┌»╪░╪º╪┤╪¬┘å╪î ╪¬╪▒╪º┌⌐┘å╪┤ ╪¿┘ç ┌⌐█î┘ü ┘╛┘ê┘ä ┘à╪┤╪«╪╡█î ┘à╪¬╪╡┘ä ┘å┘à█îΓÇî╪┤┘ê╪»."
+              hint="در صورت خالی گذاشتن، تراکنش به کیف پول مشخصی متصل نمی‌شود."
             >
               <select
                 id="tx-wallet"
                 value={walletId}
                 onChange={(event) => setWalletId(event.target.value)}
               >
-                <option value="">╪¿╪»┘ê┘å ┌⌐█î┘ü ┘╛┘ê┘ä ┘à╪┤╪«╪╡</option>
+                <option value="">بدون کیف پول مشخص</option>
                 {wallets.map((wallet) => (
                   <option key={wallet.id} value={wallet.id}>
                     {wallet.name}
@@ -249,7 +249,7 @@ export function TransactionForm({
         </>
       ) : null}
 
-      <Field label="█î╪º╪»╪»╪º╪┤╪¬ (╪º╪«╪¬█î╪º╪▒█î)" htmlFor="tx-note" error={errors.note}>
+      <Field label="یادداشت (اختیاری)" htmlFor="tx-note" error={errors.note}>
         <textarea
           id="tx-note"
           value={note}
@@ -262,7 +262,7 @@ export function TransactionForm({
 
       <button type="submit" className="btn" disabled={pending}>
         {pending ? <span className="spinner" /> : null}
-        {initial ? "╪░╪«█î╪▒┘ç ╪¬╪║█î█î╪▒╪º╪¬" : "╪½╪¿╪¬ ╪¬╪▒╪º┌⌐┘å╪┤"}
+        {initial ? "ذخیره تغییرات" : "ثبت تراکنش"}
       </button>
     </form>
   );

@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getOptionalUser } from "@/lib/session";
 import { getEntitlements } from "@/lib/plans";
@@ -18,13 +18,13 @@ function toJSON(value: unknown): string {
 export async function GET() {
   const context = await getOptionalUser();
   if (!context) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "لطفا ابتدا وارد حساب شوید" }, { status: 401 });
   }
 
   const { entitlements } = await getEntitlements(context.user.id, context.user.role);
   if (!entitlements.exports) {
     return NextResponse.json(
-      { error: "ظ¾ط´طھغŒط¨ط§ظ†â€Œع¯غŒط±غŒ ظ…ط®طµظˆطµ ط§ط´طھط±ط§ع© ط­ط±ظپظ‡â€Œط§غŒ ط§ط³طھ" },
+      { error: "گرفتن خروجی برای این اشتراک حرفه‌ای فعال نیست" },
       { status: 403 },
     );
   }
@@ -112,9 +112,8 @@ export async function GET() {
     status: 200,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Content-Disposition": `attachment; filename=\"${filename}\"`,
       "Cache-Control": "no-store",
     },
   });
 }
-

@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
@@ -55,7 +55,7 @@ function revalidateFinance() {
 }
 
 function invalid(fieldErrors: Record<string, string>): ActionResult {
-  return { ok: false, error: "ط§ط·ظ„ط§ط¹ط§طھ ظˆط§ط±ط¯ ط´ط¯ظ‡ ظ…ط¹طھط¨ط± ظ†غŒط³طھ", fieldErrors };
+  return { ok: false, error: "اطلاعات وارد شده معتبر نیست", fieldErrors };
 }
 
 function failure(message: string): ActionResult {
@@ -136,14 +136,14 @@ async function walletCashGuard(
 ): Promise<string | null> {
   if (delta >= 0n) return null;
   const state = await walletBalanceIn(tx, userId, walletId);
-  if (!state) return "ع©غŒظپ ظ¾ظˆظ„ ط§ظ†طھط®ط§ط¨â€Œط´ط¯ظ‡ ظ…ط¹طھط¨ط± ظ†غŒط³طھ";
+  if (!state) return "کیف پول انتخاب‌شده معتبر نیست";
   const canGoNegative = walletCanGoNegative({
     type: state.type,
     allowNegative: state.allowNegative,
   });
   if (canGoNegative) return null;
   if (state.balance + delta < 0n) {
-    return `ظ…ظˆط¬ظˆط¯غŒ ع©غŒظپ ظ¾ظˆظ„ آ«${state.name}آ» ط¨ط±ط§غŒ ط§غŒظ† ط¹ظ…ظ„غŒط§طھ ع©ط§ظپغŒ ظ†غŒط³طھ. ط«ط¨طھ ظ…ظˆط¬ظˆط¯غŒ ظ…ظ†ظپغŒ ط¨ط±ط§غŒ ط§غŒظ† ع©غŒظپ ظ¾ظˆظ„ ط؛غŒط±ظپط¹ط§ظ„ ط§ط³طھ.`;
+    return `موجودی کیف پول «${state.name}» برای این عملیات کافی نیست. ثبت موجودی منفی برای این کیف پول غیرفعال است.`;
   }
   return null;
 }
@@ -261,13 +261,13 @@ function ledgerKindFor(input: {
   if (input.kind && !DIRECT_TRANSACTION_KINDS.has(input.kind)) {
     return {
       error:
-        "ط§غŒظ† ظ†ظˆط¹ طھط±ط§ع©ظ†ط´ ط¨ط§غŒط¯ ط§ط² طµظپط­ظ‡ ط¨ط¯ظ‡غŒطŒ ع©غŒظپ ظ¾ظˆظ„ غŒط§ طھط·ط¨غŒظ‚ ظ…ظˆط¬ظˆط¯غŒ ط«ط¨طھ ط´ظˆط¯",
+        "این نوع تراکنش باید از صفحه بدهی، کیف پول یا تطبیق موجودی ثبت شود",
     };
   }
 
   if (isThirdPartySource(input.paymentSource, input.kind)) {
     if (input.type !== "EXPENSE") {
-      return { error: "ط®ط±غŒط¯ ظ¾ط±ط¯ط§ط®طھâ€Œط´ط¯ظ‡ طھظˆط³ط· ط´ط®طµ ط¯غŒع¯ط± ظپظ‚ط· ط¨ط±ط§غŒ ظ‡ط²غŒظ†ظ‡ ط§ط³طھ" };
+      return { error: "خرید پرداخت‌شده توسط شخص دیگر فقط برای هزینه است" };
     }
     return { kind: "THIRD_PARTY_PURCHASE", affectsCash: false };
   }
@@ -310,32 +310,32 @@ export async function createTransaction(input: unknown): Promise<ActionResult> {
 
   const advanced = advancedTransactionRequested(data);
   if (advanced && !entitlements.advancedTransactionTypes) {
-    return failure("ط«ط¨طھ طھط±ط§ع©ظ†ط´â€Œظ‡ط§غŒ ظ¾غŒط´ط±ظپطھظ‡ ظ…ط®طµظˆطµ ط§ط´طھط±ط§ع© ط­ط±ظپظ‡â€Œط§غŒ ط§ط³طھ");
+    return failure("ثبت تراکنش‌های پیشرفته مخصوص اشتراک حرفه‌ای است");
   }
 
   const meta = await validCategory(user.id, data.category);
-  if (!meta) return failure("ط¯ط³طھظ‡â€Œط¨ظ†ط¯غŒ ط§ظ†طھط®ط§ط¨â€Œط´ط¯ظ‡ ظ…ط¹طھط¨ط± ظ†غŒط³طھ");
+  if (!meta) return failure("دسته‌بندی انتخاب‌شده معتبر نیست");
   if (meta.type !== data.type) {
-    return failure("ط¯ط³طھظ‡â€Œط¨ظ†ط¯غŒ ط§ظ†طھط®ط§ط¨â€Œط´ط¯ظ‡ ط¨ط§ ظ†ظˆط¹ طھط±ط§ع©ظ†ط´ ظ‡ظ…â€Œط®ظˆط§ظ†غŒ ظ†ط¯ط§ط±ط¯");
+    return failure("دسته‌بندی انتخاب‌شده با نوع تراکنش هم‌خوانی ندارد");
   }
 
   const date = parseDateInput(data.date);
-  if (!date) return invalid({ date: "طھط§ط±غŒط® ظ…ط¹طھط¨ط± ظ†غŒط³طھ" });
+  if (!date) return invalid({ date: "تاریخ معتبر نیست" });
 
   let walletId: string | null = null;
   if (data.walletId) {
     if (!entitlements.multipleWallets) {
-      return failure("ط§طھطµط§ظ„ طھط±ط§ع©ظ†ط´ ط¨ظ‡ ع©غŒظپ ظ¾ظˆظ„ ظ…ط®طµظˆطµ ط§ط´طھط±ط§ع© ط­ط±ظپظ‡â€Œط§غŒ ط§ط³طھ");
+      return failure("اتصال تراکنش به کیف پول مخصوص اشتراک حرفه‌ای است");
     }
     if (!(await ownsWallet(user.id, data.walletId))) {
-      return failure("ع©غŒظپ ظ¾ظˆظ„ ط§ظ†طھط®ط§ط¨â€Œط´ط¯ظ‡ ظ…ط¹طھط¨ط± ظ†غŒط³طھ");
+      return failure("کیف پول انتخاب‌شده معتبر نیست");
     }
     walletId = data.walletId;
   }
 
   const paymentSource = data.paymentSource ?? "OWN_WALLET";
   if (paymentSource !== "OWN_WALLET" && !entitlements.thirdPartyPurchases) {
-    return failure("ط«ط¨طھ ط®ط±غŒط¯ ظ¾ط±ط¯ط§ط®طھâ€Œط´ط¯ظ‡ طھظˆط³ط· ط´ط®طµ ط¯غŒع¯ط± ظ…ط®طµظˆطµ ط§ط´طھط±ط§ع© ط­ط±ظپظ‡â€Œط§غŒ ط§ط³طھ");
+    return failure("ثبت خرید پرداخت‌شده توسط شخص دیگر مخصوص اشتراک حرفه‌ای است");
   }
 
   const ledger = ledgerKindFor({
@@ -347,7 +347,7 @@ export async function createTransaction(input: unknown): Promise<ActionResult> {
 
   const thirdParty = ledger.kind === "THIRD_PARTY_PURCHASE";
   if (thirdParty && !data.personName) {
-    return invalid({ personName: "ظ†ط§ظ… ط´ط®طµ غŒط§ ط³ط§ط²ظ…ط§ظ† ظ¾ط±ط¯ط§ط®طھâ€Œع©ظ†ظ†ط¯ظ‡ ط±ط§ ظˆط§ط±ط¯ ع©ظ†غŒط¯" });
+    return invalid({ personName: "نام شخص یا سازمان پرداخت‌کننده را وارد کنید" });
   }
 
   const amount = BigInt(data.amount);
@@ -374,7 +374,7 @@ export async function createTransaction(input: unknown): Promise<ActionResult> {
             amount,
             personName: data.personName!,
             description:
-              "ط®ط±غŒط¯ ظ¾ط±ط¯ط§ط®طھâ€Œط´ط¯ظ‡ طھظˆط³ط· ط´ط®طµ ط¯غŒع¯ط±ط› ط§غŒظ† ط¨ط¯ظ‡غŒ ط¨ظ‡â€Œطµظˆط±طھ ط®ظˆط¯ع©ط§ط± ط«ط¨طھ ط´ط¯.",
+              "خرید پرداخت‌شده توسط شخص دیگر؛ این بدهی به‌صورت خودکار ثبت شد.",
             createdDate: date,
             walletId,
           },
@@ -440,11 +440,11 @@ export async function updateTransaction(
   const existing = await prisma.transaction.findFirst({
     where: { id, userId: user.id, deletedAt: null },
   });
-  if (!existing) return failure("ط§غŒظ† طھط±ط§ع©ظ†ط´ ظ¾غŒط¯ط§ ظ†ط´ط¯");
+  if (!existing) return failure("این تراکنش پیدا نشد");
 
   if (SYSTEM_TRANSACTION_KINDS.has(existing.kind)) {
     return failure(
-      "ط§غŒظ† طھط±ط§ع©ظ†ط´ ط³غŒط³طھظ…غŒ ط§ط³طھ ظˆ ط¨ط§غŒط¯ ط§ط² طµظپط­ظ‡ ط¨ط¯ظ‡غŒطŒ ع©غŒظپ ظ¾ظˆظ„ غŒط§ طھط·ط¨غŒظ‚ ظ…ظˆط¬ظˆط¯غŒ ظ…ط¯غŒط±غŒطھ ط´ظˆط¯",
+      "این تراکنش سیستمی است و باید از صفحه بدهی، کیف پول یا تطبیق موجودی مدیریت شود",
     );
   }
 
@@ -458,29 +458,29 @@ export async function updateTransaction(
     existing.linkedDebtId !== null ||
     existing.paymentSource !== "OWN_WALLET";
   if (advanced && !entitlements.advancedTransactionTypes) {
-    return failure("ظˆغŒط±ط§غŒط´ طھط±ط§ع©ظ†ط´â€Œظ‡ط§غŒ ظ¾غŒط´ط±ظپطھظ‡ ظ…ط®طµظˆطµ ط§ط´طھط±ط§ع© ط­ط±ظپظ‡â€Œط§غŒ ط§ط³طھ");
+    return failure("ویرایش تراکنش‌های پیشرفته مخصوص اشتراک حرفه‌ای است");
   }
 
   const meta = await validCategory(user.id, data.category);
-  if (!meta) return failure("ط¯ط³طھظ‡â€Œط¨ظ†ط¯غŒ ط§ظ†طھط®ط§ط¨â€Œط´ط¯ظ‡ ظ…ط¹طھط¨ط± ظ†غŒط³طھ");
+  if (!meta) return failure("دسته‌بندی انتخاب‌شده معتبر نیست");
   if (meta.type !== data.type) {
-    return failure("ط¯ط³طھظ‡â€Œط¨ظ†ط¯غŒ ط§ظ†طھط®ط§ط¨â€Œط´ط¯ظ‡ ط¨ط§ ظ†ظˆط¹ طھط±ط§ع©ظ†ط´ ظ‡ظ…â€Œط®ظˆط§ظ†غŒ ظ†ط¯ط§ط±ط¯");
+    return failure("دسته‌بندی انتخاب‌شده با نوع تراکنش هم‌خوانی ندارد");
   }
 
   const date = parseDateInput(data.date);
-  if (!date) return invalid({ date: "طھط§ط±غŒط® ظ…ط¹طھط¨ط± ظ†غŒط³طھ" });
+  if (!date) return invalid({ date: "تاریخ معتبر نیست" });
 
   const walletId = data.walletId ?? existing.walletId;
   if (walletId && !(await ownsWallet(user.id, walletId))) {
-    return failure("ع©غŒظپ ظ¾ظˆظ„ ط§ظ†طھط®ط§ط¨â€Œط´ط¯ظ‡ ظ…ط¹طھط¨ط± ظ†غŒط³طھ");
+    return failure("کیف پول انتخاب‌شده معتبر نیست");
   }
   if (walletId && !entitlements.multipleWallets) {
-    return failure("ط§طھطµط§ظ„ طھط±ط§ع©ظ†ط´ ط¨ظ‡ ع©غŒظپ ظ¾ظˆظ„ ظ…ط®طµظˆطµ ط§ط´طھط±ط§ع© ط­ط±ظپظ‡â€Œط§غŒ ط§ط³طھ");
+    return failure("اتصال تراکنش به کیف پول مخصوص اشتراک حرفه‌ای است");
   }
 
   const paymentSource = data.paymentSource ?? existing.paymentSource;
   if (paymentSource !== "OWN_WALLET" && !entitlements.thirdPartyPurchases) {
-    return failure("ط«ط¨طھ ط®ط±غŒط¯ ظ¾ط±ط¯ط§ط®طھâ€Œط´ط¯ظ‡ طھظˆط³ط· ط´ط®طµ ط¯غŒع¯ط± ظ…ط®طµظˆطµ ط§ط´طھط±ط§ع© ط­ط±ظپظ‡â€Œط§غŒ ط§ط³طھ");
+    return failure("ثبت خرید پرداخت‌شده توسط شخص دیگر مخصوص اشتراک حرفه‌ای است");
   }
 
   const ledger = ledgerKindFor({
@@ -529,7 +529,7 @@ export async function updateTransaction(
         // The purchase is no longer paid by a third party: cancel the automatic
         // payable, but never if money has already been repaid against it.
         if (debt && debt.paidAmount > 0n) {
-          return "ط§غŒظ† طھط±ط§ع©ظ†ط´ ط¨ط¯ظ‡غŒ ظ…ط±طھط¨ط· ط¯ط§ط±ط¯ ع©ظ‡ ط¨ط®ط´غŒ ط§ط² ط¢ظ† ظ¾ط±ط¯ط§ط®طھ ط´ط¯ظ‡ ط§ط³طھط› ط§ط¨طھط¯ط§ ط§ط² طµظپط­ظ‡ ط¨ط¯ظ‡غŒâ€Œظ‡ط§ ط§ط³طھظپط§ط¯ظ‡ ع©ظ†غŒط¯";
+          return "این تراکنش بدهی مرتبط دارد که بخشی از آن پرداخت شده است؛ ابتدا از صفحه بدهی‌ها استفاده کنید";
         }
         if (debt) {
           await tx.debt.update({
@@ -541,7 +541,7 @@ export async function updateTransaction(
       } else if (debt) {
         const nextPaid = debt.paidAmount;
         if (amount < nextPaid) {
-          return "ظ…ط¨ظ„ط؛ ط¬ط¯غŒط¯ ط§ط² ظ…ط¨ظ„ط؛ ظ¾ط±ط¯ط§ط®طھâ€Œط´ط¯ظ‡ ط¨ط§ط¨طھ ط¨ط¯ظ‡غŒ ع©ظ…طھط± ط§ط³طھ";
+          return "مبلغ جدید از مبلغ پرداخت‌شده بابت بدهی کمتر است";
         }
         await tx.debt.update({
           where: { id: debt.id },
@@ -557,7 +557,7 @@ export async function updateTransaction(
 
     if (thirdParty && !linkedDebtId) {
       if (!personName) {
-        return "ظ†ط§ظ… ط´ط®طµ غŒط§ ط³ط§ط²ظ…ط§ظ† ظ¾ط±ط¯ط§ط®طھâ€Œع©ظ†ظ†ط¯ظ‡ ط±ط§ ظˆط§ط±ط¯ ع©ظ†غŒط¯";
+        return "نام شخص یا سازمان پرداخت‌کننده را وارد کنید";
       }
       const debt = await tx.debt.create({
         data: {
@@ -567,7 +567,7 @@ export async function updateTransaction(
           amount,
           personName,
           description:
-            "ط®ط±غŒط¯ ظ¾ط±ط¯ط§ط®طھâ€Œط´ط¯ظ‡ طھظˆط³ط· ط´ط®طµ ط¯غŒع¯ط±ط› ط§غŒظ† ط¨ط¯ظ‡غŒ ط¨ظ‡â€Œطµظˆط±طھ ط®ظˆط¯ع©ط§ط± ط«ط¨طھ ط´ط¯.",
+            "خرید پرداخت‌شده توسط شخص دیگر؛ این بدهی به‌صورت خودکار ثبت شد.",
           createdDate: date,
           walletId,
         },
@@ -672,11 +672,11 @@ export async function deleteTransaction(id: string): Promise<ActionResult> {
   const transaction = await prisma.transaction.findFirst({
     where: { id, userId: user.id, deletedAt: null },
   });
-  if (!transaction) return failure("ط§غŒظ† طھط±ط§ع©ظ†ط´ ظ¾غŒط¯ط§ ظ†ط´ط¯");
+  if (!transaction) return failure("این تراکنش پیدا نشد");
 
   if (SYSTEM_TRANSACTION_KINDS.has(transaction.kind)) {
     return failure(
-      "ط§غŒظ† طھط±ط§ع©ظ†ط´ ط³غŒط³طھظ…غŒ ط§ط³طھط› ط¨ط±ط§غŒ ط¨ط±ع¯ط´طھ ط¢ظ† ط§ط² طµظپط­ظ‡ ط¨ط¯ظ‡غŒطŒ ع©غŒظپ ظ¾ظˆظ„ غŒط§ طھط·ط¨غŒظ‚ ظ…ظˆط¬ظˆط¯غŒ ط§ط³طھظپط§ط¯ظ‡ ع©ظ†غŒط¯",
+      "این تراکنش سیستمی است؛ برای برگشت آن از صفحه بدهی، کیف پول یا تطبیق موجودی استفاده کنید",
     );
   }
 
@@ -687,7 +687,7 @@ export async function deleteTransaction(id: string): Promise<ActionResult> {
     });
     if (debt && debt.status !== "CANCELLED" && debtDisplayOpen(debt)) {
       return failure(
-        "ط§غŒظ† طھط±ط§ع©ظ†ط´ ط¨ظ‡ غŒع© ط¨ط¯ظ‡غŒ ط¨ط§ط² ظ…طھطµظ„ ط§ط³طھط› ط§ط¨طھط¯ط§ ط¨ط¯ظ‡غŒ ط±ط§ طھط³ظˆغŒظ‡ غŒط§ ظ„ط؛ظˆ ع©ظ†غŒط¯",
+        "این تراکنش به یک بدهی باز متصل است؛ ابتدا بدهی را تسویه یا لغو کنید",
       );
     }
   }
@@ -715,7 +715,7 @@ export async function deleteTransaction(id: string): Promise<ActionResult> {
       targetType: "transaction",
       targetId: transaction.id,
       before: transactionAuditValue(transaction),
-      note: "ط­ط°ظپ ظ†ط±ظ…ط› ط³ط§ط¨ظ‚ظ‡ ظ…ط§ظ„غŒ ط­ظپط¸ ظ…غŒâ€Œط´ظˆط¯",
+      note: "حذف نرم؛ سابقه مالی حفظ می‌شود",
     });
   });
 
@@ -748,7 +748,7 @@ export async function createPayment(input: unknown): Promise<ActionResult> {
 
   const data = parsed.data;
   const dueDate = parseDateInput(data.dueDate);
-  if (!dueDate) return invalid({ dueDate: "طھط§ط±غŒط® ط³ط±ط±ط³غŒط¯ ظ…ط¹طھط¨ط± ظ†غŒط³طھ" });
+  if (!dueDate) return invalid({ dueDate: "تاریخ سررسید معتبر نیست" });
 
   await prisma.payment.create({
     data: {
@@ -776,16 +776,16 @@ export async function updatePayment(
 
   const data = parsed.data;
   const dueDate = parseDateInput(data.dueDate);
-  if (!dueDate) return invalid({ dueDate: "طھط§ط±غŒط® ط³ط±ط±ط³غŒط¯ ظ…ط¹طھط¨ط± ظ†غŒط³طھ" });
+  if (!dueDate) return invalid({ dueDate: "تاریخ سررسید معتبر نیست" });
 
   const current = await prisma.payment.findFirst({
     where: { id, userId: user.id },
     select: { paidAt: true, paidAmount: true },
   });
-  if (!current) return failure("ط§غŒظ† ظ¾ط±ط¯ط§ط®طھ ظ¾غŒط¯ط§ ظ†ط´ط¯");
-  if (current.paidAt) return failure("ظ¾ط±ط¯ط§ط®طھ طھط³ظˆغŒظ‡â€Œط´ط¯ظ‡ ظ‚ط§ط¨ظ„ ظˆغŒط±ط§غŒط´ ظ†غŒط³طھ");
+  if (!current) return failure("این پرداخت پیدا نشد");
+  if (current.paidAt) return failure("پرداخت تسویه‌شده قابل ویرایش نیست");
   if (BigInt(data.amount) < current.paidAmount) {
-    return failure("ظ…ط¨ظ„ط؛ ط¬ط¯غŒط¯ ط§ط² ظ…ط¨ظ„ط؛ ظ¾ط±ط¯ط§ط®طھâ€Œط´ط¯ظ‡ ع©ظ…طھط± ط§ط³طھ");
+    return failure("مبلغ جدید از مبلغ پرداخت‌شده کمتر است");
   }
 
   const result = await prisma.payment.updateMany({
@@ -800,7 +800,7 @@ export async function updatePayment(
     },
   });
 
-  if (result.count === 0) return failure("ط§غŒظ† ظ¾ط±ط¯ط§ط®طھ ظ¾غŒط¯ط§ ظ†ط´ط¯ غŒط§ ظ„ط؛ظˆ ط´ط¯ظ‡ ط§ط³طھ");
+  if (result.count === 0) return failure("این پرداخت پیدا نشد یا لغو شده است");
   revalidateFinance();
   return { ok: true };
 }
@@ -811,7 +811,7 @@ export async function deletePayment(id: string): Promise<ActionResult> {
     where: { id, userId: user.id },
     select: { id: true },
   });
-  if (!payment) return failure("ط§غŒظ† ظ¾ط±ط¯ط§ط®طھ ظ¾غŒط¯ط§ ظ†ط´ط¯");
+  if (!payment) return failure("این پرداخت پیدا نشد");
 
   await prisma.$transaction([
     prisma.transaction.deleteMany({ where: { paymentId: id, userId: user.id } }),
@@ -833,14 +833,14 @@ export async function payPayment(id: string, input?: unknown): Promise<ActionRes
   const payment = await prisma.payment.findFirst({
     where: { id, userId: user.id },
   });
-  if (!payment) return failure("ط§غŒظ† ظ¾ط±ط¯ط§ط®طھ ظ¾غŒط¯ط§ ظ†ط´ط¯");
-  if (payment.cancelledAt) return failure("ط§غŒظ† ظ¾ط±ط¯ط§ط®طھ ظ„ط؛ظˆ ط´ط¯ظ‡ ط§ط³طھ");
-  if (payment.paidAt) return failure("ط§غŒظ† ظ¾ط±ط¯ط§ط®طھ ظ‚ط¨ظ„ط§ظ‹ طھط³ظˆغŒظ‡ ط´ط¯ظ‡ ط§ط³طھ");
+  if (!payment) return failure("این پرداخت پیدا نشد");
+  if (payment.cancelledAt) return failure("این پرداخت لغو شده است");
+  if (payment.paidAt) return failure("این پرداخت قبلاً تسویه شده است");
 
   const total = Number(payment.amount);
   const alreadyPaid = Number(payment.paidAmount);
   const remaining = total - alreadyPaid;
-  if (remaining <= 0) return failure("ط§غŒظ† ظ¾ط±ط¯ط§ط®طھ طھط³ظˆغŒظ‡ ط´ط¯ظ‡ ط§ط³طھ");
+  if (remaining <= 0) return failure("این پرداخت تسویه شده است");
 
   let amount = remaining;
   let note: string | undefined;
@@ -852,10 +852,10 @@ export async function payPayment(id: string, input?: unknown): Promise<ActionRes
     note = parsed.data.note;
   }
 
-  if (amount <= 0) return failure("ظ…ط¨ظ„ط؛ ظ¾ط±ط¯ط§ط®طھ ط¨ط§غŒط¯ ط¨غŒط´طھط± ط§ط² طµظپط± ط¨ط§ط´ط¯");
-  if (amount > remaining) return failure("ظ…ط¨ظ„ط؛ ظ¾ط±ط¯ط§ط®طھ ط§ط² ط¨ط§ظ‚غŒâ€Œظ…ط§ظ†ط¯ظ‡ ط¨غŒط´طھط± ط§ط³طھ");
+  if (amount <= 0) return failure("مبلغ پرداخت باید بیشتر از صفر باشد");
+  if (amount > remaining) return failure("مبلغ پرداخت از باقی‌مانده بیشتر است");
   if (amount < remaining && !entitlements.partialPayments) {
-    return failure("ظ¾ط±ط¯ط§ط®طھ ظ…ط±ط­ظ„ظ‡â€Œط§غŒ ظ…ط®طµظˆطµ ط§ط´طھط±ط§ع© ط­ط±ظپظ‡â€Œط§غŒ ط§ط³طھ");
+    return failure("پرداخت مرحله‌ای مخصوص اشتراک حرفه‌ای است");
   }
 
   const isReceivable = payment.kind === "RECEIVABLE";
@@ -900,7 +900,7 @@ export async function payPayment(id: string, input?: unknown): Promise<ActionRes
         type: isReceivable ? "INCOME" : "EXPENSE",
         category,
         date: todayNoon(),
-        note: note ?? (amount === remaining ? "طھط³ظˆغŒظ‡ ظ¾ط±ط¯ط§ط®طھ" : "ظ¾ط±ط¯ط§ط®طھ ظ…ط±ط­ظ„ظ‡â€Œط§غŒ"),
+        note: note ?? (amount === remaining ? "تسویه پرداخت" : "پرداخت مرحله‌ای"),
         paymentId: payment.id,
         budgetId: budget?.id ?? null,
       },
@@ -943,7 +943,7 @@ export async function payPayment(id: string, input?: unknown): Promise<ActionRes
   });
 
   if (!settled) {
-    return failure("ط§غŒظ† ظ¾ط±ط¯ط§ط®طھ ظ‡ظ…â€Œط²ظ…ط§ظ† طھظˆط³ط· ط¯ط±ط®ظˆط§ط³طھ ط¯غŒع¯ط±غŒ طھط؛غŒغŒط± ع©ط±ط¯ط› ط¯ظˆط¨ط§ط±ظ‡ طھظ„ط§ط´ ع©ظ†غŒط¯");
+    return failure("این پرداخت هم‌زمان توسط درخواست دیگری تغییر کرد؛ دوباره تلاش کنید");
   }
 
   revalidateFinance();
@@ -961,8 +961,8 @@ export async function markPaymentUnpaid(id: string): Promise<ActionResult> {
     where: { id, userId: user.id },
     select: { id: true, paidAmount: true },
   });
-  if (!payment) return failure("ط§غŒظ† ظ¾ط±ط¯ط§ط®طھ ظ¾غŒط¯ط§ ظ†ط´ط¯");
-  if (Number(payment.paidAmount) === 0) return failure("ط§غŒظ† ظ¾ط±ط¯ط§ط®طھ طھط³ظˆغŒظ‡ ظ†ط´ط¯ظ‡ ط§ط³طھ");
+  if (!payment) return failure("این پرداخت پیدا نشد");
+  if (Number(payment.paidAmount) === 0) return failure("این پرداخت تسویه نشده است");
 
   await prisma.$transaction([
     prisma.transaction.deleteMany({ where: { paymentId: id, userId: user.id } }),
@@ -982,9 +982,9 @@ export async function cancelPayment(id: string): Promise<ActionResult> {
     where: { id, userId: user.id },
     select: { id: true, paidAt: true, cancelledAt: true },
   });
-  if (!payment) return failure("ط§غŒظ† ظ¾ط±ط¯ط§ط®طھ ظ¾غŒط¯ط§ ظ†ط´ط¯");
-  if (payment.cancelledAt) return failure("ط§غŒظ† ظ¾ط±ط¯ط§ط®طھ ظ‚ط¨ظ„ط§ظ‹ ظ„ط؛ظˆ ط´ط¯ظ‡ ط§ط³طھ");
-  if (payment.paidAt) return failure("ظ¾ط±ط¯ط§ط®طھ طھط³ظˆغŒظ‡â€Œط´ط¯ظ‡ ط±ط§ ظ†ظ…غŒâ€Œطھظˆط§ظ† ظ„ط؛ظˆ ع©ط±ط¯");
+  if (!payment) return failure("این پرداخت پیدا نشد");
+  if (payment.cancelledAt) return failure("این پرداخت قبلاً لغو شده است");
+  if (payment.paidAt) return failure("پرداخت تسویه‌شده را نمی‌توان لغو کرد");
 
   await prisma.payment.update({
     where: { id: payment.id },
@@ -1015,7 +1015,7 @@ export async function createGoal(input: unknown): Promise<ActionResult> {
     const count = await activeGoalCount(user.id);
     if (count >= entitlements.goals) {
       return failure(
-        `ط¯ط± ظ†ط³ط®ظ‡ ط±ط§غŒع¯ط§ظ† ط­ط¯ط§ع©ط«ط± ${entitlements.goals} ظ‡ط¯ظپ ظپط¹ط§ظ„ ظ…غŒâ€Œطھظˆط§ظ†غŒ ط¨ط³ط§ط²غŒ`,
+        `در نسخه رایگان حداکثر ${entitlements.goals} هدف فعال می‌توانی بسازی`,
       );
     }
   }
@@ -1061,7 +1061,7 @@ export async function updateGoal(id: string, input: unknown): Promise<ActionResu
     },
   });
 
-  if (result.count === 0) return failure("ط§غŒظ† ظ‡ط¯ظپ ظ¾غŒط¯ط§ ظ†ط´ط¯");
+  if (result.count === 0) return failure("این هدف پیدا نشد");
   revalidateFinance();
   return { ok: true };
 }
@@ -1069,7 +1069,7 @@ export async function updateGoal(id: string, input: unknown): Promise<ActionResu
 export async function deleteGoal(id: string): Promise<ActionResult> {
   const { user } = await requireUser();
   const result = await prisma.goal.deleteMany({ where: { id, userId: user.id } });
-  if (result.count === 0) return failure("ط§غŒظ† ظ‡ط¯ظپ ظ¾غŒط¯ط§ ظ†ط´ط¯");
+  if (result.count === 0) return failure("این هدف پیدا نشد");
   revalidateFinance();
   return { ok: true };
 }
@@ -1083,7 +1083,7 @@ export async function setGoalStatus(input: unknown): Promise<ActionResult> {
     where: { id: parsed.data.id, userId: user.id },
     select: { id: true },
   });
-  if (!goal) return failure("ط§غŒظ† ظ‡ط¯ظپ ظ¾غŒط¯ط§ ظ†ط´ط¯");
+  if (!goal) return failure("این هدف پیدا نشد");
 
   await prisma.goal.update({
     where: { id: goal.id },
@@ -1109,8 +1109,8 @@ export async function addGoalFunds(input: unknown): Promise<ActionResult> {
   const goal = await prisma.goal.findFirst({
     where: { id: parsed.data.goalId, userId: user.id },
   });
-  if (!goal) return failure("ط§غŒظ† ظ‡ط¯ظپ ظ¾غŒط¯ط§ ظ†ط´ط¯");
-  if (goal.status === "ARCHIVED") return failure("ط§غŒظ† ظ‡ط¯ظپ ط¨ط§غŒع¯ط§ظ†غŒ ط´ط¯ظ‡ ط§ط³طھ");
+  if (!goal) return failure("این هدف پیدا نشد");
+  if (goal.status === "ARCHIVED") return failure("این هدف بایگانی شده است");
 
   const direction = parsed.data.direction ?? "DEPOSIT";
   const amount = parsed.data.amount;
@@ -1119,10 +1119,10 @@ export async function addGoalFunds(input: unknown): Promise<ActionResult> {
   if (direction === "DEPOSIT") {
     const wallet = await getWalletSnapshot(user.id);
     if (amount > wallet.available) {
-      return failure("ظ…ظˆط¬ظˆط¯غŒ ط¢ط²ط§ط¯ ع©ط§ظپغŒ ط¨ط±ط§غŒ ط§غŒظ† ظ¾ط³â€Œط§ظ†ط¯ط§ط² ظˆط¬ظˆط¯ ظ†ط¯ط§ط±ط¯");
+      return failure("موجودی آزاد کافی برای این پس‌انداز وجود ندارد");
     }
   } else if (amount > saved) {
-    return failure("ظ…ط¨ظ„ط؛ ط¨ط±ط¯ط§ط´طھ ط§ط² ظ¾ط³â€Œط§ظ†ط¯ط§ط² ظ‡ط¯ظپ ط¨غŒط´طھط± ط§ط³طھ");
+    return failure("مبلغ برداشت از پس‌انداز هدف بیشتر است");
   }
 
   await prisma.$transaction(async (tx) => {
@@ -1186,23 +1186,23 @@ export async function saveBudget(input: unknown): Promise<ActionResult> {
   const data = parsed.data;
   const category = await validCategory(user.id, data.category);
   if (!category || category.type !== "EXPENSE") {
-    return failure("ط¯ط³طھظ‡â€Œط¨ظ†ط¯غŒ ط¨ظˆط¯ط¬ظ‡ ط¨ط§غŒط¯ غŒع© ط¯ط³طھظ‡ ظ‡ط²غŒظ†ظ‡ ظ…ط¹طھط¨ط± ط¨ط§ط´ط¯");
+    return failure("دسته‌بندی بودجه باید یک دسته هزینه معتبر باشد");
   }
 
   if (entitlements.budgets !== null) {
     const count = await activeBudgetCount(user.id);
     if (count >= entitlements.budgets) {
       return failure(
-        `ط¯ط± ظ†ط³ط®ظ‡ ط±ط§غŒع¯ط§ظ† ط­ط¯ط§ع©ط«ط± ${entitlements.budgets} ط¨ظˆط¯ط¬ظ‡ ظپط¹ط§ظ„ ظ…غŒâ€Œطھظˆط§ظ†غŒ ط¯ط§ط´طھظ‡ ط¨ط§ط´غŒ`,
+        `در نسخه رایگان حداکثر ${entitlements.budgets} بودجه فعال می‌توانی داشته باشی`,
       );
     }
   }
 
   if (data.isRecurring && !entitlements.recurringBudgets) {
-    return failure("ط¨ظˆط¯ط¬ظ‡ طھع©ط±ط§ط±ط´ظˆظ†ط¯ظ‡ ظ…ط®طµظˆطµ ط§ط´طھط±ط§ع© ط­ط±ظپظ‡â€Œط§غŒ ط§ط³طھ");
+    return failure("بودجه تکرارشونده مخصوص اشتراک حرفه‌ای است");
   }
   if (data.rollover && !entitlements.rollover) {
-    return failure("ط§ظ†طھظ‚ط§ظ„ ط¨ط§ظ‚غŒâ€Œظ…ط§ظ†ط¯ظ‡ ط¨ظˆط¯ط¬ظ‡ ظ…ط®طµظˆطµ ط§ط´طھط±ط§ع© ط­ط±ظپظ‡â€Œط§غŒ ط§ط³طھ");
+    return failure("انتقال باقی‌مانده بودجه مخصوص اشتراک حرفه‌ای است");
   }
 
   const type = data.periodType ?? "MONTHLY";
@@ -1214,14 +1214,14 @@ export async function saveBudget(input: unknown): Promise<ActionResult> {
     select: { id: true },
   });
   if (existing) {
-    return failure("ط¨ط±ط§غŒ ط§غŒظ† ط¯ط³طھظ‡ ط¯ط± ط¯ظˆط±ظ‡ ط¬ط§ط±غŒ ط¨ظˆط¯ط¬ظ‡ ط«ط¨طھ ط´ط¯ظ‡ ط§ط³طھط› ط¢ظ† ط±ط§ ظˆغŒط±ط§غŒط´ ع©ظ†غŒط¯");
+    return failure("برای این دسته در دوره جاری بودجه ثبت شده است؛ آن را ویرایش کنید");
   }
 
   if (allocated > 0) {
     const wallet = await getWalletSnapshot(user.id);
     if (allocated > wallet.available) {
       return failure(
-        `ظ…ظˆط¬ظˆط¯غŒ ط¢ط²ط§ط¯ ع©ط§ظپغŒ ظ†غŒط³طھط› ط­ط¯ط§ع©ط«ط± ${wallet.available.toLocaleString("en-US")} طھظˆظ…ط§ظ† ظ‚ط§ط¨ظ„ طھط®طµغŒطµ ط§ط³طھ`,
+        `موجودی آزاد کافی نیست؛ حداکثر ${wallet.available.toLocaleString("en-US")} تومان قابل تخصیص است`,
       );
     }
   }
@@ -1272,20 +1272,20 @@ export async function updateBudget(
   const budget = await prisma.budget.findFirst({
     where: { id, userId: user.id },
   });
-  if (!budget) return failure("ط§غŒظ† ط¨ظˆط¯ط¬ظ‡ ظ¾غŒط¯ط§ ظ†ط´ط¯");
-  if (budget.archivedAt) return failure("ط§غŒظ† ط¨ظˆط¯ط¬ظ‡ ط¨ط§غŒع¯ط§ظ†غŒ ط´ط¯ظ‡ ط§ط³طھ");
+  if (!budget) return failure("این بودجه پیدا نشد");
+  if (budget.archivedAt) return failure("این بودجه بایگانی شده است");
 
   const data = parsed.data;
   const category = await validCategory(user.id, data.category);
   if (!category || category.type !== "EXPENSE") {
-    return failure("ط¯ط³طھظ‡â€Œط¨ظ†ط¯غŒ ط¨ظˆط¯ط¬ظ‡ ط¨ط§غŒط¯ غŒع© ط¯ط³طھظ‡ ظ‡ط²غŒظ†ظ‡ ظ…ط¹طھط¨ط± ط¨ط§ط´ط¯");
+    return failure("دسته‌بندی بودجه باید یک دسته هزینه معتبر باشد");
   }
 
   if (data.isRecurring && !entitlements.recurringBudgets) {
-    return failure("ط¨ظˆط¯ط¬ظ‡ طھع©ط±ط§ط±ط´ظˆظ†ط¯ظ‡ ظ…ط®طµظˆطµ ط§ط´طھط±ط§ع© ط­ط±ظپظ‡â€Œط§غŒ ط§ط³طھ");
+    return failure("بودجه تکرارشونده مخصوص اشتراک حرفه‌ای است");
   }
   if (data.rollover && !entitlements.rollover) {
-    return failure("ط§ظ†طھظ‚ط§ظ„ ط¨ط§ظ‚غŒâ€Œظ…ط§ظ†ط¯ظ‡ ط¨ظˆط¯ط¬ظ‡ ظ…ط®طµظˆطµ ط§ط´طھط±ط§ع© ط­ط±ظپظ‡â€Œط§غŒ ط§ط³طھ");
+    return failure("انتقال باقی‌مانده بودجه مخصوص اشتراک حرفه‌ای است");
   }
 
   const allocated = data.allocatedAmount ?? 0;
@@ -1295,7 +1295,7 @@ export async function updateBudget(
   if (delta > 0) {
     const wallet = await getWalletSnapshot(user.id);
     if (delta > wallet.available) {
-      return failure("ظ…ظˆط¬ظˆط¯غŒ ط¢ط²ط§ط¯ ع©ط§ظپغŒ ط¨ط±ط§غŒ ط§ظپط²ط§غŒط´ طھط®طµغŒطµ ظ†غŒط³طھ");
+      return failure("موجودی آزاد کافی برای افزایش تخصیص نیست");
     }
   }
 
@@ -1309,7 +1309,7 @@ export async function updateBudget(
     select: { id: true },
   });
   if (duplicate) {
-    return failure("ط¨ط±ط§غŒ ط§غŒظ† ط¯ط³طھظ‡ ط¯ط± ط¯ظˆط±ظ‡ ط¬ط§ط±غŒ ط¨ظˆط¯ط¬ظ‡ ط«ط¨طھ ط´ط¯ظ‡ ط§ط³طھ");
+    return failure("برای این دسته در دوره جاری بودجه ثبت شده است");
   }
 
   await prisma.budget.update({
@@ -1332,7 +1332,7 @@ export async function transferBudgetFunds(input: unknown): Promise<ActionResult>
   const { user } = await requireUser();
   const { entitlements } = await getEntitlements(user.id, user.role);
   if (!entitlements.budgetTransfers) {
-    return failure("ط§ظ†طھظ‚ط§ظ„ ط¨غŒظ† ط¨ظˆط¯ط¬ظ‡â€Œظ‡ط§ ظ…ط®طµظˆطµ ط§ط´طھط±ط§ع© ط­ط±ظپظ‡â€Œط§غŒ ط§ط³طھ");
+    return failure("انتقال بین بودجه‌ها مخصوص اشتراک حرفه‌ای است");
   }
 
   const parsed = budgetTransferSchema.safeParse(input);
@@ -1340,21 +1340,21 @@ export async function transferBudgetFunds(input: unknown): Promise<ActionResult>
 
   const { fromBudgetId, toBudgetId, amount, note } = parsed.data;
   if (fromBudgetId === toBudgetId) {
-    return failure("ط¨ظˆط¯ط¬ظ‡ ظ…ط¨ط¯ط£ ظˆ ظ…ظ‚طµط¯ ط¨ط§غŒط¯ ظ…طھظپط§ظˆطھ ط¨ط§ط´ظ†ط¯");
+    return failure("بودجه مبدأ و مقصد باید متفاوت باشند");
   }
 
   const [from, to] = await Promise.all([
     prisma.budget.findFirst({ where: { id: fromBudgetId, userId: user.id } }),
     prisma.budget.findFirst({ where: { id: toBudgetId, userId: user.id } }),
   ]);
-  if (!from || !to) return failure("ط¨ظˆط¯ط¬ظ‡ ط§ظ†طھط®ط§ط¨â€Œط´ط¯ظ‡ ظ¾غŒط¯ط§ ظ†ط´ط¯");
-  if (from.archivedAt || to.archivedAt) return failure("ط¨ظˆط¯ط¬ظ‡ ط¨ط§غŒع¯ط§ظ†غŒâ€Œط´ط¯ظ‡ ظ‚ط§ط¨ظ„ ط§ظ†طھظ‚ط§ظ„ ظ†غŒط³طھ");
+  if (!from || !to) return failure("بودجه انتخاب‌شده پیدا نشد");
+  if (from.archivedAt || to.archivedAt) return failure("بودجه بایگانی‌شده قابل انتقال نیست");
 
   const data = await loadEnvelopeData(user.id);
   const fromRow = data.rows.find((row) => row.id === from.id);
-  if (!fromRow) return failure("ط¨ظˆط¯ط¬ظ‡ ظ…ط¨ط¯ط£ ط¯ط± ط¯ظˆط±ظ‡ ط¬ط§ط±غŒ ظپط¹ط§ظ„ ظ†غŒط³طھ");
+  if (!fromRow) return failure("بودجه مبدأ در دوره جاری فعال نیست");
   if (amount > Math.max(0, fromRow.remaining)) {
-    return failure("ظ…ط¨ظ„ط؛ ط§ظ†طھظ‚ط§ظ„ ط§ط² ط¨ط§ظ‚غŒâ€Œظ…ط§ظ†ط¯ظ‡ ط¨ظˆط¯ط¬ظ‡ ظ…ط¨ط¯ط£ ط¨غŒط´طھط± ط§ط³طھ");
+    return failure("مبلغ انتقال از باقی‌مانده بودجه مبدأ بیشتر است");
   }
 
   await prisma.$transaction([
@@ -1387,7 +1387,7 @@ export async function archiveBudget(id: string): Promise<ActionResult> {
     where: { id, userId: user.id },
     select: { id: true },
   });
-  if (!budget) return failure("ط§غŒظ† ط¨ظˆط¯ط¬ظ‡ ظ¾غŒط¯ط§ ظ†ط´ط¯");
+  if (!budget) return failure("این بودجه پیدا نشد");
 
   await prisma.budget.update({
     where: { id: budget.id },
@@ -1401,7 +1401,7 @@ export async function archiveBudget(id: string): Promise<ActionResult> {
 export async function deleteBudget(id: string): Promise<ActionResult> {
   const { user } = await requireUser();
   const result = await prisma.budget.deleteMany({ where: { id, userId: user.id } });
-  if (result.count === 0) return failure("ط§غŒظ† ط¨ظˆط¯ط¬ظ‡ ظ¾غŒط¯ط§ ظ†ط´ط¯");
+  if (result.count === 0) return failure("این بودجه پیدا نشد");
   revalidateFinance();
   return { ok: true };
 }
@@ -1414,7 +1414,7 @@ export async function createCategory(input: unknown): Promise<ActionResult> {
   const { user } = await requireUser();
   const { entitlements } = await getEntitlements(user.id, user.role);
   if (!entitlements.customCategories) {
-    return failure("ط¯ط³طھظ‡â€Œط¨ظ†ط¯غŒ ط³ظپط§ط±ط´غŒ ظ…ط®طµظˆطµ ط§ط´طھط±ط§ع© ط­ط±ظپظ‡â€Œط§غŒ ط§ط³طھ");
+    return failure("دسته‌بندی سفارشی مخصوص اشتراک حرفه‌ای است");
   }
 
   const parsed = categorySchema.safeParse(input);
@@ -1431,7 +1431,7 @@ export async function createCategory(input: unknown): Promise<ActionResult> {
       },
     });
   } catch {
-    return failure("ط¯ط³طھظ‡â€Œط§غŒ ط¨ط§ ط§غŒظ† ظ†ط§ظ… ط§ط² ظ‚ط¨ظ„ ظˆط¬ظˆط¯ ط¯ط§ط±ط¯");
+    return failure("دسته‌ای با این نام از قبل وجود دارد");
   }
 
   revalidateFinance();
@@ -1443,7 +1443,7 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
   const result = await prisma.category.deleteMany({
     where: { id, userId: user.id },
   });
-  if (result.count === 0) return failure("ط§غŒظ† ط¯ط³طھظ‡ ظ¾غŒط¯ط§ ظ†ط´ط¯");
+  if (result.count === 0) return failure("این دسته پیدا نشد");
   revalidateFinance();
   return { ok: true };
 }
@@ -1459,7 +1459,7 @@ export async function createInvestment(input: unknown): Promise<ActionResult> {
 
   const data = parsed.data;
   const purchasedAt = parseDateInput(data.purchasedAt);
-  if (!purchasedAt) return invalid({ purchasedAt: "طھط§ط±غŒط® ط®ط±غŒط¯ ظ…ط¹طھط¨ط± ظ†غŒط³طھ" });
+  if (!purchasedAt) return invalid({ purchasedAt: "تاریخ خرید معتبر نیست" });
 
   await prisma.investment.create({
     data: {
@@ -1487,7 +1487,7 @@ export async function updateInvestment(
 
   const data = parsed.data;
   const purchasedAt = parseDateInput(data.purchasedAt);
-  if (!purchasedAt) return invalid({ purchasedAt: "طھط§ط±غŒط® ط®ط±غŒط¯ ظ…ط¹طھط¨ط± ظ†غŒط³طھ" });
+  if (!purchasedAt) return invalid({ purchasedAt: "تاریخ خرید معتبر نیست" });
 
   const result = await prisma.investment.updateMany({
     where: { id, userId: user.id },
@@ -1501,7 +1501,7 @@ export async function updateInvestment(
     },
   });
 
-  if (result.count === 0) return failure("ط§غŒظ† ط³ط±ظ…ط§غŒظ‡â€Œع¯ط°ط§ط±غŒ ظ¾غŒط¯ط§ ظ†ط´ط¯");
+  if (result.count === 0) return failure("این سرمایه‌گذاری پیدا نشد");
   revalidateFinance();
   return { ok: true };
 }
@@ -1511,7 +1511,7 @@ export async function deleteInvestment(id: string): Promise<ActionResult> {
   const result = await prisma.investment.deleteMany({
     where: { id, userId: user.id },
   });
-  if (result.count === 0) return failure("ط§غŒظ† ط³ط±ظ…ط§غŒظ‡â€Œع¯ط°ط§ط±غŒ ظ¾غŒط¯ط§ ظ†ط´ط¯");
+  if (result.count === 0) return failure("این سرمایه‌گذاری پیدا نشد");
   revalidateFinance();
   return { ok: true };
 }
@@ -1545,7 +1545,7 @@ export async function updateThemePreference(input: unknown): Promise<ActionResul
   // switch Light/Dark, and a lapsed Pro's saved palette is preserved so it is
   // restored automatically when the subscription is renewed.
   if (entitlements.plan !== "PRO" && parsed.data.themeName !== "ocean") {
-    return failure("طھظ…â€Œظ‡ط§غŒ ظˆغŒعکظ‡ ظپظ‚ط· ط¨ط±ط§غŒ ظ†ط³ط®ظ‡ ط­ط±ظپظ‡â€Œط§غŒ ظ‚ط§ط¨ظ„ ط§ط³طھظپط§ط¯ظ‡ ظ‡ط³طھظ†ط¯");
+    return failure("تم‌های ویژه فقط برای نسخه حرفه‌ای قابل استفاده هستند");
   }
 
   if (entitlements.plan === "PRO") {
