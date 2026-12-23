@@ -52,6 +52,8 @@ const FINANCE_PATHS = [
 
 function revalidateFinance() {
   for (const path of FINANCE_PATHS) revalidatePath(path);
+  // Keep the sidebar (primary wallet / balance) in sync after money changes.
+  revalidatePath("/", "layout");
 }
 
 function invalid(fieldErrors: Record<string, string>): ActionResult {

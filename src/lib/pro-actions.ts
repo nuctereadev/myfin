@@ -57,6 +57,9 @@ const PRO_PATHS = [
 function revalidatePro() {
   for (const path of PRO_PATHS) revalidatePath(path);
   revalidatePath("/wallets", "layout");
+  // The app layout renders the primary wallet in the sidebar; refresh it when
+  // the default wallet or any balance changes.
+  revalidatePath("/", "layout");
 }
 
 function failure(message: string): ActionResult {

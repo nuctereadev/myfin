@@ -87,6 +87,7 @@ export interface WalletOptionDto {
   type: string;
   currency: string;
   balance: number;
+  isPrimary: boolean;
 }
 
 export interface DebtDto {
@@ -461,6 +462,68 @@ export function resolveRange(
 /* Wallets                                                                     */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Total available cash across active cash-like wallets plus legacy cash that
+ * has no wallet yet. Mirrors getWalletOverview so the dashboard, budgets and
+ * the wallets page always show the same "total balance". Initial balances and
+ * wallet transfers are included; archived, investment and credit wallets are
+ * excluded.
+ */
+export async function getCashBalance(userId: string): Promise<bigint> {
+  const [wallets, transactions, transfers] = await Promise.all([
+    prisma.wallet.findMany({
+      where: { userId, deletedAt: null, archivedAt: null },
+      select: { id: true, type: true, initialBalance: true },
+    }),
+    prisma.transaction.findMany({
+      where: { userId, deletedAt: null, affectsCash: true },
+      select: {
+        walletId: true,
+        type: true,
+        amount: true,
+        affectsCash: true,
+        deletedAt: true,
+      },
+    }),
+    prisma.walletTransfer.findMany({
+      where: { userId, cancelledAt: null },
+      select: { fromWalletId: true, toWalletId: true, amount: true },
+    }),
+  ]);
+
+  const balances = new Map<string, bigint>();
+  for (const wallet of wallets) {
+    if (walletRole(wallet.type) !== "cash") continue;
+    balances.set(wallet.id, wallet.initialBalance);
+  }
+
+  let unassigned = 0n;
+  for (const transaction of transactions) {
+    if (!transaction.walletId) {
+      unassigned += cashDelta(transaction);
+      continue;
+    }
+    const current = balances.get(transaction.walletId);
+    if (current === undefined) continue;
+    balances.set(transaction.walletId, current + cashDelta(transaction));
+  }
+
+  for (const transfer of transfers) {
+    const from = balances.get(transfer.fromWalletId);
+    if (from !== undefined) {
+      balances.set(transfer.fromWalletId, from - transfer.amount);
+    }
+    const to = balances.get(transfer.toWalletId);
+    if (to !== undefined) {
+      balances.set(transfer.toWalletId, to + transfer.amount);
+    }
+  }
+
+  let total = unassigned;
+  for (const balance of balances.values()) total += balance;
+  return total;
+}
+
 export async function getWalletOverview(userId: string): Promise<WalletOverview> {
   const [
     wallets,
@@ -654,6 +717,7 @@ export async function getWalletOptions(userId: string): Promise<WalletOptionDto[
       type: wallet.type,
       currency: wallet.currency,
       balance: wallet.balance,
+      isPrimary: wallet.isPrimary,
     }));
 }
 

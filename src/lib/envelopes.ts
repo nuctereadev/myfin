@@ -7,6 +7,7 @@ import {
 } from "./accounting";
 import { getCategoryMap, resolveCategory } from "./categories";
 import { categoryMeta } from "./constants";
+import { getCashBalance } from "./pro-data";
 
 export interface EnvelopePeriod {
   type: BudgetPeriodType;
@@ -179,7 +180,7 @@ export async function loadEnvelopeData(userId: string): Promise<EnvelopeData> {
   await ensureCurrentPeriods(userId);
 
   const now = new Date();
-  const [budgets, lifetime, goals, categoryMap] = await Promise.all([
+  const [budgets, totalCash, goals, categoryMap] = await Promise.all([
     prisma.budget.findMany({
       where: {
         userId,
@@ -188,11 +189,7 @@ export async function loadEnvelopeData(userId: string): Promise<EnvelopeData> {
       },
       orderBy: { createdAt: "asc" },
     }),
-    prisma.transaction.groupBy({
-      by: ["type"],
-      where: { userId, deletedAt: null, affectsCash: true },
-      _sum: { amount: true },
-    }),
+    getCashBalance(userId),
     prisma.goal.findMany({
       where: { userId, status: { in: ["ACTIVE", "PAUSED"] } },
       select: { savedAmount: true, status: true },
@@ -202,13 +199,8 @@ export async function loadEnvelopeData(userId: string): Promise<EnvelopeData> {
 
   const spent = await spentByBudget(userId);
 
-  let income = 0;
-  let expense = 0;
-  for (const group of lifetime) {
-    if (group.type === "INCOME") income = Number(group._sum.amount ?? 0);
-    else expense = Number(group._sum.amount ?? 0);
-  }
-  const balance = income - expense;
+  // Same source of truth as the wallets page and dashboard balance card.
+  const balance = Number(totalCash);
 
   // Legacy rows have no period; only keep the one matching the current month.
   const currentMonthlyKey = periodBounds("MONTHLY", now).key;

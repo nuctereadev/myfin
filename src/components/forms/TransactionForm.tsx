@@ -35,7 +35,7 @@ export function TransactionForm({
   /** Pre-selects a wallet when the form is opened from a wallet card. */
   presetWalletId?: string;
   currency: Currency;
-  wallets?: { id: string; name: string }[];
+  wallets?: { id: string; name: string; isPrimary?: boolean }[];
   advancedTransactions?: boolean;
   multipleWallets?: boolean;
   thirdPartyPurchases?: boolean;
@@ -59,7 +59,12 @@ export function TransactionForm({
   const [paymentSource, setPaymentSource] = useState(
     initial?.paymentSource ?? "OWN_WALLET",
   );
-  const [walletId, setWalletId] = useState(initial?.walletId ?? presetWalletId ?? "");
+  const defaultWalletId =
+    (wallets.find((wallet) => wallet.isPrimary) ?? wallets[0])?.id ?? "";
+  const keepUnassigned = Boolean(initial && !initial.walletId);
+  const [walletId, setWalletId] = useState(
+    initial ? (initial.walletId ?? "") : (presetWalletId ?? defaultWalletId),
+  );
   const [personName, setPersonName] = useState(initial?.personName ?? "");
   const [isRefund, setIsRefund] = useState(initial?.kind === "REFUND");
   const [catOpen, setCatOpen] = useState(false);
@@ -314,14 +319,22 @@ export function TransactionForm({
               label="کیف پول"
               htmlFor="tx-wallet"
               error={errors.walletId}
-              hint="در صورت خالی گذاشتن، تراکنش به کیف پول مشخصی متصل نمی‌شود."
+              hint={
+                keepUnassigned
+                  ? "این تراکنش قدیمی به کیف پول مشخصی متصل نیست؛ می‌توانی همان‌طور بگذاری یا کیف پول انتخاب کنی."
+                  : wallets.length === 0
+                    ? "هنوز کیف پولی نساخته‌ای؛ تراکنش بدون کیف پول ثبت می‌شود."
+                    : "به‌طور پیش‌فرض در کیف پول اصلی ثبت می‌شود."
+              }
             >
               <select
                 id="tx-wallet"
                 value={walletId}
                 onChange={(event) => setWalletId(event.target.value)}
               >
-                <option value="">بدون کیف پول مشخص</option>
+                {keepUnassigned || wallets.length === 0 ? (
+                  <option value="">بدون کیف پول مشخص</option>
+                ) : null}
                 {wallets.map((wallet) => (
                   <option key={wallet.id} value={wallet.id}>
                     {wallet.name}

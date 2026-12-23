@@ -42,7 +42,7 @@ export function BalanceCard({
       <WalletArt className="wallet" />
       <div className="hero-in">
         <div className="lbl">
-          موجودی کل
+          موجودی کل (جمع حساب‌های نقدی)
           <button
             type="button"
             onClick={() => setHidden((value) => !value)}

@@ -40,6 +40,7 @@ interface ModalContextValue {
 export interface WalletOption {
   id: string;
   name: string;
+  isPrimary?: boolean;
 }
 
 const ModalContext = createContext<ModalContextValue | null>(null);
