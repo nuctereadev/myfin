@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Eye, EyeOff, TrendingDown, TrendingUp } from "lucide-react";
+import { setDashboardBalanceMode } from "@/lib/actions";
 import { WalletArt } from "@/components/brand/Brand";
 import { fa, faPercent } from "@/lib/format";
 import { currencyLabel, displayAmount, type Currency } from "@/lib/currency";
@@ -27,6 +29,7 @@ export function BalanceCard({
   sparkline,
   currency,
   initialHidden,
+  mode,
 }: {
   label: string;
   balance: number;
@@ -34,10 +37,21 @@ export function BalanceCard({
   sparkline: number[] | null;
   currency: Currency;
   initialHidden: boolean;
+  mode: "PRIMARY" | "TOTAL";
 }) {
+  const router = useRouter();
   const [hidden, setHidden] = useState(initialHidden);
+  const [pending, startTransition] = useTransition();
   const points = sparkline ? sparkPoints(sparkline) : "";
   const isUp = (changePercent ?? 0) >= 0;
+
+  function switchMode(next: "PRIMARY" | "TOTAL") {
+    if (next === mode || pending) return;
+    startTransition(async () => {
+      const result = await setDashboardBalanceMode(next);
+      if (result.ok) router.refresh();
+    });
+  }
 
   return (
     <article className="hero">
@@ -65,6 +79,24 @@ export function BalanceCard({
             {" "}نسبت به ماه قبل
           </span>
         )}
+        <div className="hero-mode" role="group" aria-label="مبنای موجودی داشبورد">
+          <button
+            type="button"
+            className={mode === "PRIMARY" ? "on" : ""}
+            disabled={pending}
+            onClick={() => switchMode("PRIMARY")}
+          >
+            کیف پول اصلی
+          </button>
+          <button
+            type="button"
+            className={mode === "TOTAL" ? "on" : ""}
+            disabled={pending}
+            onClick={() => switchMode("TOTAL")}
+          >
+            جمع کل
+          </button>
+        </div>
       </div>
       {points ? (
         <svg

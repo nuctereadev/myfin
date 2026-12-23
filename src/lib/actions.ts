@@ -1537,6 +1537,24 @@ export async function updatePreferences(input: unknown): Promise<ActionResult> {
   return { ok: true };
 }
 
+export async function setDashboardBalanceMode(
+  mode: "PRIMARY" | "TOTAL",
+): Promise<ActionResult> {
+  const { user } = await requireUser();
+  if (mode !== "PRIMARY" && mode !== "TOTAL") {
+    return failure("حالت نمایش موجودی معتبر نیست");
+  }
+
+  await prisma.userSettings.upsert({
+    where: { userId: user.id },
+    create: { userId: user.id, dashboardBalanceMode: mode },
+    update: { dashboardBalanceMode: mode },
+  });
+
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 export async function updateThemePreference(input: unknown): Promise<ActionResult> {
   const { user } = await requireUser();
   const parsed = themePreferenceSchema.safeParse(input);

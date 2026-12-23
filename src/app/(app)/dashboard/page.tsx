@@ -93,6 +93,7 @@ export default async function DashboardPage() {
         sparkline={data.sparkline}
         currency={currency}
         initialHidden={preferences.hideBalance}
+        mode={preferences.dashboardBalanceMode}
       />
 
       <div className="g3" style={{ marginBottom: 16 }}>

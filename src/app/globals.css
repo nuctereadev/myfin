@@ -616,6 +616,36 @@
     color: #b9c6f0;
   }
 
+  .hero-mode {
+    display: inline-flex;
+    gap: 4px;
+    margin-top: 12px;
+    padding: 3px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .hero-mode button {
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #b9c6f0;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .hero-mode button.on {
+    background: #fff;
+    color: var(--navy);
+  }
+
+  .hero-mode button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
   .hero-line {
     position: absolute;
     inset-inline: 0;
