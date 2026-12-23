@@ -2185,6 +2185,137 @@
     justify-content: flex-end;
   }
 
+  /* Clickable transaction row + compact details dialog */
+  .tx-row {
+    cursor: pointer;
+  }
+
+  .tx-row:active {
+    background: var(--s2);
+  }
+
+  .tx-row:focus-visible {
+    outline: 2px solid var(--p);
+    outline-offset: -2px;
+  }
+
+  .txd {
+    display: grid;
+    gap: 12px;
+  }
+
+  .txd-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .txd-top .ic {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+
+  .txd-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .txd-main b {
+    display: block;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .txd-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 3px;
+  }
+
+  .txd-amount {
+    flex: none;
+    text-align: end;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  .txd-amount small {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+
+  .txd-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 8px;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--s2);
+  }
+
+  .txd-facts div {
+    min-width: 0;
+  }
+
+  .txd-facts dt {
+    font-size: 10.5px;
+    color: var(--m);
+    line-height: 1.6;
+  }
+
+  .txd-facts dd {
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .txd-note {
+    padding: 10px 12px;
+    border: 1px solid var(--b);
+    border-radius: 12px;
+  }
+
+  .txd-note small {
+    display: block;
+    font-size: 10.5px;
+  }
+
+  .txd-note p {
+    margin-top: 2px;
+    font-size: 12.5px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .txd-note p.is-empty {
+    color: var(--m);
+  }
+
+  .dlg .txd-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .dlg .txd-actions .btn {
+    flex: 1;
+    height: 38px;
+    margin-top: 0;
+  }
+
+  .dlg .txd-actions .btn.del {
+    color: var(--bad);
+    border-color: color-mix(in srgb, var(--bad) 35%, var(--b));
+  }
+
   .spread {
     display: flex;
     align-items: center;

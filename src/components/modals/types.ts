@@ -15,6 +15,18 @@ export interface TransactionFormData {
   affectsCash?: boolean;
 }
 
+export interface TransactionDetailData {
+  id: string;
+  title: string;
+  amount: number;
+  type: "INCOME" | "EXPENSE";
+  category: string;
+  date: string;
+  createdAt: string;
+  note: string | null;
+  walletName?: string | null;
+}
+
 export type PaymentKindValue =
   | "BILL"
   | "DEBT"
@@ -99,6 +111,7 @@ export interface CategoryFormState {
 
 export type ModalState =
   | { kind: "transaction"; data?: TransactionFormData; presetWalletId?: string }
+  | { kind: "transactionDetail"; data: TransactionDetailData }
   | { kind: "payment"; data?: PaymentFormData }
   | { kind: "pay"; data: PayPaymentFormData }
   | { kind: "goal"; data?: GoalFormData }
@@ -112,6 +125,7 @@ export type ModalState =
 
 export const MODAL_TITLES: Record<ModalState["kind"], string> = {
   transaction: "ثبت تراکنش",
+  transactionDetail: "جزئیات تراکنش",
   payment: "ثبت پرداخت",
   pay: "پرداخت قسط",
   goal: "هدف مالی جدید",

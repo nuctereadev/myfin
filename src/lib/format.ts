@@ -54,6 +54,15 @@ export function formatJalali(date: Date | string): string {
   )}`;
 }
 
+/** Local wall-clock time as HH:mm with Persian digits (e.g. ۱۴:۳۵). */
+export function formatClock(date: Date | string): string {
+  const d = typeof date === "string" ? new Date(date) : date;
+  if (Number.isNaN(d.getTime())) return "—";
+  return `${toFaDigits(String(d.getHours()).padStart(2, "0"))}:${toFaDigits(
+    String(d.getMinutes()).padStart(2, "0"),
+  )}`;
+}
+
 export function formatJalaliLong(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date;
   const j = toJalali(d);

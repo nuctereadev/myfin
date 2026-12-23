@@ -55,6 +55,8 @@ export interface TransactionDto {
   categoryIcon: string;
   budgetId: string | null;
   date: string;
+  /** Moment the transaction was recorded; its local time is the transaction clock. */
+  createdAt: string;
   note: string | null;
   kind?: string;
   paymentSource?: string;
@@ -389,6 +391,7 @@ export async function getTransactions(
         categoryIcon: meta.icon,
         budgetId: tx.budgetId,
         date: tx.date.toISOString(),
+        createdAt: tx.createdAt.toISOString(),
         note: tx.note,
         kind: tx.kind,
         paymentSource: tx.paymentSource,

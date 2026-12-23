@@ -14,6 +14,7 @@ import { X } from "lucide-react";
 import type { Currency } from "@/lib/currency";
 import { MODAL_TITLES, type ModalState } from "./types";
 import { TransactionForm } from "@/components/forms/TransactionForm";
+import { TransactionDetail } from "@/components/transactions/TransactionDetail";
 import { PaymentForm } from "@/components/forms/PaymentForm";
 import { GoalForm } from "@/components/forms/GoalForm";
 import { FundGoalForm } from "@/components/forms/FundGoalForm";
@@ -161,6 +162,9 @@ export function ModalProvider({
               thirdPartyPurchases={thirdPartyPurchases}
               onDone={finish}
             />
+          ) : null}
+          {state?.kind === "transactionDetail" ? (
+            <TransactionDetail data={state.data} />
           ) : null}
           {state?.kind === "payment" ? (
             <PaymentForm initial={state.data} currency={currency} onDone={finish} />
