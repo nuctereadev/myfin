@@ -673,7 +673,7 @@ export async function getNotifications(userId: string): Promise<NotificationItem
   const current = currentMonthSlot(now);
   const previous = monthSlotOf(new Date(current.startsAt.getTime() - DAY * 2));
 
-  const [payments, goals, currentIncome, previousIncome, covered, tasks] =
+  const [payments, goals, currentIncome, previousIncome, covered, tasks, settings] =
     await Promise.all([
     prisma.payment.findMany({
       where: { userId, paidAt: null, cancelledAt: null },
@@ -710,28 +710,48 @@ export async function getNotifications(userId: string): Promise<NotificationItem
       orderBy: { dueDate: "asc" },
       take: 12,
     }),
+    prisma.userSettings.findUnique({
+      where: { userId },
+      select: { notifyPayments: true, notifyGoals: true, notifyWeekly: true },
+    }),
   ]);
+
+  const notifyPayments = settings?.notifyPayments ?? true;
+  const notifyGoals = settings?.notifyGoals ?? true;
+  const notifyWeekly = settings?.notifyWeekly ?? false;
 
   const items: NotificationItem[] = [];
 
-  for (const payment of payments) {
-    const days = daysUntil(payment.dueDate, now);
-    if (days < 0) {
-      items.push({
-        id: `pay-late-${payment.id}`,
-        icon: "CalendarClock",
-        text: `${payment.title} سررسید گذشته — ${formatJalali(payment.dueDate)}`,
-        time: relativeDueLabel(payment.dueDate, now),
-        tone: "warn",
-      });
-    } else if (days <= 7) {
-      items.push({
-        id: `pay-soon-${payment.id}`,
-        icon: "CalendarClock",
-        text: `${payment.title} ${relativeDueLabel(payment.dueDate, now)} سررسید می‌شود`,
-        time: formatJalali(payment.dueDate),
-        tone: "info",
-      });
+  if (notifyWeekly) {
+    items.push({
+      id: "weekly-review",
+      icon: "CalendarClock",
+      text: "یادآوری هفتگی: درآمد و هزینه‌های این هفته را مرور کن",
+      time: "این هفته",
+      tone: "info",
+    });
+  }
+
+  if (notifyPayments) {
+    for (const payment of payments) {
+      const days = daysUntil(payment.dueDate, now);
+      if (days < 0) {
+        items.push({
+          id: `pay-late-${payment.id}`,
+          icon: "CalendarClock",
+          text: `${payment.title} سررسید گذشته — ${formatJalali(payment.dueDate)}`,
+          time: relativeDueLabel(payment.dueDate, now),
+          tone: "warn",
+        });
+      } else if (days <= 7) {
+        items.push({
+          id: `pay-soon-${payment.id}`,
+          icon: "CalendarClock",
+          text: `${payment.title} ${relativeDueLabel(payment.dueDate, now)} سررسید می‌شود`,
+          time: formatJalali(payment.dueDate),
+          tone: "info",
+        });
+      }
     }
   }
 
@@ -780,15 +800,20 @@ export async function getNotifications(userId: string): Promise<NotificationItem
     }
   }
 
-  for (const goal of goals) {
-    if (Number(goal.targetAmount) > 0 && Number(goal.savedAmount) >= Number(goal.targetAmount)) {
-      items.push({
-        id: `goal-${goal.id}`,
-        icon: "Target",
-        text: `هدف «${goal.title}» تکمیل شد`,
-        time: "تکمیل شده",
-        tone: "ok",
-      });
+  if (notifyGoals) {
+    for (const goal of goals) {
+      if (
+        Number(goal.targetAmount) > 0 &&
+        Number(goal.savedAmount) >= Number(goal.targetAmount)
+      ) {
+        items.push({
+          id: `goal-${goal.id}`,
+          icon: "Target",
+          text: `هدف «${goal.title}» تکمیل شد`,
+          time: "تکمیل شده",
+          tone: "ok",
+        });
+      }
     }
   }
 
@@ -807,7 +832,7 @@ export async function getNotifications(userId: string): Promise<NotificationItem
     }
   }
 
-  if (items.length === 0 && covered > 0) {
+  if (notifyPayments && items.length === 0 && covered > 0) {
     items.push({
       id: "all-clear",
       icon: "CheckCircle2",

@@ -73,6 +73,7 @@ export function PreferencesForm({
     startTransition(async () => {
       const result = await updatePreferences(values);
       if (result.ok) {
+        document.body.classList.toggle("reduce-motion", values.reduceMotion);
         toast("تنظیمات ذخیره شد");
         router.refresh();
         return;

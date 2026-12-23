@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useState,
   useTransition,
   type ReactNode,
@@ -32,6 +33,11 @@ export function BalancePrivacyProvider({
 }) {
   const [hidden, setHidden] = useState(initialHidden);
   const [, startTransition] = useTransition();
+
+  // Settings changes arrive as a new server prop after router.refresh().
+  useEffect(() => {
+    setHidden(initialHidden);
+  }, [initialHidden]);
 
   function toggle() {
     const next = !hidden;
