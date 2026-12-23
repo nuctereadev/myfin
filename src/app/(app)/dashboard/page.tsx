@@ -93,8 +93,6 @@ export default async function DashboardPage() {
         sparkline={data.sparkline}
         currency={currency}
         initialHidden={preferences.hideBalance}
-        mode={data.balanceSelection}
-        wallets={data.balanceWallets}
       />
 
 

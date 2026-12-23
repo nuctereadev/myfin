@@ -1543,29 +1543,6 @@ export async function updatePreferences(input: unknown): Promise<ActionResult> {
   return { ok: true };
 }
 
-export async function setDashboardBalanceMode(mode: string): Promise<ActionResult> {
-  const { user } = await requireUser();
-  if (typeof mode !== "string" || !mode.trim() || mode.length > 64) {
-    return failure("حالت نمایش موجودی معتبر نیست");
-  }
-  if (mode !== "PRIMARY" && mode !== "TOTAL") {
-    const wallet = await prisma.wallet.findFirst({
-      where: { id: mode, userId: user.id, deletedAt: null, archivedAt: null },
-      select: { id: true },
-    });
-    if (!wallet) return failure("کیف پول انتخاب‌شده معتبر نیست");
-  }
-
-  await prisma.userSettings.upsert({
-    where: { userId: user.id },
-    create: { userId: user.id, dashboardBalanceMode: mode },
-    update: { dashboardBalanceMode: mode },
-  });
-
-  revalidatePath("/", "layout");
-  return { ok: true };
-}
-
 export async function updateThemePreference(input: unknown): Promise<ActionResult> {
   const { user } = await requireUser();
   const parsed = themePreferenceSchema.safeParse(input);

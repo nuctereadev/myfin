@@ -1,9 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Eye, EyeOff, TrendingDown, TrendingUp } from "lucide-react";
-import { setDashboardBalanceMode } from "@/lib/actions";
 import { WalletArt } from "@/components/brand/Brand";
 import { fa, faPercent } from "@/lib/format";
 import { currencyLabel, displayAmount, type Currency } from "@/lib/currency";
@@ -29,8 +27,6 @@ export function BalanceCard({
   sparkline,
   currency,
   initialHidden,
-  mode,
-  wallets,
 }: {
   label: string;
   balance: number;
@@ -38,22 +34,10 @@ export function BalanceCard({
   sparkline: number[] | null;
   currency: Currency;
   initialHidden: boolean;
-  mode: string;
-  wallets: { id: string; name: string; isPrimary: boolean }[];
 }) {
-  const router = useRouter();
   const [hidden, setHidden] = useState(initialHidden);
-  const [pending, startTransition] = useTransition();
   const points = sparkline ? sparkPoints(sparkline) : "";
   const isUp = (changePercent ?? 0) >= 0;
-
-  function switchMode(next: string) {
-    if (next === mode || pending) return;
-    startTransition(async () => {
-      const result = await setDashboardBalanceMode(next);
-      if (result.ok) router.refresh();
-    });
-  }
 
   return (
     <article className="hero">
@@ -86,22 +70,6 @@ export function BalanceCard({
             {" "}نسبت به ماه قبل
           </span>
         )}
-        <div className="hero-pick">
-          <select
-            value={mode}
-            disabled={pending}
-            aria-label="مبنای موجودی داشبورد"
-            onChange={(event) => switchMode(event.target.value)}
-          >
-            <option value="TOTAL">جمع کل حساب‌ها</option>
-            {wallets.map((wallet) => (
-              <option key={wallet.id} value={wallet.id}>
-                {wallet.name}
-                {wallet.isPrimary ? " (اصلی)" : ""}
-              </option>
-            ))}
-          </select>
-        </div>
       </div>
       {points ? (
         <svg

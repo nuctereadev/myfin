@@ -171,8 +171,6 @@ function toPaymentDto(
 export interface DashboardData {
   balance: number;
   balanceTitle: string;
-  balanceSelection: string;
-  balanceWallets: { id: string; name: string; isPrimary: boolean }[];
   monthLabel: string;
   monthIncome: number;
   monthExpense: number;
@@ -300,14 +298,6 @@ export async function getDashboardData(
   return {
     balance,
     balanceTitle,
-    balanceSelection,
-    balanceWallets: cash.wallets
-      .map((item) => ({
-        id: item.id,
-        name: item.name,
-        isPrimary: item.isPrimary,
-      }))
-      .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary)),
     monthLabel: current.label,
     monthIncome: currentTotals.income,
     monthExpense: currentTotals.expense,

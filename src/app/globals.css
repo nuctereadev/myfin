@@ -616,33 +616,6 @@
     color: #b9c6f0;
   }
 
-  .hero-pick {
-    margin-top: 12px;
-  }
-
-  .hero-pick select {
-    max-width: 230px;
-    padding: 7px 14px;
-    border-radius: 99px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    outline: none;
-  }
-
-  .hero-pick select option {
-    color: #0f1b3d;
-    background: #fff;
-  }
-
-  .hero-pick select:disabled {
-    opacity: 0.6;
-    cursor: default;
-  }
-
   .bal b.blurred {
     filter: blur(11px);
     opacity: 0.6;
