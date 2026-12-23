@@ -291,11 +291,16 @@ export function AppShell({
                         <Wallet size={12} aria-hidden="true" />
                         <span>{primaryWallet.name}</span>
                       </span>
-                      <span className="side-account-amount">
-                        <b dir="ltr">
-                          {hideWalletBalance
-                            ? "—"
-                            : formatMoney(primaryWallet.balance, currency)}
+                      <span
+                        className="side-account-amount"
+                        aria-label={hideWalletBalance ? "موجودی پنهان است" : undefined}
+                      >
+                        <b
+                          dir="ltr"
+                          className={hideWalletBalance ? "blurred" : undefined}
+                          aria-hidden={hideWalletBalance || undefined}
+                        >
+                          {formatMoney(primaryWallet.balance, currency)}
                         </b>
                         <em>{currencyLabel(currency)}</em>
                       </span>
@@ -306,11 +311,16 @@ export function AppShell({
                         <Wallet size={12} aria-hidden="true" />
                         <span>موجودی نقدی</span>
                       </span>
-                      <span className="side-account-amount">
-                        <b dir="ltr">
-                          {hideWalletBalance
-                            ? "—"
-                            : formatMoney(cashBalance ?? 0, currency)}
+                      <span
+                        className="side-account-amount"
+                        aria-label={hideWalletBalance ? "موجودی پنهان است" : undefined}
+                      >
+                        <b
+                          dir="ltr"
+                          className={hideWalletBalance ? "blurred" : undefined}
+                          aria-hidden={hideWalletBalance || undefined}
+                        >
+                          {formatMoney(cashBalance ?? 0, currency)}
                         </b>
                         <em>{currencyLabel(currency)}</em>
                       </span>

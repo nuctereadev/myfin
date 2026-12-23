@@ -69,15 +69,13 @@ export function BalanceCard({
             {hidden ? <EyeOff /> : <Eye />}
           </button>
         </div>
-        <div className="bal">
-          {hidden ? (
-            <b className="masked" aria-label="موجودی پنهان است">
-              <span>•••</span>
-              <span>•••</span>
-            </b>
-          ) : (
-            <b>{fa(displayAmount(balance, currency))}</b>
-          )}
+        <div className="bal" aria-label={hidden ? "موجودی پنهان است" : undefined}>
+          <b
+            className={hidden ? "blurred" : undefined}
+            aria-hidden={hidden || undefined}
+          >
+            {fa(displayAmount(balance, currency))}
+          </b>
           <small>{currencyLabel(currency)}</small>
         </div>
         {changePercent === null ? null : (
