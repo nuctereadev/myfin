@@ -21,6 +21,7 @@ export type { PaymentStatus };
 import { toJalali, startOfJalaliMonth, endOfJalaliMonth } from "./jalali";
 import { categoryMeta, PAGE_SIZE, type InvestmentKind, investmentMeta } from "./constants";
 import { getWalletSnapshot, loadEnvelopeData, type EnvelopeRow } from "./envelopes";
+import { getCashSummary } from "./pro-data";
 import {
   getCategoryMap,
   resolveCategory,
@@ -169,6 +170,7 @@ function toPaymentDto(
 
 export interface DashboardData {
   balance: number;
+  balanceTitle: string;
   monthLabel: string;
   monthIncome: number;
   monthExpense: number;
@@ -189,13 +191,16 @@ export interface DashboardData {
   activeBudgets: number;
 }
 
-export async function getDashboardData(userId: string): Promise<DashboardData> {
+export async function getDashboardData(
+  userId: string,
+  balanceMode: "PRIMARY" | "TOTAL" = "PRIMARY",
+): Promise<DashboardData> {
   const now = new Date();
   const current = currentMonthSlot(now);
   const months = lastJalaliMonths(12, now);
   const firstMonth = months[0] ?? current;
 
-  const [transactions, lifetime, payments, goals, wallet] = await Promise.all([
+  const [transactions, lifetime, payments, goals, wallet, cash] = await Promise.all([
     prisma.transaction.findMany({
       where: {
         userId,
@@ -219,6 +224,7 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
     }),
     prisma.goal.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
     getWalletSnapshot(userId),
+    getCashSummary(userId),
   ]);
 
   const mapped = transactions.map((tx) => ({
@@ -245,7 +251,11 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
   const currentTotals = sumByType(currentPoints);
   const previousTotals = sumByType(previousPoints);
 
-  const balance = wallet.balance;
+  // The user chooses whether the hero card follows the primary wallet or the
+  // sum of every cash wallet; available-to-allocate stays based on total cash.
+  const showPrimary = balanceMode === "PRIMARY" && cash.primary !== null;
+  const balance = showPrimary ? Number(cash.primary!.balance) : wallet.balance;
+  const balanceTitle = showPrimary ? `موجودی «${cash.primary!.name}»` : "موجودی کل";
   const balanceBeforeMonth =
     balance - (currentTotals.income - currentTotals.expense);
 
@@ -276,6 +286,7 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
 
   return {
     balance,
+    balanceTitle,
     monthLabel: current.label,
     monthIncome: currentTotals.income,
     monthExpense: currentTotals.expense,

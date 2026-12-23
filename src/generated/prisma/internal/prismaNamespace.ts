@@ -2770,6 +2770,7 @@ export const UserSettingsScalarFieldEnum = {
   userId: 'userId',
   currency: 'currency',
   hideBalance: 'hideBalance',
+  dashboardBalanceMode: 'dashboardBalanceMode',
   reduceMotion: 'reduceMotion',
   notifyPayments: 'notifyPayments',
   notifyWeekly: 'notifyWeekly',

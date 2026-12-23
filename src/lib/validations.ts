@@ -530,6 +530,7 @@ export type TaskInput = z.infer<typeof taskSchema>;
 export const preferencesSchema = z.object({
   currency: z.enum(["TOMAN", "RIAL"]),
   hideBalance: z.boolean(),
+  dashboardBalanceMode: z.enum(["PRIMARY", "TOTAL"]).default("PRIMARY"),
   reduceMotion: z.boolean(),
   notifyPayments: z.boolean(),
   notifyWeekly: z.boolean(),

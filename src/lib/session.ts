@@ -20,6 +20,7 @@ export interface CurrentUser {
 export interface UserPreferences {
   currency: Currency;
   hideBalance: boolean;
+  dashboardBalanceMode: "PRIMARY" | "TOTAL";
   reduceMotion: boolean;
   notifyPayments: boolean;
   notifyWeekly: boolean;
@@ -34,6 +35,7 @@ export interface UserContext {
 const DEFAULT_PREFERENCES: UserPreferences = {
   currency: "TOMAN",
   hideBalance: false,
+  dashboardBalanceMode: "PRIMARY",
   reduceMotion: false,
   notifyPayments: true,
   notifyWeekly: false,
@@ -80,6 +82,8 @@ export const getOptionalUser = cache(async (): Promise<UserContext | null> => {
       ? {
           currency: settings.currency,
           hideBalance: settings.hideBalance,
+          dashboardBalanceMode:
+            settings.dashboardBalanceMode === "TOTAL" ? "TOTAL" : "PRIMARY",
           reduceMotion: settings.reduceMotion,
           notifyPayments: settings.notifyPayments,
           notifyWeekly: settings.notifyWeekly,

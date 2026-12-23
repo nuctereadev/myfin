@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 export default async function DashboardPage() {
   const { user, preferences } = await requireUser();
   const [data, { entitlements }, features] = await Promise.all([
-    getDashboardData(user.id),
+    getDashboardData(user.id, preferences.dashboardBalanceMode),
     getEntitlements(user.id, user.role),
     getEnabledFeatureKeys(user.id),
   ]);
@@ -87,6 +87,7 @@ export default async function DashboardPage() {
       </div>
 
       <BalanceCard
+        label={data.balanceTitle}
         balance={data.balance}
         changePercent={data.balanceChangePct}
         sparkline={data.sparkline}

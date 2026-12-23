@@ -462,18 +462,24 @@ export function resolveRange(
 /* Wallets                                                                     */
 /* -------------------------------------------------------------------------- */
 
+export interface CashSummary {
+  totalCash: bigint;
+  unassignedCash: bigint;
+  primary: { id: string; name: string; balance: bigint } | null;
+}
+
 /**
- * Total available cash across active cash-like wallets plus legacy cash that
- * has no wallet yet. Mirrors getWalletOverview so the dashboard, budgets and
- * the wallets page always show the same "total balance". Initial balances and
- * wallet transfers are included; archived, investment and credit wallets are
- * excluded.
+ * Unified wallet arithmetic used by the dashboard, budgets and the sidebar.
+ * Total cash = active cash-like wallet balances + legacy cash without a wallet.
+ * Initial balances and wallet transfers are included; archived, investment and
+ * credit wallets are excluded from total cash. The primary wallet balance is
+ * returned separately so the dashboard can show either view.
  */
-export async function getCashBalance(userId: string): Promise<bigint> {
+export async function getCashSummary(userId: string): Promise<CashSummary> {
   const [wallets, transactions, transfers] = await Promise.all([
     prisma.wallet.findMany({
       where: { userId, deletedAt: null, archivedAt: null },
-      select: { id: true, type: true, initialBalance: true },
+      select: { id: true, name: true, type: true, isPrimary: true, initialBalance: true },
     }),
     prisma.transaction.findMany({
       where: { userId, deletedAt: null, affectsCash: true },
@@ -493,7 +499,6 @@ export async function getCashBalance(userId: string): Promise<bigint> {
 
   const balances = new Map<string, bigint>();
   for (const wallet of wallets) {
-    if (walletRole(wallet.type) !== "cash") continue;
     balances.set(wallet.id, wallet.initialBalance);
   }
 
@@ -520,8 +525,28 @@ export async function getCashBalance(userId: string): Promise<bigint> {
   }
 
   let total = unassigned;
-  for (const balance of balances.values()) total += balance;
-  return total;
+  for (const wallet of wallets) {
+    if (walletRole(wallet.type) !== "cash") continue;
+    total += balances.get(wallet.id) ?? 0n;
+  }
+
+  const primaryWallet =
+    wallets.find((wallet) => wallet.isPrimary) ??
+    (unassigned === 0n ? wallets[0] : undefined);
+  const primary = primaryWallet
+    ? {
+        id: primaryWallet.id,
+        name: primaryWallet.name,
+        balance: balances.get(primaryWallet.id) ?? 0n,
+      }
+    : null;
+
+  return { totalCash: total, unassignedCash: unassigned, primary };
+}
+
+/** Total cash across all active cash wallets plus unassigned legacy cash. */
+export async function getCashBalance(userId: string): Promise<bigint> {
+  return (await getCashSummary(userId)).totalCash;
 }
 
 export async function getWalletOverview(userId: string): Promise<WalletOverview> {

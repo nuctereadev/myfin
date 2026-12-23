@@ -141,6 +141,7 @@ export default async function SettingsPage() {
             initial={{
               currency: preferences.currency,
               hideBalance: preferences.hideBalance,
+              dashboardBalanceMode: preferences.dashboardBalanceMode,
               reduceMotion: preferences.reduceMotion,
               notifyPayments: preferences.notifyPayments,
               notifyWeekly: preferences.notifyWeekly,

@@ -10,17 +10,22 @@ import { FormAlert } from "@/components/forms/formUtils";
 interface Prefs {
   currency: "TOMAN" | "RIAL";
   hideBalance: boolean;
+  dashboardBalanceMode: "PRIMARY" | "TOTAL";
   reduceMotion: boolean;
   notifyPayments: boolean;
   notifyWeekly: boolean;
   notifyGoals: boolean;
 }
 
-const TOGGLES: { key: keyof Omit<Prefs, "currency">; label: string; hint: string }[] = [
+const TOGGLES: {
+  key: keyof Omit<Prefs, "currency" | "dashboardBalanceMode">;
+  label: string;
+  hint: string;
+}[] = [
   {
     key: "hideBalance",
     label: "پنهان کردن موجودی به‌صورت پیش‌فرض",
-    hint: "موجودی کل در داشبورد با علامت مخفی نمایش داده می‌شود.",
+    hint: "موجودی داشبورد با علامت مخفی نمایش داده می‌شود.",
   },
   {
     key: "reduceMotion",
@@ -51,7 +56,7 @@ export function PreferencesForm({ initial }: { initial: Prefs }) {
   const [values, setValues] = useState<Prefs>(initial);
   const [error, setError] = useState<string | null>(null);
 
-  function toggle(key: keyof Omit<Prefs, "currency">) {
+  function toggle(key: keyof Omit<Prefs, "currency" | "dashboardBalanceMode">) {
     setValues((current) => ({ ...current, [key]: !current[key] }));
   }
 
@@ -89,6 +94,26 @@ export function PreferencesForm({ initial }: { initial: Prefs }) {
         >
           <option value="TOMAN">تومان</option>
           <option value="RIAL">ریال</option>
+        </select>
+      </Field>
+
+      <Field
+        label="موجودی نمایش‌داده‌شده در داشبورد"
+        htmlFor="dashboard-balance-mode"
+        hint="انتخاب کن کارت اصلی داشبورد موجودی کیف پول اصلی را نشان بدهد یا جمع همه حساب‌های نقدی را."
+      >
+        <select
+          id="dashboard-balance-mode"
+          value={values.dashboardBalanceMode}
+          onChange={(event) =>
+            setValues((current) => ({
+              ...current,
+              dashboardBalanceMode: event.target.value as "PRIMARY" | "TOTAL",
+            }))
+          }
+        >
+          <option value="PRIMARY">کیف پول اصلی</option>
+          <option value="TOTAL">جمع همه حساب‌های نقدی</option>
         </select>
       </Field>
 

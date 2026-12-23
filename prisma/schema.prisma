@@ -120,6 +120,8 @@ model UserSettings {
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   currency        Currency @default(TOMAN)
   hideBalance     Boolean  @default(false)
+  /** Dashboard balance card source: PRIMARY wallet or TOTAL of all cash wallets. */
+  dashboardBalanceMode String @default("PRIMARY")
   reduceMotion    Boolean  @default(false)
   notifyPayments  Boolean  @default(true)
   notifyWeekly    Boolean  @default(false)

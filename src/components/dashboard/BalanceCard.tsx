@@ -21,12 +21,14 @@ function sparkPoints(values: number[]): string {
 }
 
 export function BalanceCard({
+  label,
   balance,
   changePercent,
   sparkline,
   currency,
   initialHidden,
 }: {
+  label: string;
   balance: number;
   changePercent: number | null;
   sparkline: number[] | null;
@@ -42,7 +44,7 @@ export function BalanceCard({
       <WalletArt className="wallet" />
       <div className="hero-in">
         <div className="lbl">
-          موجودی کل (جمع حساب‌های نقدی)
+          {label}
           <button
             type="button"
             onClick={() => setHidden((value) => !value)}

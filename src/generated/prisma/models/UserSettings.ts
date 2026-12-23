@@ -29,6 +29,7 @@ export type UserSettingsMinAggregateOutputType = {
   userId: string | null
   currency: $Enums.Currency | null
   hideBalance: boolean | null
+  dashboardBalanceMode: string | null
   reduceMotion: boolean | null
   notifyPayments: boolean | null
   notifyWeekly: boolean | null
@@ -44,6 +45,7 @@ export type UserSettingsMaxAggregateOutputType = {
   userId: string | null
   currency: $Enums.Currency | null
   hideBalance: boolean | null
+  dashboardBalanceMode: string | null
   reduceMotion: boolean | null
   notifyPayments: boolean | null
   notifyWeekly: boolean | null
@@ -59,6 +61,7 @@ export type UserSettingsCountAggregateOutputType = {
   userId: number
   currency: number
   hideBalance: number
+  dashboardBalanceMode: number
   reduceMotion: number
   notifyPayments: number
   notifyWeekly: number
@@ -76,6 +79,7 @@ export type UserSettingsMinAggregateInputType = {
   userId?: true
   currency?: true
   hideBalance?: true
+  dashboardBalanceMode?: true
   reduceMotion?: true
   notifyPayments?: true
   notifyWeekly?: true
@@ -91,6 +95,7 @@ export type UserSettingsMaxAggregateInputType = {
   userId?: true
   currency?: true
   hideBalance?: true
+  dashboardBalanceMode?: true
   reduceMotion?: true
   notifyPayments?: true
   notifyWeekly?: true
@@ -106,6 +111,7 @@ export type UserSettingsCountAggregateInputType = {
   userId?: true
   currency?: true
   hideBalance?: true
+  dashboardBalanceMode?: true
   reduceMotion?: true
   notifyPayments?: true
   notifyWeekly?: true
@@ -194,6 +200,7 @@ export type UserSettingsGroupByOutputType = {
   userId: string
   currency: $Enums.Currency
   hideBalance: boolean
+  dashboardBalanceMode: string
   reduceMotion: boolean
   notifyPayments: boolean
   notifyWeekly: boolean
@@ -230,6 +237,7 @@ export type UserSettingsWhereInput = {
   userId?: Prisma.StringFilter<"UserSettings"> | string
   currency?: Prisma.EnumCurrencyFilter<"UserSettings"> | $Enums.Currency
   hideBalance?: Prisma.BoolFilter<"UserSettings"> | boolean
+  dashboardBalanceMode?: Prisma.StringFilter<"UserSettings"> | string
   reduceMotion?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifyPayments?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifyWeekly?: Prisma.BoolFilter<"UserSettings"> | boolean
@@ -246,6 +254,7 @@ export type UserSettingsOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   hideBalance?: Prisma.SortOrder
+  dashboardBalanceMode?: Prisma.SortOrder
   reduceMotion?: Prisma.SortOrder
   notifyPayments?: Prisma.SortOrder
   notifyWeekly?: Prisma.SortOrder
@@ -265,6 +274,7 @@ export type UserSettingsWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.UserSettingsWhereInput | Prisma.UserSettingsWhereInput[]
   currency?: Prisma.EnumCurrencyFilter<"UserSettings"> | $Enums.Currency
   hideBalance?: Prisma.BoolFilter<"UserSettings"> | boolean
+  dashboardBalanceMode?: Prisma.StringFilter<"UserSettings"> | string
   reduceMotion?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifyPayments?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifyWeekly?: Prisma.BoolFilter<"UserSettings"> | boolean
@@ -281,6 +291,7 @@ export type UserSettingsOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   hideBalance?: Prisma.SortOrder
+  dashboardBalanceMode?: Prisma.SortOrder
   reduceMotion?: Prisma.SortOrder
   notifyPayments?: Prisma.SortOrder
   notifyWeekly?: Prisma.SortOrder
@@ -302,6 +313,7 @@ export type UserSettingsScalarWhereWithAggregatesInput = {
   userId?: Prisma.StringWithAggregatesFilter<"UserSettings"> | string
   currency?: Prisma.EnumCurrencyWithAggregatesFilter<"UserSettings"> | $Enums.Currency
   hideBalance?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
+  dashboardBalanceMode?: Prisma.StringWithAggregatesFilter<"UserSettings"> | string
   reduceMotion?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   notifyPayments?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   notifyWeekly?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
@@ -316,6 +328,7 @@ export type UserSettingsCreateInput = {
   id?: string
   currency?: $Enums.Currency
   hideBalance?: boolean
+  dashboardBalanceMode?: string
   reduceMotion?: boolean
   notifyPayments?: boolean
   notifyWeekly?: boolean
@@ -332,6 +345,7 @@ export type UserSettingsUncheckedCreateInput = {
   userId: string
   currency?: $Enums.Currency
   hideBalance?: boolean
+  dashboardBalanceMode?: string
   reduceMotion?: boolean
   notifyPayments?: boolean
   notifyWeekly?: boolean
@@ -346,6 +360,7 @@ export type UserSettingsUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   hideBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dashboardBalanceMode?: Prisma.StringFieldUpdateOperationsInput | string
   reduceMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyPayments?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyWeekly?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -362,6 +377,7 @@ export type UserSettingsUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   hideBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dashboardBalanceMode?: Prisma.StringFieldUpdateOperationsInput | string
   reduceMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyPayments?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyWeekly?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -377,6 +393,7 @@ export type UserSettingsCreateManyInput = {
   userId: string
   currency?: $Enums.Currency
   hideBalance?: boolean
+  dashboardBalanceMode?: string
   reduceMotion?: boolean
   notifyPayments?: boolean
   notifyWeekly?: boolean
@@ -391,6 +408,7 @@ export type UserSettingsUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   hideBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dashboardBalanceMode?: Prisma.StringFieldUpdateOperationsInput | string
   reduceMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyPayments?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyWeekly?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -406,6 +424,7 @@ export type UserSettingsUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   hideBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dashboardBalanceMode?: Prisma.StringFieldUpdateOperationsInput | string
   reduceMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyPayments?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyWeekly?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -426,6 +445,7 @@ export type UserSettingsCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   hideBalance?: Prisma.SortOrder
+  dashboardBalanceMode?: Prisma.SortOrder
   reduceMotion?: Prisma.SortOrder
   notifyPayments?: Prisma.SortOrder
   notifyWeekly?: Prisma.SortOrder
@@ -441,6 +461,7 @@ export type UserSettingsMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   hideBalance?: Prisma.SortOrder
+  dashboardBalanceMode?: Prisma.SortOrder
   reduceMotion?: Prisma.SortOrder
   notifyPayments?: Prisma.SortOrder
   notifyWeekly?: Prisma.SortOrder
@@ -456,6 +477,7 @@ export type UserSettingsMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   hideBalance?: Prisma.SortOrder
+  dashboardBalanceMode?: Prisma.SortOrder
   reduceMotion?: Prisma.SortOrder
   notifyPayments?: Prisma.SortOrder
   notifyWeekly?: Prisma.SortOrder
@@ -506,6 +528,7 @@ export type UserSettingsCreateWithoutUserInput = {
   id?: string
   currency?: $Enums.Currency
   hideBalance?: boolean
+  dashboardBalanceMode?: string
   reduceMotion?: boolean
   notifyPayments?: boolean
   notifyWeekly?: boolean
@@ -520,6 +543,7 @@ export type UserSettingsUncheckedCreateWithoutUserInput = {
   id?: string
   currency?: $Enums.Currency
   hideBalance?: boolean
+  dashboardBalanceMode?: string
   reduceMotion?: boolean
   notifyPayments?: boolean
   notifyWeekly?: boolean
@@ -550,6 +574,7 @@ export type UserSettingsUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   hideBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dashboardBalanceMode?: Prisma.StringFieldUpdateOperationsInput | string
   reduceMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyPayments?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyWeekly?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -564,6 +589,7 @@ export type UserSettingsUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   hideBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dashboardBalanceMode?: Prisma.StringFieldUpdateOperationsInput | string
   reduceMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyPayments?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyWeekly?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -581,6 +607,7 @@ export type UserSettingsSelect<ExtArgs extends runtime.Types.Extensions.Internal
   userId?: boolean
   currency?: boolean
   hideBalance?: boolean
+  dashboardBalanceMode?: boolean
   reduceMotion?: boolean
   notifyPayments?: boolean
   notifyWeekly?: boolean
@@ -597,6 +624,7 @@ export type UserSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   userId?: boolean
   currency?: boolean
   hideBalance?: boolean
+  dashboardBalanceMode?: boolean
   reduceMotion?: boolean
   notifyPayments?: boolean
   notifyWeekly?: boolean
@@ -613,6 +641,7 @@ export type UserSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   userId?: boolean
   currency?: boolean
   hideBalance?: boolean
+  dashboardBalanceMode?: boolean
   reduceMotion?: boolean
   notifyPayments?: boolean
   notifyWeekly?: boolean
@@ -629,6 +658,7 @@ export type UserSettingsSelectScalar = {
   userId?: boolean
   currency?: boolean
   hideBalance?: boolean
+  dashboardBalanceMode?: boolean
   reduceMotion?: boolean
   notifyPayments?: boolean
   notifyWeekly?: boolean
@@ -639,7 +669,7 @@ export type UserSettingsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "currency" | "hideBalance" | "reduceMotion" | "notifyPayments" | "notifyWeekly" | "notifyGoals" | "themeName" | "themeMode" | "createdAt" | "updatedAt", ExtArgs["result"]["userSettings"]>
+export type UserSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "currency" | "hideBalance" | "dashboardBalanceMode" | "reduceMotion" | "notifyPayments" | "notifyWeekly" | "notifyGoals" | "themeName" | "themeMode" | "createdAt" | "updatedAt", ExtArgs["result"]["userSettings"]>
 export type UserSettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -660,6 +690,10 @@ export type $UserSettingsPayload<ExtArgs extends runtime.Types.Extensions.Intern
     userId: string
     currency: $Enums.Currency
     hideBalance: boolean
+    /**
+     * * Dashboard balance card source: PRIMARY wallet or TOTAL of all cash wallets.
+     */
+    dashboardBalanceMode: string
     reduceMotion: boolean
     notifyPayments: boolean
     notifyWeekly: boolean
@@ -1099,6 +1133,7 @@ export interface UserSettingsFieldRefs {
   readonly userId: Prisma.FieldRef<"UserSettings", 'String'>
   readonly currency: Prisma.FieldRef<"UserSettings", 'Currency'>
   readonly hideBalance: Prisma.FieldRef<"UserSettings", 'Boolean'>
+  readonly dashboardBalanceMode: Prisma.FieldRef<"UserSettings", 'String'>
   readonly reduceMotion: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly notifyPayments: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly notifyWeekly: Prisma.FieldRef<"UserSettings", 'Boolean'>
