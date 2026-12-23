@@ -12,9 +12,11 @@ import {
   Plus,
   RotateCcw,
   Scale,
+  Trash2,
 } from "lucide-react";
 import {
   archiveWallet,
+  deleteWallet,
   restoreWallet,
   setPrimaryWallet,
   setWalletVisibility,
@@ -44,6 +46,7 @@ export interface WalletCardProps {
     isHidden: boolean;
     archivedAt: string | null;
     transactionCount: number;
+    canDelete: boolean;
     role: string;
   };
   currency: Currency;
@@ -101,16 +104,39 @@ export function WalletCard({ wallet, currency, onTransfer }: WalletCardProps) {
 
         <div className="wal-card-tools">
           {archived ? (
-            <button
-              type="button"
-              className="tact"
-              title="بازگردانی از بایگانی"
-              aria-label="بازگردانی از بایگانی"
-              onClick={() => run(() => restoreWallet(wallet.id))}
-              disabled={busy}
-            >
-              <RotateCcw />
-            </button>
+            <>
+              <button
+                type="button"
+                className="tact"
+                title="بازگردانی از بایگانی"
+                aria-label="بازگردانی از بایگانی"
+                onClick={() => run(() => restoreWallet(wallet.id))}
+                disabled={busy}
+              >
+                <RotateCcw />
+              </button>
+              {wallet.canDelete ? (
+                <button
+                  type="button"
+                  className="tact del"
+                  title="حذف کامل کیف پول (بدون سابقه مالی)"
+                  aria-label="حذف کامل کیف پول"
+                  disabled={busy}
+                  onClick={() =>
+                    open({
+                      kind: "delete",
+                      data: {
+                        title: "حذف کامل کیف پول",
+                        message: `کیف پول «${wallet.name}» برای همیشه حذف شود؟ این کیف پول سابقه مالی ندارد، ولی حذف قابل بازگشت نیست.`,
+                        run: () => deleteWallet(wallet.id),
+                      },
+                    })
+                  }
+                >
+                  <Trash2 />
+                </button>
+              ) : null}
+            </>
           ) : (
             <>
               <button
@@ -133,25 +159,47 @@ export function WalletCard({ wallet, currency, onTransfer }: WalletCardProps) {
               >
                 {wallet.isHidden ? <EyeOff /> : <Eye />}
               </button>
-              <button
-                type="button"
-                className="tact del"
-                title="بایگانی کیف پول"
-                aria-label="بایگانی کیف پول"
-                disabled={busy}
-                onClick={() =>
-                  open({
-                    kind: "delete",
-                    data: {
-                      title: "بایگانی کیف پول",
-                      message: `کیف پول «${wallet.name}» بایگانی شود؟ موجودی و سابقه آن حفظ می‌شود و فقط از گزینه‌های ثبت جدید حذف می‌شود.`,
-                      run: () => archiveWallet(wallet.id),
-                    },
-                  })
-                }
-              >
-                <Archive />
-              </button>
+              {wallet.canDelete ? (
+                <button
+                  type="button"
+                  className="tact del"
+                  title="حذف کامل کیف پول (بدون سابقه مالی)"
+                  aria-label="حذف کامل کیف پول"
+                  disabled={busy}
+                  onClick={() =>
+                    open({
+                      kind: "delete",
+                      data: {
+                        title: "حذف کامل کیف پول",
+                        message: `کیف پول «${wallet.name}» برای همیشه حذف شود؟ این کیف پول سابقه مالی ندارد، ولی حذف قابل بازگشت نیست.`,
+                        run: () => deleteWallet(wallet.id),
+                      },
+                    })
+                  }
+                >
+                  <Trash2 />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="tact del"
+                  title="بایگانی کیف پول (سابقه مالی دارد)"
+                  aria-label="بایگانی کیف پول"
+                  disabled={busy}
+                  onClick={() =>
+                    open({
+                      kind: "delete",
+                      data: {
+                        title: "بایگانی کیف پول",
+                        message: `کیف پول «${wallet.name}» سابقه مالی دارد؛ به‌جای حذف بایگانی می‌شود. موجودی و سابقه آن حفظ می‌شود و فقط از گزینه‌های ثبت جدید حذف می‌شود.`,
+                        run: () => archiveWallet(wallet.id),
+                      },
+                    })
+                  }
+                >
+                  <Archive />
+                </button>
+              )}
             </>
           )}
         </div>

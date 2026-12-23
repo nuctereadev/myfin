@@ -15,6 +15,7 @@ import { ProGate } from "@/components/pro/ProGate";
 import { WalletForm } from "@/components/pro/WalletForm";
 import { WalletCard } from "@/components/pro/WalletCard";
 import { WalletTransferForm } from "@/components/pro/WalletTransferForm";
+import { AdoptUnassignedCashButton } from "@/components/pro/AdoptUnassignedCashButton";
 
 interface WalletsPageShellProps {
   overview: WalletOverview;
@@ -151,9 +152,14 @@ export function WalletsPageShell({
             </div>
           </div>
           {overview.unassignedCash !== 0 ? (
-            <p className="wal-hero-note">
-              تراکنش‌های بدون کیف پول: {formatMoney(overview.unassignedCash, currency)} {unit}
-            </p>
+            <div className="wal-legacy">
+              <p className="wal-hero-note">
+                موجودی فعلی بدون کیف پول: {formatMoney(overview.unassignedCash, currency)} {unit}
+                <br />
+                با انتقال آن به کیف پول «صندوق»، سابقه‌ات حفظ می‌شود و صندوق حساب اصلی می‌شود.
+              </p>
+              <AdoptUnassignedCashButton />
+            </div>
           ) : null}
         </section>
 

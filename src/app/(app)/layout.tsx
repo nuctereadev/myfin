@@ -44,10 +44,13 @@ export default async function AppLayout({
       getWalletOverview(user.id),
     ]);
 
+  // Legacy cash without a wallet stays the default until it is moved into a
+  // wallet; otherwise the first active wallet is the fallback default.
   const primaryWallet =
     overview.wallets.find((wallet) => wallet.isPrimary && !wallet.archivedAt) ??
-    overview.wallets.find((wallet) => !wallet.archivedAt) ??
-    null;
+    (overview.unassignedCash === 0
+      ? overview.wallets.find((wallet) => !wallet.archivedAt) ?? null
+      : null);
 
   const visibleNotifications = notifications.filter((item) =>
     notificationEnabled(features, item.id),
@@ -56,7 +59,11 @@ export default async function AppLayout({
   // Accounts without a wallet (legacy transactions only) still have a real
   // cash balance: fall back to the wallet overview total instead of showing
   // "no balance recorded".
-  const cashBalance = primaryWallet ? null : overview.totalCash;
+  const cashBalance = primaryWallet
+    ? null
+    : overview.unassignedCash !== 0
+      ? overview.unassignedCash
+      : overview.totalCash;
 
   return (
     <ModalProvider

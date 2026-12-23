@@ -297,7 +297,7 @@ export function WalletForm({
             checked={isPrimary}
             onChange={(event) => setIsPrimary(event.target.checked)}
           />
-          <span>کیف پول اصلی</span>
+          <span>کیف پول اصلی (پیش‌فرض در نوار کناری)</span>
         </label>
         <label className="wflag">
           <input
@@ -327,6 +327,10 @@ export function WalletForm({
           />
         </label>
       </div>
+
+      <p className="hint">
+        کیف پول اصلی در نوار کناری نمایش داده می‌شود و مبدأ پیش‌فرض انتقال‌هاست.
+      </p>
 
       <FormAlert message={error} />
       <button type="submit" className="btn" disabled={pending}>

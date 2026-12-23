@@ -259,7 +259,21 @@ export async function createWallet(input: unknown): Promise<ActionResult> {
     _max: { sortOrder: true },
   });
   const sortOrder = data.sortOrder ?? (maxSort._max.sortOrder ?? -1) + 1;
-  const shouldBePrimary = data.isPrimary === true || walletCount === 0;
+  // Legacy cash (transactions without a wallet) stays the default balance:
+  // creating the first bank wallet must not silently replace it.
+  const legacyCashCount =
+    walletCount === 0
+      ? await prisma.transaction.count({
+          where: {
+            userId: context.user.id,
+            walletId: null,
+            affectsCash: true,
+            deletedAt: null,
+          },
+        })
+      : 0;
+  const shouldBePrimary =
+    data.isPrimary === true || (walletCount === 0 && legacyCashCount === 0);
   const creditLimit =
     data.type === "CREDIT_CARD" && data.creditLimit > 0
       ? BigInt(data.creditLimit)
@@ -533,12 +547,6 @@ export async function deleteWallet(id: string): Promise<ActionResult> {
   });
   if (!wallet) return failure("این کیف پول پیدا نشد");
 
-  if (wallet.initialBalance !== 0n) {
-    return failure(
-      "کیف پول دارای موجودی افتتاحیه قابل حذف نیست؛ برای حفظ سابقه مالی آن را بایگانی کنید",
-    );
-  }
-
   const [transactions, transfers, debts, payments, reconciliations] =
     await Promise.all([
       prisma.transaction.count({ where: { userId: context.user.id, walletId: id } }),
@@ -591,6 +599,121 @@ export async function deleteWallet(id: string): Promise<ActionResult> {
 
     await ensurePrimaryWallet(tx, context.user.id);
   });
+
+  revalidatePro();
+  return { ok: true };
+}
+
+/**
+ * Turns the legacy balance (cash transactions with no wallet) into a real
+ * "صندوق" wallet, moves those transactions into it, and makes it primary so
+ * the existing balance stays the default in the sidebar.
+ */
+export async function adoptUnassignedCash(): Promise<ActionResult> {
+  const context = await proContext(
+    "multipleWallets",
+    "مدیریت کیف پول مخصوص اشتراک حرفه‌ای است",
+  );
+  if (!context.ok) return context.error;
+
+  const legacy = await prisma.transaction.findMany({
+    where: {
+      userId: context.user.id,
+      walletId: null,
+      affectsCash: true,
+      deletedAt: null,
+    },
+    select: { amount: true, type: true },
+  });
+  if (legacy.length === 0) {
+    return failure("موجودی بدون کیف پولی برای انتقال وجود ندارد");
+  }
+
+  let net = 0n;
+  for (const transaction of legacy) {
+    net +=
+      transaction.type === "INCOME" ? transaction.amount : -transaction.amount;
+  }
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      const existingNames = await tx.wallet.findMany({
+        where: { userId: context.user.id },
+        select: { name: true },
+      });
+      const taken = new Set(existingNames.map((row) => row.name));
+      let name = "صندوق";
+      let suffix = 2;
+      while (taken.has(name)) {
+        name = `صندوق ${suffix}`;
+        suffix += 1;
+      }
+
+      const sortRow = await tx.wallet.aggregate({
+        where: { userId: context.user.id, deletedAt: null },
+        _min: { sortOrder: true },
+      });
+      const sortOrder = (sortRow._min.sortOrder ?? 0) - 1;
+
+      await tx.wallet.updateMany({
+        where: { userId: context.user.id, isPrimary: true },
+        data: { isPrimary: false },
+      });
+
+      const wallet = await tx.wallet.create({
+        data: {
+          userId: context.user.id,
+          name,
+          type: "CASH",
+          icon: "Wallet",
+          color: "#10B981",
+          initialBalance: 0n,
+          isPrimary: true,
+          allowNegative: net < 0n,
+          sortOrder,
+        },
+      });
+
+      await tx.walletOpeningBalance.create({
+        data: {
+          userId: context.user.id,
+          walletId: wallet.id,
+          amount: 0n,
+          date: wallet.createdAt,
+          note: "موجودی فعلی به کیف پول صندوق منتقل شد",
+        },
+      });
+
+      await tx.transaction.updateMany({
+        where: {
+          userId: context.user.id,
+          walletId: null,
+          affectsCash: true,
+          deletedAt: null,
+        },
+        data: { walletId: wallet.id },
+      });
+
+      await logFinancialActivity(tx, {
+        userId: context.user.id,
+        actorId: context.user.id,
+        actorEmail: context.user.email,
+        action: "wallet.created",
+        targetType: "wallet",
+        targetId: wallet.id,
+        after: {
+          name: wallet.name,
+          type: wallet.type,
+          isPrimary: true,
+          movedTransactions: legacy.length,
+          balance: net,
+        },
+        note: "موجودی بدون کیف پول به کیف پول صندوق منتقل و به‌عنوان حساب اصلی انتخاب شد",
+      });
+    });
+  } catch {
+    return failure("ساخت صندوق و انتقال موجودی انجام نشد");
+  }
 
   revalidatePro();
   return { ok: true };

@@ -53,6 +53,8 @@ export interface WalletDto {
   archivedAt: string | null;
   createdAt: string;
   transactionCount: number;
+  /** True when the wallet has no financial history and can be deleted forever. */
+  canDelete: boolean;
 }
 
 export interface WalletGroupDto {
@@ -460,7 +462,18 @@ export function resolveRange(
 /* -------------------------------------------------------------------------- */
 
 export async function getWalletOverview(userId: string): Promise<WalletOverview> {
-  const [wallets, transactions, transfers, groups] = await Promise.all([
+  const [
+    wallets,
+    transactions,
+    transfers,
+    groups,
+    txHistory,
+    outHistory,
+    inHistory,
+    debtHistory,
+    payHistory,
+    recHistory,
+  ] = await Promise.all([
     prisma.wallet.findMany({
       where: { userId, deletedAt: null },
       include: { group: { select: { name: true } } },
@@ -478,7 +491,58 @@ export async function getWalletOverview(userId: string): Promise<WalletOverview>
       where: { userId },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     }),
+    prisma.transaction.groupBy({
+      by: ["walletId"],
+      where: { userId, walletId: { not: null } },
+      _count: { _all: true },
+    }),
+    prisma.walletTransfer.groupBy({
+      by: ["fromWalletId"],
+      where: { userId },
+      _count: { _all: true },
+    }),
+    prisma.walletTransfer.groupBy({
+      by: ["toWalletId"],
+      where: { userId },
+      _count: { _all: true },
+    }),
+    prisma.debt.groupBy({
+      by: ["walletId"],
+      where: { userId, walletId: { not: null } },
+      _count: { _all: true },
+    }),
+    prisma.debtPayment.groupBy({
+      by: ["walletId"],
+      where: { userId, walletId: { not: null } },
+      _count: { _all: true },
+    }),
+    prisma.walletReconciliation.groupBy({
+      by: ["walletId"],
+      where: { userId },
+      _count: { _all: true },
+    }),
   ]);
+
+  // Permanent deletion is only safe when nothing references the wallet.
+  const walletsWithHistory = new Set<string>();
+  for (const row of txHistory) {
+    if (row.walletId) walletsWithHistory.add(row.walletId);
+  }
+  for (const row of outHistory) {
+    if (row.fromWalletId) walletsWithHistory.add(row.fromWalletId);
+  }
+  for (const row of inHistory) {
+    if (row.toWalletId) walletsWithHistory.add(row.toWalletId);
+  }
+  for (const row of debtHistory) {
+    if (row.walletId) walletsWithHistory.add(row.walletId);
+  }
+  for (const row of payHistory) {
+    if (row.walletId) walletsWithHistory.add(row.walletId);
+  }
+  for (const row of recHistory) {
+    if (row.walletId) walletsWithHistory.add(row.walletId);
+  }
 
   const byWallet = new Map<string, typeof transactions>();
   let unassigned = 0n;
@@ -538,6 +602,7 @@ export async function getWalletOverview(userId: string): Promise<WalletOverview>
       archivedAt: iso(wallet.archivedAt),
       createdAt: wallet.createdAt.toISOString(),
       transactionCount: list.length,
+      canDelete: !walletsWithHistory.has(wallet.id),
     };
   });
 

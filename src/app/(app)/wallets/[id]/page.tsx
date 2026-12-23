@@ -17,7 +17,8 @@ import { NamedIcon } from "@/components/ui/Icon";
 import { ProGate } from "@/components/pro/ProGate";
 import { WalletForm } from "@/components/pro/WalletForm";
 import { WalletTransferForm } from "@/components/pro/WalletTransferForm";
-import { ArchiveWalletButton } from "@/components/pro/ArchiveWalletButton";
+import { WalletLifecycleButton } from "@/components/pro/WalletLifecycleButton";
+import { PrimaryWalletButton } from "@/components/pro/PrimaryWalletButton";
 import { WalletQuickTransactionButton } from "@/components/pro/WalletQuickTransactionButton";
 import { WalletTransfersList } from "@/components/pro/WalletTransfersList";
 
@@ -77,6 +78,7 @@ export default async function WalletDetailPage({
             </Link>
             {!archived ? (
               <>
+                {!wallet.isPrimary ? <PrimaryWalletButton id={wallet.id} /> : null}
                 <WalletQuickTransactionButton walletId={wallet.id} />
                 <Link
                   className="btn ghost sm"
@@ -86,9 +88,14 @@ export default async function WalletDetailPage({
                   <Scale size={15} />
                   تطبیق موجودی
                 </Link>
-                <ArchiveWalletButton id={wallet.id} name={wallet.name} />
               </>
             ) : null}
+            <WalletLifecycleButton
+              id={wallet.id}
+              name={wallet.name}
+              archived={archived}
+              canDelete={wallet.canDelete}
+            />
           </div>
         }
       />
