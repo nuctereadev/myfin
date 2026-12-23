@@ -2151,71 +2151,152 @@
     color: var(--bad);
   }
 
-  /* Compact icon category picker used in transaction/budget forms */
-  .cat-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-    gap: 6px;
-    padding: 6px;
-    border-radius: 14px;
-    background: var(--s2);
+  /* Compact category picker used in transaction/budget forms.
+     Closed state is one input row; the icon panel opens on demand. */
+  .catpick {
+    min-width: 0;
   }
 
-  .cat-chip {
+  .catpick-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 7px 10px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 10px;
+    border-radius: 12px;
+    background: var(--s2);
+    border: 1.5px solid transparent;
+    text-align: start;
+    color: var(--t);
+    transition: 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .catpick-btn:hover,
+  .catpick-btn[aria-expanded="true"] {
+    border-color: var(--p);
+    background: var(--s);
+  }
+
+  .fld.bad .catpick-btn {
+    border-color: var(--bad);
+    background: color-mix(in srgb, var(--bad) 9%, var(--s));
+  }
+
+  /* Higher specificity than `.fld span` so icon tiles stay centered grids. */
+  .catpick .cat-ic {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin: 0;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--c, var(--p)) 14%, var(--s));
+    color: var(--c, var(--p));
+  }
+
+  .catpick .cat-ic .lucide {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+
+  .catpick .cat-lb {
+    display: block;
+    flex: 1;
     min-width: 0;
-    min-height: 38px;
-    padding: 5px 8px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .catpick .catpick-chev {
+    flex: none;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: var(--m);
+    transition: transform 0.2s var(--ease);
+  }
+
+  .catpick-btn[aria-expanded="true"] .catpick-chev {
+    transform: rotate(180deg);
+  }
+
+  .catpick .catpick-chev .lucide {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+
+  .catpick-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 6px;
+    margin-top: 6px;
+    padding: 8px;
+    border-radius: 14px;
+    background: var(--s2);
+    border: 1px solid var(--b);
+    max-height: 248px;
+    overflow: auto;
+    animation: in 0.18s var(--ease);
+    overscroll-behavior: contain;
+  }
+
+  .catpick-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 68px;
+    padding: 8px 4px 7px;
     border: 1.5px solid transparent;
     border-radius: 11px;
     background: var(--s);
     color: var(--t);
-    font-size: 11.5px;
-    font-weight: 600;
-    line-height: 1.4;
-    text-align: start;
-    transition: border-color 0.18s, background 0.18s, color 0.18s,
-      transform 0.16s var(--ease);
+    text-align: center;
+    transition: border-color 0.18s, background 0.18s, transform 0.16s var(--ease);
     -webkit-tap-highlight-color: transparent;
   }
 
-  .cat-chip > span:last-child {
-    min-width: 0;
+  .catpick-item .cat-ic {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .catpick-item .cat-ic .lucide {
+    width: 17px;
+    height: 17px;
+  }
+
+  .catpick-item .cat-lb {
+    flex: none;
+    font-size: 10.5px;
+    line-height: 1.35;
     overflow-wrap: anywhere;
   }
 
-  .cat-chip-ic {
-    flex: none;
-    width: 24px;
-    height: 24px;
-    display: grid;
-    place-items: center;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--c, var(--p)) 13%, var(--s));
-    color: var(--c, var(--p));
-  }
-
-  .cat-chip-ic .lucide {
-    width: 14px;
-    height: 14px;
-  }
-
-  .cat-chip:hover {
+  .catpick-item:hover {
     border-color: color-mix(in srgb, var(--c, var(--p)) 45%, var(--b));
   }
 
-  .cat-chip:active {
-    transform: scale(0.97);
+  .catpick-item:active {
+    transform: scale(0.96);
   }
 
-  .cat-chip.on {
+  .catpick-item.on {
     border-color: var(--c, var(--p));
-    background: color-mix(in srgb, var(--c, var(--p)) 9%, var(--s));
+    background: color-mix(in srgb, var(--c, var(--p)) 10%, var(--s));
   }
 
-  .cat-chip.on .cat-chip-ic {
+  .catpick-item.on .cat-ic {
     background: var(--c, var(--p));
     color: #fff;
   }
@@ -3788,9 +3869,12 @@
       border-radius: 12px;
     }
 
-    .cat-chip {
-      min-height: 44px;
-      font-size: 12px;
+    .catpick-item {
+      min-height: 72px;
+    }
+
+    .catpick-item .cat-lb {
+      font-size: 11px;
     }
 
     .tact .lucide {

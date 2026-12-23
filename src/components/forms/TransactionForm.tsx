@@ -62,6 +62,7 @@ export function TransactionForm({
   const [walletId, setWalletId] = useState(initial?.walletId ?? presetWalletId ?? "");
   const [personName, setPersonName] = useState(initial?.personName ?? "");
   const [isRefund, setIsRefund] = useState(initial?.kind === "REFUND");
+  const [catOpen, setCatOpen] = useState(false);
 
   const categoryList = useMemo(() => {
     const builtins = (type === "INCOME" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map(
@@ -94,6 +95,7 @@ export function TransactionForm({
     return list;
   }, [type, categoryOptions, category]);
 
+  const selected = categoryList.find((item) => item.key === category) ?? categoryList[0];
   const selectedOption = categoryOptions.find((item) => item.key === category);
   const categoryHint = selectedOption?.excludeFromReports
     ? "این دسته فقط ورود پول را ثبت می‌کند؛ در جمع درآمد و گزارش‌ها حساب نمی‌شود."
@@ -102,6 +104,7 @@ export function TransactionForm({
 
   function changeType(next: "INCOME" | "EXPENSE") {
     setType(next);
+    setCatOpen(false);
     const list = next === "INCOME" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
     setCategory(list[0] ?? "other");
     if (next === "INCOME") {
@@ -185,22 +188,52 @@ export function TransactionForm({
 
       <div className={`fld${errors.category ? " bad" : ""}`}>
         <span>دسته‌بندی</span>
-        <div className="cat-grid" role="group" aria-label="انتخاب دسته‌بندی">
-          {categoryList.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              className={`cat-chip${category === item.key ? " on" : ""}`}
-              style={{ ["--c" as string]: item.color }}
-              aria-pressed={category === item.key}
-              onClick={() => setCategory(item.key)}
+        <div className="catpick">
+          <button
+            type="button"
+            className="catpick-btn"
+            aria-haspopup="listbox"
+            aria-expanded={catOpen}
+            onClick={() => setCatOpen((open) => !open)}
+          >
+            <span
+              className="cat-ic"
+              style={{ ["--c" as string]: selected?.color }}
             >
-              <span className="cat-chip-ic">
-                <NamedIcon name={item.icon} />
-              </span>
-              <span>{item.label}</span>
-            </button>
-          ))}
+              <NamedIcon name={selected?.icon ?? "MoreHorizontal"} />
+            </span>
+            <span className="cat-lb">{selected?.label}</span>
+            <span className="catpick-chev">
+              <NamedIcon name="ChevronDown" />
+            </span>
+          </button>
+          {catOpen ? (
+            <div
+              className="catpick-panel"
+              role="listbox"
+              aria-label="انتخاب دسته‌بندی"
+            >
+              {categoryList.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="option"
+                  aria-selected={category === item.key}
+                  className={`catpick-item${category === item.key ? " on" : ""}`}
+                  style={{ ["--c" as string]: item.color }}
+                  onClick={() => {
+                    setCategory(item.key);
+                    setCatOpen(false);
+                  }}
+                >
+                  <span className="cat-ic">
+                    <NamedIcon name={item.icon} />
+                  </span>
+                  <span className="cat-lb">{item.label}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
         {categoryHint ? (
           <i className="hint" style={{ fontStyle: "normal" }}>
