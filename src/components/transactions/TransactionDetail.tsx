@@ -3,7 +3,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useModal } from "@/components/modals/ModalProvider";
 import { deleteTransaction } from "@/lib/actions";
-import { categoryMeta } from "@/lib/constants";
+import { categoryMeta, categoryTypeLabel } from "@/lib/constants";
 import { currencyLabel, formatMoney } from "@/lib/currency";
 import { formatClock, formatJalali, toISODateInput } from "@/lib/format";
 import { NamedIcon } from "@/components/ui/Icon";
@@ -28,7 +28,7 @@ export function TransactionDetail({ data }: { data: TransactionDetailData }) {
                 meta.excludeFromReports ? "b" : income ? "g" : "r"
               }`}
             >
-              {meta.excludeFromReports ? "ورود پول" : income ? "درآمد" : "هزینه"}
+              {categoryTypeLabel(data.type, meta.excludeFromReports)}
             </span>
             <span className="tag">{meta.label}</span>
           </div>
@@ -60,7 +60,7 @@ export function TransactionDetail({ data }: { data: TransactionDetailData }) {
 
       {meta.excludeFromReports ? (
         <p className="txd-flag">
-          این تراکنش موجودی را تغییر می‌دهد اما در جمع درآمد و گزارش‌ها حساب نمی‌شود.
+          این تراکنش موجودی کیف پول را تغییر می‌دهد، ولی در درآمد/هزینه و گزارش‌ها حساب نمی‌شود.
         </p>
       ) : null}
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useModal } from "@/components/modals/ModalProvider";
-import { categoryMeta } from "@/lib/constants";
+import { categoryMeta, categoryTypeLabel } from "@/lib/constants";
 import { currencyLabel, formatMoney, type Currency } from "@/lib/currency";
 import { formatJalali } from "@/lib/format";
 import { NamedIcon } from "@/components/ui/Icon";
@@ -77,11 +77,10 @@ export function TransactionTable({
                         className={transaction.type === "INCOME" ? "pos" : "neg"}
                         style={{ display: "block", fontWeight: 600 }}
                       >
-                                                  {transaction.type === "INCOME"
-                            ? meta.excludeFromReports
-                              ? "ورود پول"
-                              : "درآمد"
-                            : "هزینه"}
+                        {categoryTypeLabel(
+                          transaction.type,
+                          meta.excludeFromReports,
+                        )}
                       </small>
                     </div>
                   </div>

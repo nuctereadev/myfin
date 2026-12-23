@@ -29,7 +29,8 @@ export type CategoryKey =
   | "gifts"
   | "travel"
   | "installments"
-  | "subscriptions";
+  | "subscriptions"
+  | "custody_spend";
 
 export type TransactionType = "INCOME" | "EXPENSE";
 
@@ -89,6 +90,13 @@ export const CATEGORIES: Record<CategoryKey, CategoryMeta> = {
   installments: { label: "قسط و وام", icon: "CreditCard", color: "#A855F7", type: "EXPENSE" },
   subscriptions: { label: "اشتراک و نرم‌افزار", icon: "Smartphone", color: "#6366F1", type: "EXPENSE" },
   other: { label: "سایر موارد", icon: "MoreHorizontal", color: "#78839B", type: "EXPENSE" },
+  custody_spend: {
+    label: "خرج از پول امانی",
+    icon: "Banknote",
+    color: "#D97706",
+    type: "EXPENSE",
+    excludeFromReports: true,
+  },
 };
 
 export const CATEGORY_KEYS = Object.keys(CATEGORIES) as CategoryKey[];
@@ -104,6 +112,15 @@ export function categoryMeta(key: string): CategoryMeta {
   return isCategoryKey(key)
     ? CATEGORIES[key]
     : { label: "سایر موارد", icon: "MoreHorizontal", color: "#78839B", type: "EXPENSE" };
+}
+
+/** Short type label shown next to a transaction; custody rows are not income. */
+export function categoryTypeLabel(
+  type: TransactionType,
+  excludeFromReports?: boolean,
+): string {
+  if (!excludeFromReports) return type === "INCOME" ? "درآمد" : "هزینه";
+  return type === "INCOME" ? "ورود پول" : "خرج از پول امانی";
 }
 
 export interface InvestmentKindMeta {

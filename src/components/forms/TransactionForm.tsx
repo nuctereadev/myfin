@@ -98,7 +98,9 @@ export function TransactionForm({
   const selected = categoryList.find((item) => item.key === category) ?? categoryList[0];
   const selectedOption = categoryOptions.find((item) => item.key === category);
   const categoryHint = selectedOption?.excludeFromReports
-    ? "این دسته فقط ورود پول را ثبت می‌کند؛ در جمع درآمد و گزارش‌ها حساب نمی‌شود."
+    ? type === "INCOME"
+      ? "این دسته فقط ورود پول را ثبت می‌کند؛ در جمع درآمد و گزارش‌ها حساب نمی‌شود."
+      : "این دسته از موجودی کیف پول کم می‌کند، ولی در جمع هزینه، بودجه‌ها و گزارش‌ها حساب نمی‌شود."
     : undefined;
   const thirdParty = type === "EXPENSE" && paymentSource !== "OWN_WALLET";
 

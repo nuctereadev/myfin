@@ -36,7 +36,11 @@ export function BudgetForm({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const expenseCategories = categories.filter((item) => item.type === "EXPENSE");
+  const expenseCategories = categories.filter(
+    (item) =>
+      item.type === "EXPENSE" &&
+      (!item.excludeFromReports || item.key === initial?.category),
+  );
   const [category, setCategory] = useState(
     initial?.category ?? expenseCategories[0]?.key ?? "other",
   );
