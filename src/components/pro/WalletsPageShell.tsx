@@ -16,6 +16,7 @@ import { WalletForm } from "@/components/pro/WalletForm";
 import { WalletCard } from "@/components/pro/WalletCard";
 import { WalletTransferForm } from "@/components/pro/WalletTransferForm";
 import { AdoptUnassignedCashButton } from "@/components/pro/AdoptUnassignedCashButton";
+import { useToast } from "@/components/providers/ToastProvider";
 
 interface WalletsPageShellProps {
   overview: WalletOverview;
@@ -33,6 +34,7 @@ export function WalletsPageShell({
   groupFilter = null,
 }: WalletsPageShellProps) {
   const router = useRouter();
+  const { toast } = useToast();
   const [createOpen, setCreateOpen] = useState(false);
   const [transferFrom, setTransferFrom] = useState<string | null>(null);
 
@@ -93,8 +95,16 @@ export function WalletsPageShell({
             <button
               type="button"
               className="btn ghost sm"
-              onClick={() => openTransfer()}
-              disabled={!canTransfer}
+              onClick={() => {
+                if (!canTransfer) {
+                  toast(
+                    "برای انتقال، حداقل دو حساب فعال لازم است. اگر موجودی قدیمی بدون کیف پول داری، اول آن را به صندوق منتقل کن.",
+                    "error",
+                  );
+                  return;
+                }
+                openTransfer();
+              }}
               title={
                 canTransfer
                   ? "انتقال پول بین حساب‌های خودتان"
@@ -239,7 +249,7 @@ export function WalletsPageShell({
                     key={wallet.id}
                     wallet={wallet}
                     currency={currency}
-                    onTransfer={openTransfer}
+                    onTransfer={canTransfer ? openTransfer : undefined}
                   />
                 ))}
               </div>

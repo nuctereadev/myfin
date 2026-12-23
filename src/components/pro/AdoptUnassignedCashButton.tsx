@@ -14,13 +14,17 @@ export function AdoptUnassignedCashButton() {
 
   function run() {
     startTransition(async () => {
-      const result = await adoptUnassignedCash();
-      if (result.ok) {
-        toast("موجودی فعلی به کیف پول صندوق منتقل شد");
-        router.refresh();
-        return;
+      try {
+        const result = await adoptUnassignedCash();
+        if (result.ok) {
+          toast("موجودی فعلی به کیف پول صندوق منتقل شد");
+          router.refresh();
+          return;
+        }
+        toast(result.error ?? "انتقال موجودی انجام نشد", "error");
+      } catch {
+        toast("انتقال موجودی انجام نشد؛ دوباره تلاش کن", "error");
       }
-      toast(result.error ?? "انتقال موجودی انجام نشد", "error");
     });
   }
 

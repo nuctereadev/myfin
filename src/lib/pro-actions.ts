@@ -711,8 +711,9 @@ export async function adoptUnassignedCash(): Promise<ActionResult> {
         note: "موجودی بدون کیف پول به کیف پول صندوق منتقل و به‌عنوان حساب اصلی انتخاب شد",
       });
     });
-  } catch {
-    return failure("ساخت صندوق و انتقال موجودی انجام نشد");
+  } catch (error) {
+    console.error("adoptUnassignedCash failed", error);
+    return failure("ساخت صندوق و انتقال موجودی انجام نشد؛ دوباره تلاش کن");
   }
 
   revalidatePro();
