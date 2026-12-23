@@ -1543,6 +1543,22 @@ export async function updatePreferences(input: unknown): Promise<ActionResult> {
   return { ok: true };
 }
 
+export async function setHideBalance(hidden: boolean): Promise<ActionResult> {
+  const { user } = await requireUser();
+  if (typeof hidden !== "boolean") {
+    return failure("مقدار نامعتبر است");
+  }
+
+  await prisma.userSettings.upsert({
+    where: { userId: user.id },
+    create: { userId: user.id, hideBalance: hidden },
+    update: { hideBalance: hidden },
+  });
+
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 export async function updateThemePreference(input: unknown): Promise<ActionResult> {
   const { user } = await requireUser();
   const parsed = themePreferenceSchema.safeParse(input);

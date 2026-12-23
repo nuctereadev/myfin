@@ -624,6 +624,31 @@
     transition: filter 0.25s ease, opacity 0.25s ease;
   }
 
+  .privacy-on .cards .card.sc b,
+  .privacy-on .cards .card.sc em,
+  .privacy-on .cards .card.sc .bar,
+  .privacy-on .cards .card.sc .mini,
+  .privacy-on .cards .card.sc .sc-hint,
+  .privacy-on .charts .cv,
+  .privacy-on .charts .dn .lg,
+  .privacy-on .lower .am b,
+  .privacy-on .lower .goal .bar,
+  .privacy-on .lower .goal .gm,
+  .privacy-on .lower .goal .mount,
+  .privacy-on .hero .trend,
+  .privacy-on .hero .hero-line,
+  .privacy-on .month-pop-prev b {
+    filter: blur(7px);
+    opacity: 0.65;
+    user-select: none;
+    pointer-events: none;
+    transition: filter 0.25s ease, opacity 0.25s ease;
+  }
+
+  .privacy-on .charts .cv {
+    filter: blur(8px);
+  }
+
   .side-account-amount b.blurred {
     filter: blur(5px);
     opacity: 0.55;

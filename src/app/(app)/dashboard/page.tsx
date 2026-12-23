@@ -22,6 +22,7 @@ import { currencyLabel, formatMoney } from "@/lib/currency";
 import { clampPercent, ratio } from "@/lib/finance";
 import { categoryMeta } from "@/lib/constants";
 import { BalanceCard } from "@/components/dashboard/BalanceCard";
+import { PrivacyScope } from "@/components/providers/BalancePrivacyProvider";
 import { MiniSparkline } from "@/components/dashboard/MiniSparkline";
 import { NewTransactionButton } from "@/components/dashboard/NewTransactionButton";
 import { MonthSpotlight } from "@/components/dashboard/MonthSpotlight";
@@ -65,7 +66,7 @@ export default async function DashboardPage() {
   const goal = data.topGoal;
 
   return (
-    <div>
+    <PrivacyScope>
       <div className="welcome">
         <div className="welcome-top">
           <div>
@@ -92,7 +93,6 @@ export default async function DashboardPage() {
         changePercent={data.balanceChangePct}
         sparkline={data.sparkline}
         currency={currency}
-        initialHidden={preferences.hideBalance}
       />
 
 
@@ -273,6 +273,6 @@ export default async function DashboardPage() {
 
         <NewTransactionButton />
       </div>
-    </div>
+    </PrivacyScope>
   );
 }

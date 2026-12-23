@@ -31,6 +31,7 @@ import { useModal } from "@/components/modals/ModalProvider";
 import { NamedIcon } from "@/components/ui/Icon";
 import { LogoMark } from "@/components/brand/Brand";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
+import { useBalancePrivacy } from "@/components/providers/BalancePrivacyProvider";
 
 export interface ShellNotification {
   id: string;
@@ -94,7 +95,7 @@ export function AppShell({
   // save effect writes the pre-hydration default and — under React StrictMode's
   // double effect invocation — that stale default gets re-read as the truth.
   const [calcHydrated, setCalcHydrated] = useState(false);
-  const [hideWalletBalance, setHideWalletBalance] = useState(preferences.hideBalance);
+  const { hidden: hideWalletBalance, toggle: toggleHideBalance } = useBalancePrivacy();
   const currency = preferences.currency;
   const { startTour } = useCoach();
   const coachStartedRef = useRef(false);
@@ -329,7 +330,7 @@ export function AppShell({
                   <button
                     type="button"
                     className="side-account-eye"
-                    onClick={() => setHideWalletBalance((value) => !value)}
+                    onClick={toggleHideBalance}
                     aria-label={hideWalletBalance ? "نمایش موجودی" : "مخفی کردن موجودی"}
                   >
                     {hideWalletBalance ? <EyeOff size={14} /> : <Eye size={14} />}

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Eye, EyeOff, TrendingDown, TrendingUp } from "lucide-react";
+import { useBalancePrivacy } from "@/components/providers/BalancePrivacyProvider";
 import { WalletArt } from "@/components/brand/Brand";
 import { fa, faPercent } from "@/lib/format";
 import { currencyLabel, displayAmount, type Currency } from "@/lib/currency";
@@ -26,16 +26,14 @@ export function BalanceCard({
   changePercent,
   sparkline,
   currency,
-  initialHidden,
 }: {
   label: string;
   balance: number;
   changePercent: number | null;
   sparkline: number[] | null;
   currency: Currency;
-  initialHidden: boolean;
 }) {
-  const [hidden, setHidden] = useState(initialHidden);
+  const { hidden, toggle } = useBalancePrivacy();
   const points = sparkline ? sparkPoints(sparkline) : "";
   const isUp = (changePercent ?? 0) >= 0;
 
@@ -47,7 +45,7 @@ export function BalanceCard({
           {label}
           <button
             type="button"
-            onClick={() => setHidden((value) => !value)}
+            onClick={toggle}
             aria-label={hidden ? "نمایش موجودی" : "پنهان‌سازی موجودی"}
           >
             {hidden ? <EyeOff /> : <Eye />}
