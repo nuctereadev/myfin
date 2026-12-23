@@ -5,13 +5,26 @@ import { requireUser } from "@/lib/session";
 import { getDashboardData } from "@/lib/data";
 import { getEntitlements } from "@/lib/plans";
 import { getEnabledFeatureKeys } from "@/lib/features";
-import { fa, faPercent, formatJalali, relativeDueLabel } from "@/lib/format";
+import {
+  fa,
+  faPercent,
+  formatJalali,
+  jalaliMonthName,
+  monthKey,
+  parseDateInput,
+  relativeDueLabel,
+  toFaDigits,
+  todayInput,
+  weekdayName,
+} from "@/lib/format";
+import { toJalali } from "@/lib/jalali";
 import { currencyLabel, formatMoney } from "@/lib/currency";
 import { clampPercent, ratio } from "@/lib/finance";
 import { categoryMeta } from "@/lib/constants";
 import { BalanceCard } from "@/components/dashboard/BalanceCard";
 import { MiniSparkline } from "@/components/dashboard/MiniSparkline";
 import { NewTransactionButton } from "@/components/dashboard/NewTransactionButton";
+import { MonthSpotlight } from "@/components/dashboard/MonthSpotlight";
 import { TrendChart } from "@/components/charts/TrendChart";
 import { DonutChart } from "@/components/charts/DonutChart";
 import { NamedIcon } from "@/components/ui/Icon";
@@ -31,6 +44,13 @@ export default async function DashboardPage() {
   const unit = currencyLabel(currency);
   const firstName = user.name.trim().split(/\s+/)[0] || "دوست من";
 
+  // Compact today indicator + new-month popup (Jalali calendar).
+  const todayIso = todayInput();
+  const todayDate = parseDateInput(todayIso) ?? new Date();
+  const jToday = toJalali(todayDate);
+  const prevPoint = data.series.length >= 2 ? data.series[data.series.length - 2] : null;
+  const prevActive = Boolean(prevPoint && (prevPoint.income > 0 || prevPoint.expense > 0));
+
   // Advanced modules stay hidden until enabled in Feature Management.
   // Free users keep the original dashboard untouched.
   const pro = entitlements.plan === "PRO";
@@ -47,8 +67,23 @@ export default async function DashboardPage() {
   return (
     <div>
       <div className="welcome">
-        <h1>سلام {firstName}!</h1>
-        <p>اینجا می‌تونی وضعیت مالی و مسیر رسیدن به اهدافت رو دنبال کنی.</p>
+        <div className="welcome-top">
+          <div>
+            <h1>سلام {firstName}!</h1>
+            <p>اینجا می‌تونی وضعیت مالی و مسیر رسیدن به اهدافت رو دنبال کنی.</p>
+          </div>
+          <MonthSpotlight
+            month={jToday.month}
+            monthLabel={jalaliMonthName(jToday.month)}
+            monthKeyValue={monthKey(jToday)}
+            weekday={weekdayName(todayDate)}
+            dayLabel={toFaDigits(jToday.day)}
+            yearLabel={toFaDigits(jToday.year)}
+            prevMonthLabel={prevPoint?.label ?? "ماه گذشته"}
+            prevIncomeLabel={prevActive ? formatMoney(prevPoint!.income, currency) : null}
+            prevExpenseLabel={prevActive ? formatMoney(prevPoint!.expense, currency) : null}
+          />
+        </div>
       </div>
 
       <BalanceCard

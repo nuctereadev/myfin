@@ -677,13 +677,13 @@ export async function getWalletDetail(
         },
       }),
       prisma.walletTransfer.findMany({
-        where: { userId, fromWalletId: walletId, cancelledAt: null },
+        where: { userId, fromWalletId: walletId },
         include: { toWallet: { select: { id: true, name: true } } },
         orderBy: { date: "desc" },
         take: 50,
       }),
       prisma.walletTransfer.findMany({
-        where: { userId, toWalletId: walletId, cancelledAt: null },
+        where: { userId, toWalletId: walletId },
         include: { fromWallet: { select: { id: true, name: true } } },
         orderBy: { date: "desc" },
         take: 50,
@@ -709,6 +709,9 @@ export async function getWalletDetail(
 
   for (const transaction of allTransactions) {
     if (!transaction.affectsCash) continue;
+    // Custody/loan inflows and internal adjustments move cash but are not
+    // income or expense, so they stay out of the wallet income/expense stats.
+    if (!transaction.affectsReports) continue;
     const amount = transaction.amount;
     if (transaction.type === "INCOME") income += amount;
     else expenses += amount;
@@ -732,8 +735,13 @@ export async function getWalletDetail(
     }
   }
 
-  const transfersIn = incoming.reduce((total, transfer) => total + transfer.amount, 0n);
-  const transfersOut = outgoing.reduce((total, transfer) => total + transfer.amount, 0n);
+  // Cancelled transfers stay visible in history but never affect balances or totals.
+  const transfersIn = incoming
+    .filter((transfer) => !transfer.cancelledAt)
+    .reduce((total, transfer) => total + transfer.amount, 0n);
+  const transfersOut = outgoing
+    .filter((transfer) => !transfer.cancelledAt)
+    .reduce((total, transfer) => total + transfer.amount, 0n);
 
   const series: MonthSeriesPoint[] = monthSlots.map((slot) => {
     const values = seriesMap.get(slot.key) ?? { income: 0n, expense: 0n };
@@ -796,7 +804,9 @@ export async function getWalletDetail(
     expenses: toSafeNumber(expenses),
     transfersIn: toSafeNumber(transfersIn),
     transfersOut: toSafeNumber(transfersOut),
-    netCashFlow: toSafeNumber(income - expenses + transfersIn - transfersOut),
+    // Actual change in this wallet's balance (includes transfers, custody
+    // inflows and balance adjustments, not only reported income/expenses).
+    netCashFlow: toSafeNumber(BigInt(dto.balance) - wallet.initialBalance),
     monthIncome: toSafeNumber(monthIncome),
     monthExpense: toSafeNumber(monthExpense),
   };
@@ -1135,7 +1145,7 @@ export async function getReconciliationData(
     };
   }
 
-  const [transactions, history] = await Promise.all([
+  const [transactions, history, unverifiedCount] = await Promise.all([
     prisma.transaction.findMany({
       where: { userId, walletId: selected.id, deletedAt: null },
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
@@ -1157,6 +1167,9 @@ export async function getReconciliationData(
       orderBy: { createdAt: "desc" },
       take: 20,
       include: { wallet: { select: { name: true } } },
+    }),
+    prisma.transaction.count({
+      where: { userId, walletId: selected.id, deletedAt: null, verifiedAt: null },
     }),
   ]);
 
@@ -1216,7 +1229,7 @@ export async function getReconciliationData(
       walletId: transaction.walletId,
     })),
     history: mappedHistory,
-    unverifiedCount: transactions.filter((transaction) => !transaction.verifiedAt).length,
+    unverifiedCount,
     duplicates: [...duplicateMap.values()]
       .filter((item) => item.count > 1)
       .sort((a, b) => b.count - a.count)

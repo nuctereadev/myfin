@@ -1,67 +1,27 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Wallet as WalletIcon } from "lucide-react";
-import { createWallet } from "@/lib/pro-actions";
-import { useToast } from "@/components/providers/ToastProvider";
+import { ArrowLeftRight, Plus, Scale, X } from "lucide-react";
+import type { WalletOverview } from "@/lib/pro-data";
+import type { Currency } from "@/lib/currency";
+import { formatMoney } from "@/lib/currency";
+import { fa } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { NamedIcon } from "@/components/ui/Icon";
 import { ProGate } from "@/components/pro/ProGate";
 import { WalletForm } from "@/components/pro/WalletForm";
 import { WalletCard } from "@/components/pro/WalletCard";
-import type { Currency } from "@/lib/currency";
-import { walletMeta } from "@/lib/pro-constants";
-import { fa, formatJalali } from "@/lib/format";
-import { formatMoney } from "@/lib/currency";
+import { WalletTransferForm } from "@/components/pro/WalletTransferForm";
 
 interface WalletsPageShellProps {
-  userId: string;
-  overview: {
-    wallets: Array<{
-      id: string;
-      name: string;
-      type: string;
-      customType: string | null;
-      icon: string | null;
-      color: string | null;
-      currency: string;
-      balance: number;
-      initialBalance: number;
-      outstanding: number;
-      isPrimary: boolean;
-      isHidden: boolean;
-      archivedAt: string | null;
-      transactionCount: number;
-      groupId: string | null;
-      groupName: string | null;
-      role: string;
-      sortOrder: number;
-    }>;
-    groups: Array<{
-      id: string;
-      name: string;
-      color: string | null;
-      icon: string | null;
-      walletCount: number;
-    }>;
-    unassignedCash: number;
-    totalCash: number;
-    totalBank: number;
-    totalSavings: number;
-    totalInvestments: number;
-    totalAssets: number;
-    totalLiabilities: number;
-    activeCount: number;
-    archivedCount: number;
-    primaryWalletId: string | null;
-  };
+  overview: WalletOverview;
   entitlements: { multipleWallets: boolean; walletGroups: boolean };
-  currency: string;
+  currency: Currency;
   unit: string;
-  active: WalletsPageShellProps["overview"]["wallets"];
+  groupFilter?: string | null;
 }
 
 export function WalletsPageShell({
@@ -69,37 +29,45 @@ export function WalletsPageShell({
   entitlements,
   currency,
   unit,
-  active,
+  groupFilter = null,
 }: WalletsPageShellProps) {
-  const { toast } = useToast();
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const [openForm, setOpenForm] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [transferFrom, setTransferFrom] = useState<string | null>(null);
 
-  async function handleCreate(formData: FormData) {
-    const name = formData.get("name") as string;
-    const type = (formData.get("type") as string) ?? "CASH";
-    const initialBalance = Number(formData.get("initialBalance") ?? 0);
-    const description = (formData.get("description") as string) || null;
+  const activeWallets = overview.wallets.filter((wallet) => !wallet.archivedAt);
+  const archivedWallets = overview.wallets.filter((wallet) => wallet.archivedAt);
+  const activeGroup = groupFilter
+    ? overview.groups.find((group) => group.id === groupFilter) ?? null
+    : null;
+  const shownWallets = activeGroup
+    ? activeWallets.filter((wallet) => wallet.groupId === activeGroup.id)
+    : activeWallets;
+  const canTransfer = activeWallets.length >= 2;
+  const modalOpen = createOpen || transferFrom !== null;
 
-    startTransition(async () => {
-      const result = await createWallet({
-        name,
-        type,
-        initialBalance,
-        currency,
-        description,
-      });
-      if (result.ok) {
-        setOpenForm(false);
-        toast("کیف پول با موفقیت ساخته شد", "success");
-        // Refresh the server-rendered list so the new wallet appears without
-        // a manual page reload.
-        router.refresh();
-      } else {
-        toast(result.error ?? "خطا در ساخت کیف پول", "error");
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setCreateOpen(false);
+        setTransferFrom(null);
       }
-    });
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [modalOpen]);
+
+  function openTransfer(walletId?: string) {
+    if (!canTransfer) return;
+    const primary = overview.primaryWalletId;
+    const fallback = activeWallets[0]?.id ?? null;
+    setTransferFrom(
+      walletId ??
+        (primary && activeWallets.some((wallet) => wallet.id === primary)
+          ? primary
+          : fallback),
+    );
   }
 
   return (
@@ -109,14 +77,41 @@ export function WalletsPageShell({
         subtitle={
           overview.wallets.length === 0
             ? "هنوز کیف پولی ثبت نکرده‌ای"
-            : `${fa(active.length)} کیف پول فعال • ${fa(
-                overview.wallets.length - active.length,
-              )} بایگانی`
+            : `${fa(activeWallets.length)} حساب فعال${
+                archivedWallets.length > 0
+                  ? ` • ${fa(archivedWallets.length)} بایگانی‌شده`
+                  : ""
+              }`
         }
         actions={
-          <Link className="btn ghost" href="/reconciliation">
-            تطبیق موجودی
-          </Link>
+          <div className="budget-page-actions">
+            <Link className="btn ghost sm" href="/reconciliation">
+              <Scale size={15} />
+              تطبیق موجودی
+            </Link>
+            <button
+              type="button"
+              className="btn ghost sm"
+              onClick={() => openTransfer()}
+              disabled={!canTransfer}
+              title={
+                canTransfer
+                  ? "انتقال پول بین حساب‌های خودتان"
+                  : "برای انتقال، حداقل دو حساب فعال لازم است"
+              }
+            >
+              <ArrowLeftRight size={15} />
+              انتقال بین حساب‌ها
+            </button>
+            <button
+              type="button"
+              className="btn sm"
+              onClick={() => setCreateOpen(true)}
+            >
+              <Plus size={15} />
+              کیف پول جدید
+            </button>
+          </div>
         }
       />
 
@@ -125,135 +120,65 @@ export function WalletsPageShell({
         title="چند کیف پول فقط با اشتراک حرفه‌ای است"
         description="با ارتقا به MyFin Pro می‌توانید چند حساب و کیف پول جداگانه داشته باشید، بین آن‌ها پول منتقل کنید و موجودی هرکدام را با بانک تطبیق دهید."
       >
-        <div className="g4" style={{ marginBottom: 16 }}>
-          <article className="card sc" style={{ ["--c" as string]: "#2563EB" }}>
-            <span className="ic">
-              <WalletIcon />
-            </span>
-            <small>موجودی نقدی کل</small>
-            <b>{formatMoney(overview.totalCash, currency as Currency)}</b>
-            <em>{unit}</em>
-          </article>
-          <article className="card sc" style={{ ["--c" as string]: "#14B8A6" }}>
-            <span className="ic">
-              <NamedIcon name="PiggyBank" />
-            </span>
-            <small>بانکی و پس‌انداز</small>
-            <b>{formatMoney(overview.totalBank + overview.totalSavings, currency as Currency)}</b>
-            <em>{unit}</em>
-          </article>
-          <article className="card sc" style={{ ["--c" as string]: "#6D5EF0" }}>
-            <span className="ic">
-              <NamedIcon name="TrendingUp" />
-            </span>
-            <small>سرمایه‌گذاری</small>
-            <b>{formatMoney(overview.totalInvestments, currency as Currency)}</b>
-            <em>{unit} • دارایی مجزا</em>
-          </article>
-          <article className="card sc" style={{ ["--c" as string]: "#F05270" }}>
-            <span className="ic">
-              <NamedIcon name="CreditCard" />
-            </span>
-            <small>بدهی کارت اعتباری</small>
-            <b>{formatMoney(overview.totalLiabilities, currency as Currency)}</b>
-            <em>{unit} • شامل نشده در نقد</em>
-          </article>
-          <article className="card sc" style={{ ["--c" as string]: "#2563EB" }}>
-            <span className="ic">
-              <NamedIcon name="ShieldCheck" />
-            </span>
-            <small>دارایی کل</small>
-            <b>{formatMoney(overview.totalAssets, currency as Currency)}</b>
-            <em>{unit}</em>
-          </article>
-          <article className="card sc" style={{ ["--c" as string]: "#78839B" }}>
-            <span className="ic">
-              <NamedIcon name="Users" />
-            </span>
-            <small>فعاله / بایگانی‌شده</small>
+        <section className="wal-hero">
+          <div className="wal-hero-main">
+            <small>دارایی کل حساب‌ها</small>
             <b>
-              {fa(overview.activeCount)} / {fa(overview.archivedCount)}
+              {formatMoney(overview.totalAssets, currency)}
+              <em>{unit}</em>
             </b>
-            <em>کیف پول</em>
-          </article>
-        </div>
-
-        <details className="card pro-fold" style={{ marginBottom: 16, display: "grid" }}>
-          <summary>
-            <Plus size={16} />
-            کیف پول جدید
-          </summary>
-          <div className="pro-fold-body" style={{ display: "contents" }}>
-            <form action={handleCreate} className="grid-fill">
-              <div style={{ gridColumn: "1 / -1" }}>
-                <label className="fld">
-                  <span>نام کیف پول</span>
-                  <input
-                    name="name"
-                    required
-                    minLength={2}
-                    maxLength={60}
-                  />
-                </label>
-              </div>
-              <div style={{ gridColumn: "span 2" }}>
-                <label className="fld">
-                  <span>نوع</span>
-                  <select name="type" defaultValue="CASH">
-                    {[
-                      "BANK",
-                      "CASH",
-                      "SAVINGS",
-                      "EMERGENCY",
-                      "BUSINESS",
-                      "INVESTMENT",
-                      "CREDIT_CARD",
-                      "DIGITAL",
-                      "OTHER",
-                      "CUSTOM",
-                    ].map((t) => {
-                      const m = walletMeta(t);
-                      return (
-                        <option key={t} value={t}>
-                          {m.label}
-                        </option>
-                      );
-                    })}
-                  </select>
-                </label>
-              </div>
-              <div style={{ gridColumn: "span 2" }}>
-                <label className="fld">
-                  <span>موجودی افتتاحیه (تومان)</span>
-                  <input
-                    name="initialBalance"
-                    type="number"
-                    min="0"
-                    defaultValue="0"
-                  />
-                </label>
-              </div>
-              <div style={{ gridColumn: "1 / -1" }}>
-                <label className="fld">
-                  <span>توضیحات (اختیاری)</span>
-                  <input name="description" />
-                </label>
-              </div>
-              <div style={{ gridColumn: "1 / -1", display: "flex", gap: 8, marginTop: 8 }}>
-                <button className="btn" type="submit">
-                  ساخت کیف پول
-                </button>
-                <button
-                  type="button"
-                  className="btn ghost"
-                  onClick={() => setOpenForm(false)}
-                >
-                  لغو
-                </button>
-              </div>
-            </form>
+            <p>
+              {fa(overview.activeCount)} حساب فعال
+              {archivedWallets.length > 0
+                ? ` • ${fa(archivedWallets.length)} بایگانی‌شده`
+                : ""}
+            </p>
           </div>
-        </details>
+          <div className="wal-hero-stats">
+            <div>
+              <small>موجودی نقدی</small>
+              <b>{formatMoney(overview.totalCash, currency)}</b>
+            </div>
+            <div>
+              <small>سرمایه‌گذاری</small>
+              <b>{formatMoney(overview.totalInvestments, currency)}</b>
+            </div>
+            <div>
+              <small>بدهی کارت اعتباری</small>
+              <b className={overview.totalLiabilities > 0 ? "neg" : undefined}>
+                {formatMoney(overview.totalLiabilities, currency)}
+              </b>
+            </div>
+          </div>
+          {overview.unassignedCash !== 0 ? (
+            <p className="wal-hero-note">
+              تراکنش‌های بدون کیف پول: {formatMoney(overview.unassignedCash, currency)} {unit}
+            </p>
+          ) : null}
+        </section>
+
+        {entitlements.walletGroups && overview.groups.length > 0 ? (
+          <div className="wal-groups">
+            <Link
+              href="/wallets"
+              className={`wal-group-chip${!activeGroup ? " on" : ""}`}
+            >
+              همه حساب‌ها
+            </Link>
+            {overview.groups.map((group) => (
+              <Link
+                key={group.id}
+                href={`/wallets?group=${group.id}`}
+                className={`wal-group-chip${activeGroup?.id === group.id ? " on" : ""}`}
+                style={{ ["--gc" as string]: group.color ?? "#6D5EF0" }}
+              >
+                <NamedIcon name={group.icon ?? "Folder"} />
+                {group.name}
+                <span>{fa(group.walletCount)}</span>
+              </Link>
+            ))}
+          </div>
+        ) : null}
 
         {overview.wallets.length === 0 ? (
           <div className="card flat">
@@ -261,63 +186,169 @@ export function WalletsPageShell({
               icon="Wallet"
               title="کیف پولی برای پیگیری موجودی ندارید"
               description="با ساخت اولین کیف پول، تراکنش‌های نقدی را به حساب یا کیف پول مشخص متصل کنید و موجودی هر حساب را جداگانه ببینید."
+              action={
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setCreateOpen(true)}
+                >
+                  <Plus size={16} />
+                  ساخت اولین کیف پول
+                </button>
+              }
             />
           </div>
         ) : (
           <>
-            {entitlements.walletGroups && overview.groups.length > 0 ? (
-              <>
-                <h3 style={{ margin: "0 16px 8px" }}>گروه‌بندی</h3>
-                <div className="grid-fill" style={{ marginBottom: 16 }}>
-                  {overview.groups.map((group) => {
-                    const groupWallets = overview.wallets.filter(
-                      (w) => w.groupId === group.id,
-                    );
-                    return (
-                      <Link
-                        key={group.id}
-                        className="card"
-                        href={`/wallets?group=${group.id}`}
-                        style={{ display: "block" }}
-                      >
-                        <div className="spread" style={{ padding: "12px 16px" }}>
-                          <span className="ic" style={{ ["--c" as string]: group.color ?? "#78839B" }}>
-                            <NamedIcon name={group.icon ?? "Wallet"} />
-                          </span>
-                          <span className="pill g">{group.walletCount}</span>
-                        </div>
-                        <h3 style={{ margin: "12px 16px 0" }}>{group.name}</h3>
-                        <b className="big" style={{ display: "block", margin: "0 16px 8px" }}>
-                          {formatMoney(
-                            groupWallets.reduce((s, w) => s + w.balance, 0),
-                            currency as Currency,
-                          )}
-                        </b>
-                        <small className="muted" style={{ margin: "0 16px" }}>
-                          {fa(group.walletCount)} کیف پول
-                        </small>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </>
-            ) : null}
-
-            <h3 style={{ margin: "0 16px 8px" }}>کیف پول‌ها</h3>
-            <div className="grid-fill">
-              {overview.wallets.map((wallet) => (
-                <WalletCard
-                  key={wallet.id}
-                  wallet={wallet}
-                  currency={currency as Currency}
-                  onChange={() => {
-                    // data refetch handled by revalidation
-                  }}
-                />
-              ))}
+            <div className="wal-section-head">
+              <h3>
+                {activeGroup
+                  ? `حساب‌های گروه «${activeGroup.name}»`
+                  : "حساب‌ها و کیف پول‌ها"}
+              </h3>
+              {activeGroup ? (
+                <Link className="lnk" href="/wallets">
+                  نمایش همه حساب‌ها
+                </Link>
+              ) : null}
             </div>
+
+            {shownWallets.length === 0 ? (
+              <div className="card flat">
+                <EmptyState
+                  icon="Wallet"
+                  title="حسابی در این گروه نیست"
+                  description="حساب‌های دیگر را ببینید یا حساب جدیدی در این گروه بسازید."
+                  action={
+                    <Link className="btn ghost" href="/wallets">
+                      نمایش همه حساب‌ها
+                    </Link>
+                  }
+                />
+              </div>
+            ) : (
+              <div className="wal-grid">
+                {shownWallets.map((wallet) => (
+                  <WalletCard
+                    key={wallet.id}
+                    wallet={wallet}
+                    currency={currency}
+                    onTransfer={openTransfer}
+                  />
+                ))}
+              </div>
+            )}
+
+            {archivedWallets.length > 0 && !activeGroup ? (
+              <details className="wal-archived">
+                <summary>
+                  <span>
+                    <NamedIcon name="Folder" />
+                    حساب‌های بایگانی‌شده
+                  </span>
+                  <span className="pill n">{fa(archivedWallets.length)}</span>
+                </summary>
+                <div className="wal-grid">
+                  {archivedWallets.map((wallet) => (
+                    <WalletCard
+                      key={wallet.id}
+                      wallet={wallet}
+                      currency={currency}
+                    />
+                  ))}
+                </div>
+              </details>
+            ) : null}
           </>
         )}
+
+        {createOpen ? (
+          <div
+            className="wmodal"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setCreateOpen(false);
+            }}
+          >
+            <div
+              className="wmodal-card"
+              role="dialog"
+              aria-modal="true"
+              aria-label="کیف پول جدید"
+            >
+              <header className="wmodal-head">
+                <h3>کیف پول جدید</h3>
+                <button
+                  type="button"
+                  className="ib"
+                  onClick={() => setCreateOpen(false)}
+                  aria-label="بستن"
+                >
+                  <X />
+                </button>
+              </header>
+              <WalletForm
+                currency={currency}
+                groups={overview.groups.map((group) => ({
+                  id: group.id,
+                  name: group.name,
+                }))}
+                onDone={() => {
+                  setCreateOpen(false);
+                  router.refresh();
+                }}
+              />
+            </div>
+          </div>
+        ) : null}
+
+        {transferFrom !== null ? (
+          <div
+            className="wmodal"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setTransferFrom(null);
+            }}
+          >
+            <div
+              className="wmodal-card"
+              role="dialog"
+              aria-modal="true"
+              aria-label="انتقال بین حساب‌های خودم"
+            >
+              <header className="wmodal-head">
+                <div>
+                  <h3>انتقال بین حساب‌های خودم</h3>
+                  <small>
+                    پول از یک حساب شما به حساب دیگرتان می‌رود؛ درآمد یا هزینه نیست.
+                  </small>
+                </div>
+                <button
+                  type="button"
+                  className="ib"
+                  onClick={() => setTransferFrom(null)}
+                  aria-label="بستن"
+                >
+                  <X />
+                </button>
+              </header>
+              <WalletTransferForm
+                key={transferFrom}
+                wallets={activeWallets.map((wallet) => ({
+                  id: wallet.id,
+                  name: wallet.name,
+                  balance: wallet.balance,
+                }))}
+                defaultFrom={transferFrom}
+                currency={currency}
+                onDone={() => {
+                  setTransferFrom(null);
+                  router.refresh();
+                }}
+              />
+            </div>
+          </div>
+        ) : null}
       </ProGate>
     </div>
   );

@@ -23,8 +23,12 @@ export function TransactionDetail({ data }: { data: TransactionDetailData }) {
         <div className="txd-main">
           <b>{data.title}</b>
           <div className="txd-badges">
-            <span className={`pill ${income ? "g" : "r"}`}>
-              {income ? "درآمد" : "هزینه"}
+            <span
+              className={`pill ${
+                meta.excludeFromReports ? "b" : income ? "g" : "r"
+              }`}
+            >
+              {meta.excludeFromReports ? "ورود پول" : income ? "درآمد" : "هزینه"}
             </span>
             <span className="tag">{meta.label}</span>
           </div>
@@ -53,6 +57,12 @@ export function TransactionDetail({ data }: { data: TransactionDetailData }) {
           </div>
         ) : null}
       </dl>
+
+      {meta.excludeFromReports ? (
+        <p className="txd-flag">
+          این تراکنش موجودی را تغییر می‌دهد اما در جمع درآمد و گزارش‌ها حساب نمی‌شود.
+        </p>
+      ) : null}
 
       <div className="txd-note">
         <small>یادداشت</small>

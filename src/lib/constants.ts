@@ -1,4 +1,5 @@
 export type CategoryKey =
+  // Original keys stay in place so history stored before this change keeps resolving.
   | "income"
   | "shopping"
   | "food"
@@ -6,7 +7,29 @@ export type CategoryKey =
   | "transport"
   | "entertainment"
   | "health"
-  | "other";
+  | "other"
+  // Additional income categories.
+  | "salary"
+  | "business"
+  | "investment_profit"
+  | "rent_income"
+  | "gift_income"
+  | "custody"
+  | "loan_received"
+  | "other_income"
+  // Additional expense categories.
+  | "groceries"
+  | "restaurant"
+  | "bills"
+  | "rent"
+  | "fuel"
+  | "education"
+  | "clothing"
+  | "personal"
+  | "gifts"
+  | "travel"
+  | "installments"
+  | "subscriptions";
 
 export type TransactionType = "INCOME" | "EXPENSE";
 
@@ -15,16 +38,56 @@ export interface CategoryMeta {
   icon: string;
   color: string;
   type: TransactionType;
+  /**
+   * Money that enters the wallet but is not real income (custody money for
+   * purchases, loans received). It changes cash but stays out of reports.
+   */
+  excludeFromReports?: boolean;
 }
 
 export const CATEGORIES: Record<CategoryKey, CategoryMeta> = {
+  // ---- Income ("income" first: it is the default for income type) ----
   income: { label: "درآمد", icon: "ArrowDownLeft", color: "#10B981", type: "INCOME" },
+  salary: { label: "حقوق و دستمزد", icon: "Briefcase", color: "#059669", type: "INCOME" },
+  business: { label: "فروش و کسب‌وکار", icon: "Store", color: "#0D9488", type: "INCOME" },
+  investment_profit: { label: "سود سرمایه‌گذاری", icon: "TrendingUp", color: "#2563EB", type: "INCOME" },
+  rent_income: { label: "اجاره ملک", icon: "Building2", color: "#7C3AED", type: "INCOME" },
+  gift_income: { label: "هدیه و کمک", icon: "Gift", color: "#DB2777", type: "INCOME" },
+  custody: {
+    label: "پول امانی خرید",
+    icon: "HandCoins",
+    color: "#D97706",
+    type: "INCOME",
+    excludeFromReports: true,
+  },
+  loan_received: {
+    label: "وام و قرض دریافتی",
+    icon: "Landmark",
+    color: "#64748B",
+    type: "INCOME",
+    excludeFromReports: true,
+  },
+  other_income: { label: "سایر درآمدها", icon: "CircleDollarSign", color: "#0891B2", type: "INCOME" },
+
+  // ---- Expenses ("shopping" first: it is the default for expense type) ----
   shopping: { label: "خرید و وسایل", icon: "ShoppingBag", color: "#2563EB", type: "EXPENSE" },
+  groceries: { label: "خواربار", icon: "ShoppingBasket", color: "#22C55E", type: "EXPENSE" },
   food: { label: "خوراک و نوشیدنی", icon: "Utensils", color: "#F59E0B", type: "EXPENSE" },
+  restaurant: { label: "کافه و رستوران", icon: "Coffee", color: "#D97706", type: "EXPENSE" },
   services: { label: "خدمات و اینترنت", icon: "Wifi", color: "#14B8A6", type: "EXPENSE" },
+  bills: { label: "قبوض و شارژ", icon: "ReceiptText", color: "#0EA5E9", type: "EXPENSE" },
+  rent: { label: "اجاره و مسکن", icon: "Home", color: "#8B5CF6", type: "EXPENSE" },
   transport: { label: "حمل‌ونقل", icon: "Car", color: "#0EA5E9", type: "EXPENSE" },
+  fuel: { label: "سوخت و بنزین", icon: "Fuel", color: "#F97316", type: "EXPENSE" },
   entertainment: { label: "سرگرمی", icon: "Gamepad2", color: "#7C6CF0", type: "EXPENSE" },
   health: { label: "سلامت", icon: "HeartPulse", color: "#EC4899", type: "EXPENSE" },
+  education: { label: "آموزش", icon: "GraduationCap", color: "#3B82F6", type: "EXPENSE" },
+  clothing: { label: "پوشاک", icon: "Shirt", color: "#EC4899", type: "EXPENSE" },
+  personal: { label: "آرایشی و بهداشتی", icon: "Sparkles", color: "#F472B6", type: "EXPENSE" },
+  gifts: { label: "هدیه و مناسبت", icon: "Gift", color: "#E11D48", type: "EXPENSE" },
+  travel: { label: "سفر", icon: "Plane", color: "#06B6D4", type: "EXPENSE" },
+  installments: { label: "قسط و وام", icon: "CreditCard", color: "#A855F7", type: "EXPENSE" },
+  subscriptions: { label: "اشتراک و نرم‌افزار", icon: "Smartphone", color: "#6366F1", type: "EXPENSE" },
   other: { label: "سایر موارد", icon: "MoreHorizontal", color: "#78839B", type: "EXPENSE" },
 };
 

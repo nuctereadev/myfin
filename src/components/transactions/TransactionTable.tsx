@@ -77,7 +77,11 @@ export function TransactionTable({
                         className={transaction.type === "INCOME" ? "pos" : "neg"}
                         style={{ display: "block", fontWeight: 600 }}
                       >
-                        {transaction.type === "INCOME" ? "درآمد" : "هزینه"}
+                                                  {transaction.type === "INCOME"
+                            ? meta.excludeFromReports
+                              ? "ورود پول"
+                              : "درآمد"
+                            : "هزینه"}
                       </small>
                     </div>
                   </div>

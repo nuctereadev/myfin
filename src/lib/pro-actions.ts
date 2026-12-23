@@ -1651,8 +1651,14 @@ export async function verifyReconciliation(id: string): Promise<ActionResult> {
     where: { id, userId: context.user.id },
   });
   if (!row) return failure("این تطبیق پیدا نشد");
-  if (row.status === "ADJUSTED" || row.status === "DISMISSED") {
-    return failure("این تطبیق قبلاً بسته شده است");
+  if (
+    row.status === "ADJUSTED" ||
+    row.status === "DISMISSED" ||
+    row.status === "PARTIALLY_ADJUSTED" ||
+    row.adjustedAmount !== 0n ||
+    row.adjustmentTransactionId
+  ) {
+    return failure("این تطبیق اصلاح یا بسته شده و قابل تأیید دوباره نیست");
   }
 
   await prisma.$transaction(async (tx) => {
@@ -2091,11 +2097,19 @@ export async function dismissReconciliation(id: string): Promise<ActionResult> {
 
   const row = await prisma.walletReconciliation.findFirst({
     where: { id, userId: context.user.id },
-    select: { id: true, status: true },
+    select: {
+      id: true,
+      status: true,
+      adjustedAmount: true,
+      adjustmentTransactionId: true,
+    },
   });
   if (!row) return failure("این تطبیق پیدا نشد");
   if (row.status === "ADJUSTED" || row.status === "DISMISSED") {
     return failure("این تطبیق قبلاً بسته شده است");
+  }
+  if (row.adjustedAmount !== 0n || row.adjustmentTransactionId) {
+    return failure("این سند اصلاح دارد؛ برای برگشت آن از گزینه برگشت اصلاح استفاده کنید");
   }
 
   await prisma.$transaction(async (tx) => {

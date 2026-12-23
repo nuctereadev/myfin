@@ -2151,6 +2151,75 @@
     color: var(--bad);
   }
 
+  /* Compact icon category picker used in transaction/budget forms */
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 6px;
+    padding: 6px;
+    border-radius: 14px;
+    background: var(--s2);
+  }
+
+  .cat-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 38px;
+    padding: 5px 8px;
+    border: 1.5px solid transparent;
+    border-radius: 11px;
+    background: var(--s);
+    color: var(--t);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: start;
+    transition: border-color 0.18s, background 0.18s, color 0.18s,
+      transform 0.16s var(--ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .cat-chip > span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cat-chip-ic {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--c, var(--p)) 13%, var(--s));
+    color: var(--c, var(--p));
+  }
+
+  .cat-chip-ic .lucide {
+    width: 14px;
+    height: 14px;
+  }
+
+  .cat-chip:hover {
+    border-color: color-mix(in srgb, var(--c, var(--p)) 45%, var(--b));
+  }
+
+  .cat-chip:active {
+    transform: scale(0.97);
+  }
+
+  .cat-chip.on {
+    border-color: var(--c, var(--p));
+    background: color-mix(in srgb, var(--c, var(--p)) 9%, var(--s));
+  }
+
+  .cat-chip.on .cat-chip-ic {
+    background: var(--c, var(--p));
+    color: #fff;
+  }
+
   .tact {
     width: 32px;
     height: 32px;
@@ -2275,6 +2344,12 @@
     font-weight: 600;
     line-height: 1.7;
     overflow-wrap: anywhere;
+  }
+
+  .txd-flag {
+    font-size: 11px;
+    line-height: 1.8;
+    color: var(--m);
   }
 
   .txd-note {
@@ -3711,6 +3786,11 @@
       width: 48px;
       height: 48px;
       border-radius: 12px;
+    }
+
+    .cat-chip {
+      min-height: 44px;
+      font-size: 12px;
     }
 
     .tact .lucide {
@@ -6310,5 +6390,1288 @@ body.reduce-motion *::after {
   .tk-sheet,
   .tk-filters {
     animation: none;
+  }
+}
+
+/* ==========================================================================
+   Wallet redesign, reconciliation tabs and month spotlight
+   ========================================================================== */
+
+/* ---- shared compact form ---- */
+.wform {
+  display: grid;
+  gap: 12px;
+}
+
+.wform-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.wform-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+
+.wflag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--t);
+  cursor: pointer;
+}
+
+.wflag input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--p);
+}
+
+.wflag-order {
+  gap: 8px;
+}
+
+.wflag-order input {
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--b);
+  background: var(--s2);
+  color: var(--t);
+  font-size: 12px;
+}
+
+.wpick-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wpick-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--b);
+  background: var(--s2);
+  color: var(--m);
+  transition: 0.15s;
+}
+
+.wpick-icon:hover {
+  border-color: color-mix(in srgb, var(--p) 45%, var(--b));
+  color: var(--p);
+}
+
+.wpick-icon.on {
+  border-color: var(--p);
+  background: color-mix(in srgb, var(--p) 14%, var(--s));
+  color: var(--p);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--p) 20%, transparent);
+}
+
+.wpick-icon .lucide {
+  width: 17px;
+  height: 17px;
+}
+
+.wpick-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.wpick-color {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--s);
+  box-shadow: 0 0 0 1px var(--b);
+  transition: 0.15s;
+}
+
+.wpick-color.on {
+  box-shadow: 0 0 0 2px var(--p);
+  transform: scale(1.08);
+}
+
+/* ---- wallet modal ---- */
+.wmodal {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 12, 30, 0.5);
+  backdrop-filter: blur(4px);
+  animation: tk-fade 0.2s var(--ease);
+}
+
+.wmodal-card {
+  width: min(560px, 100%);
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: var(--s);
+  border: 1px solid var(--b);
+  border-radius: 24px;
+  padding: 18px;
+  box-shadow: 0 24px 64px -24px rgba(2, 6, 23, 0.55);
+  animation: mo-up 0.25s var(--ease);
+}
+
+.wmodal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.wmodal-head h3 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.wmodal-head small {
+  display: block;
+  margin-top: 3px;
+  color: var(--m);
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+/* ---- wallets hero ---- */
+.wal-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 20px;
+  margin-bottom: 16px;
+  color: #fff;
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--p) 84%, #0b1026),
+    var(--pd)
+  );
+  box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--p) 70%, transparent);
+}
+
+.wal-hero::before,
+.wal-hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.wal-hero::before {
+  width: 190px;
+  height: 190px;
+  top: -90px;
+  left: -50px;
+}
+
+.wal-hero::after {
+  width: 130px;
+  height: 130px;
+  bottom: -70px;
+  left: 34%;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.wal-hero-main {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 14px;
+}
+
+.wal-hero-main small {
+  font-size: 11.5px;
+  opacity: 0.85;
+}
+
+.wal-hero-main > b {
+  display: block;
+  font-size: clamp(22px, 4vw, 30px);
+  font-weight: 800;
+  margin-top: 4px;
+  letter-spacing: -0.3px;
+}
+
+.wal-hero-main > b em {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.8;
+  margin-inline-start: 5px;
+  font-style: normal;
+}
+
+.wal-hero-main p {
+  font-size: 11.5px;
+  opacity: 0.82;
+  margin-top: 6px;
+}
+
+.wal-hero-stats {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.wal-hero-stats > div {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  padding: 9px 10px;
+  backdrop-filter: blur(4px);
+}
+
+.wal-hero-stats small {
+  display: block;
+  font-size: 10.5px;
+  opacity: 0.82;
+  margin-bottom: 3px;
+  line-height: 1.6;
+}
+
+.wal-hero-stats b {
+  font-size: 12.5px;
+  font-weight: 700;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wal-hero-stats b.neg {
+  color: #ffd7de;
+}
+
+.wal-hero-note {
+  position: relative;
+  z-index: 1;
+  margin-top: 10px;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+/* ---- wallet groups & section head ---- */
+.wal-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.wal-group-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--b);
+  background: var(--s);
+  color: var(--m);
+  font-size: 11.5px;
+  transition: 0.15s;
+}
+
+.wal-group-chip .lucide {
+  width: 14px;
+  height: 14px;
+}
+
+.wal-group-chip span {
+  font-size: 10px;
+  background: var(--s2);
+  border-radius: 999px;
+  padding: 0 5px;
+}
+
+.wal-group-chip:hover {
+  color: var(--t);
+  border-color: color-mix(in srgb, var(--gc, var(--p)) 45%, var(--b));
+}
+
+.wal-group-chip.on {
+  background: color-mix(in srgb, var(--gc, var(--p)) 14%, var(--s));
+  border-color: color-mix(in srgb, var(--gc, var(--p)) 55%, var(--b));
+  color: color-mix(in srgb, var(--gc, var(--p)) 80%, var(--t));
+}
+
+.wal-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 2px 10px;
+}
+
+.wal-section-head h3 {
+  font-size: 14px;
+}
+
+/* ---- wallet cards ---- */
+.wal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 12px;
+}
+
+.wal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--s);
+  border: 1px solid var(--b);
+  border-radius: 20px;
+  padding: 14px 14px 12px;
+  overflow: hidden;
+  box-shadow: var(--sh);
+  transition: border-color 0.15s;
+}
+
+.wal-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--wc, var(--p));
+}
+
+.wal-card::after {
+  content: "";
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  top: -62px;
+  left: -38px;
+  background: color-mix(in srgb, var(--wc, var(--p)) 10%, transparent);
+  pointer-events: none;
+}
+
+.wal-card:hover {
+  border-color: color-mix(in srgb, var(--wc, var(--p)) 40%, var(--b));
+}
+
+.wal-card.primary {
+  border-color: color-mix(in srgb, var(--wc, var(--p)) 45%, var(--b));
+}
+
+.wal-card.archived {
+  opacity: 0.78;
+  box-shadow: none;
+}
+
+.wal-card-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wal-card-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: inherit;
+}
+
+.wal-card-ic {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--wc, var(--p)) 14%, var(--s2));
+  color: var(--wc, var(--p));
+}
+
+.wal-card-ic .lucide {
+  width: 18px;
+  height: 18px;
+}
+
+.wal-card-title {
+  min-width: 0;
+}
+
+.wal-card-title b {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+
+.wal-card-title small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--m);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+
+.wal-card-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.wal-card-tools .tact {
+  width: 27px;
+  height: 27px;
+}
+
+.wal-card-tools .tact.on {
+  color: var(--p);
+  background: color-mix(in srgb, var(--p) 12%, transparent);
+}
+
+.wal-card-tools .tact:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.wal-card-tools .tact .lucide {
+  width: 14px;
+  height: 14px;
+}
+
+.wal-card-balance {
+  position: relative;
+  z-index: 1;
+  display: block;
+  color: inherit;
+}
+
+.wal-card-balance small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--m);
+}
+
+.wal-card-balance > b {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  margin-top: 2px;
+  letter-spacing: -0.2px;
+}
+
+.wal-card-balance > b em {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--m);
+  font-style: normal;
+  margin-inline-start: 4px;
+}
+
+.wal-card-debt {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, var(--s));
+  border-radius: 8px;
+  padding: 2px 7px;
+}
+
+.wal-card-meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.wal-card-meta .pill {
+  font-size: 10px;
+  padding: 1px 7px;
+}
+
+.wal-card-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px dashed var(--b);
+}
+
+.wal-card-actions .btn {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.wal-archived {
+  margin-top: 18px;
+  border: 1px solid var(--b);
+  border-radius: 18px;
+  background: var(--s);
+  padding: 0 12px;
+}
+
+.wal-archived summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 2px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--m);
+}
+
+.wal-archived summary::-webkit-details-marker {
+  display: none;
+}
+
+.wal-archived summary > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wal-archived summary .lucide {
+  width: 15px;
+  height: 15px;
+}
+
+.wal-archived[open] {
+  padding-bottom: 12px;
+}
+
+/* ---- wallet detail ---- */
+.wal-dhero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 18px;
+  margin-bottom: 16px;
+  background: var(--s);
+  border: 1px solid var(--b);
+  box-shadow: var(--sh);
+}
+
+.wal-dhero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--wc, var(--p));
+}
+
+.wal-dhero::after {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  top: -140px;
+  left: -70px;
+  background: color-mix(in srgb, var(--wc, var(--p)) 9%, transparent);
+  pointer-events: none;
+}
+
+.wal-dhero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.wal-dhero-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wal-dhero-title {
+  flex: 1;
+  min-width: 150px;
+}
+
+.wal-dhero-title > small {
+  color: var(--m);
+  font-size: 11px;
+}
+
+.wal-dhero-title > b {
+  display: block;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.wal-dhero-title .wal-card-meta {
+  margin-top: 5px;
+}
+
+.wal-dhero-balance {
+  text-align: end;
+  flex: none;
+}
+
+.wal-dhero-balance small {
+  display: block;
+  color: var(--m);
+  font-size: 10.5px;
+}
+
+.wal-dhero-balance > b {
+  display: block;
+  font-size: clamp(20px, 3.4vw, 26px);
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.wal-dhero-balance > b em {
+  font-size: 10px;
+  color: var(--m);
+  font-weight: 500;
+  font-style: normal;
+  margin-inline-start: 4px;
+}
+
+.wal-dhero-desc {
+  font-size: 12px;
+  color: var(--m);
+  line-height: 1.9;
+  margin-top: 10px;
+}
+
+.wal-dhero-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.wal-dhero-stats > div {
+  background: var(--s2);
+  border: 1px solid var(--b);
+  border-radius: 13px;
+  padding: 8px 10px;
+}
+
+.wal-dhero-stats small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--m);
+  margin-bottom: 2px;
+}
+
+.wal-dhero-stats b {
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.wal-dhero.archived {
+  opacity: 0.9;
+}
+
+.wal-dgrid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 14px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+
+.wal-dgrid > .card {
+  margin: 0;
+}
+
+.wal-dgrid-hint {
+  font-size: 12px;
+  color: var(--m);
+  line-height: 1.9;
+  margin-bottom: 12px;
+}
+
+.wal-dbottom {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.wal-dside {
+  display: grid;
+  gap: 14px;
+}
+
+.wal-dside > .card {
+  margin: 0;
+}
+
+.wal-dbottom > .card {
+  margin: 0;
+}
+
+.wal-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--t);
+}
+
+.wal-cat i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.wal-cats {
+  display: grid;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.wal-cats li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.wal-cat-bar {
+  height: 6px;
+  background: var(--s2);
+  border-radius: 999px;
+  overflow: hidden;
+  display: block;
+}
+
+.wal-cat-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.wal-cats li > b {
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+/* ---- transfers ---- */
+.wal-transfer-list {
+  margin-top: 8px;
+}
+
+.wal-transfer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.wal-transfer .ic {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.wal-transfer .ic .lucide {
+  width: 15px;
+  height: 15px;
+}
+
+.wal-transfer .ic.in {
+  background: color-mix(in srgb, var(--ok) 13%, var(--s));
+  color: var(--ok);
+}
+
+.wal-transfer .ic.out {
+  background: color-mix(in srgb, var(--bad) 11%, var(--s));
+  color: var(--bad);
+}
+
+.wal-transfer-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.wal-transfer-main b {
+  display: block;
+  font-size: 12.5px;
+}
+
+.wal-transfer-main small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--m);
+}
+
+.wal-transfer > b {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.wal-transfer.cancelled {
+  opacity: 0.6;
+}
+
+.wal-transfer.cancelled .wal-transfer-main b {
+  text-decoration: line-through;
+}
+
+.wal-transfer .tact {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
+.wal-transfer .tact .lucide {
+  width: 13px;
+  height: 13px;
+}
+
+.transfer-pick {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 8px;
+}
+
+.transfer-pick .fld {
+  margin: 0;
+}
+
+.transfer-swap {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid var(--b);
+  background: var(--s2);
+  color: var(--p);
+  display: grid;
+  place-items: center;
+  margin-bottom: 2px;
+  transition: 0.15s;
+}
+
+.transfer-swap:hover {
+  background: color-mix(in srgb, var(--p) 12%, var(--s));
+  border-color: color-mix(in srgb, var(--p) 45%, var(--b));
+  transform: rotate(180deg);
+}
+
+.transfer-swap .lucide {
+  width: 16px;
+  height: 16px;
+}
+
+.transfer-balance {
+  font-size: 11.5px;
+  color: var(--m);
+  background: var(--s2);
+  border: 1px solid var(--b);
+  border-radius: 10px;
+  padding: 6px 10px;
+  margin: -2px 0 0;
+}
+
+.transfer-balance b {
+  color: var(--t);
+}
+
+.transfer-hint {
+  font-size: 11px;
+  color: var(--m);
+  line-height: 1.9;
+}
+
+/* ---- reconciliation wallet tabs ---- */
+.rec-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  margin-bottom: 12px;
+  scrollbar-width: thin;
+}
+
+.rec-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-width: 150px;
+  padding: 8px 12px 8px 10px;
+  border: 1px solid var(--b);
+  background: var(--s);
+  border-radius: 14px;
+  color: var(--m);
+  transition: 0.15s;
+}
+
+.rec-tab:hover {
+  border-color: color-mix(in srgb, var(--wc, var(--p)) 45%, var(--b));
+  color: var(--t);
+}
+
+.rec-tab.on {
+  border-color: color-mix(in srgb, var(--wc, var(--p)) 60%, var(--b));
+  background: color-mix(in srgb, var(--wc, var(--p)) 9%, var(--s));
+  box-shadow: 0 8px 20px -16px color-mix(in srgb, var(--wc, var(--p)) 70%, transparent);
+  color: var(--t);
+}
+
+.rec-tab-ic {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: color-mix(in srgb, var(--wc, var(--p)) 14%, var(--s2));
+  color: var(--wc, var(--p));
+}
+
+.rec-tab-ic .lucide {
+  width: 15px;
+  height: 15px;
+}
+
+.rec-tab-t {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.5;
+  text-align: start;
+}
+
+.rec-tab-t b {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.rec-tab-t small {
+  font-size: 10.5px;
+  color: var(--m);
+}
+
+/* ---- dashboard month spotlight ---- */
+.welcome-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.month-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--s2);
+  border: 1px solid var(--b);
+  color: var(--m);
+  font-size: 10.5px;
+  line-height: 1.8;
+  white-space: nowrap;
+}
+
+.month-chip svg {
+  color: var(--p);
+}
+
+.month-chip b {
+  color: var(--p);
+  font-weight: 700;
+}
+
+.month-chip > i {
+  width: 1px;
+  height: 10px;
+  background: var(--b);
+  display: inline-block;
+}
+
+.month-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 12, 30, 0.58);
+  backdrop-filter: blur(4px);
+  animation: tk-fade 0.2s var(--ease);
+}
+
+.month-pop {
+  position: relative;
+  overflow: hidden;
+  width: min(420px, 100%);
+  border-radius: 26px;
+  padding: 22px 20px 18px;
+  color: #fff;
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--p) 80%, #0b1026),
+    var(--pd)
+  );
+  box-shadow: 0 28px 70px -24px rgba(2, 6, 23, 0.65);
+  animation: mo-up 0.28s var(--ease);
+}
+
+.month-pop-deco span {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.month-pop-deco span:nth-child(1) {
+  width: 170px;
+  height: 170px;
+  top: -80px;
+  left: -50px;
+}
+
+.month-pop-deco span:nth-child(2) {
+  width: 110px;
+  height: 110px;
+  bottom: -45px;
+  right: -30px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.month-pop-deco span:nth-child(3) {
+  width: 26px;
+  height: 26px;
+  top: 46px;
+  left: 54px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.month-pop > * {
+  position: relative;
+  z-index: 1;
+}
+
+.month-pop-x {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  transition: 0.15s;
+}
+
+.month-pop-x:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.month-pop-x .lucide {
+  width: 15px;
+  height: 15px;
+}
+
+.month-pop-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.month-pop h2 {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 12px 0 6px;
+}
+
+.month-pop-line {
+  font-size: 13px;
+  line-height: 2;
+  opacity: 0.95;
+}
+
+.month-pop-today {
+  font-size: 11px;
+  line-height: 1.9;
+  opacity: 0.75;
+  margin-top: 6px;
+}
+
+.month-pop-prev {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.month-pop-prev small {
+  display: block;
+  font-size: 10.5px;
+  opacity: 0.8;
+  margin-bottom: 6px;
+}
+
+.month-pop-prev > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 11.5px;
+}
+
+.month-pop-prev span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.92;
+}
+
+.month-pop-prev b {
+  font-weight: 700;
+}
+
+.month-pop-prev.empty small {
+  margin-bottom: 0;
+}
+
+.month-pop-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.month-pop-btn {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--pd);
+  font-weight: 700;
+  font-size: 13px;
+  transition: 0.15s;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.45);
+}
+
+.month-pop-btn:hover {
+  transform: translateY(-1px);
+}
+
+.month-pop-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #fff;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.month-pop-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+@keyframes mo-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .wform-row {
+    grid-template-columns: 1fr;
+  }
+
+  .wal-dgrid,
+  .wal-dbottom {
+    grid-template-columns: 1fr;
+  }
+
+  .wal-card-title b,
+  .wal-card-title small {
+    max-width: 190px;
+  }
+}
+
+@media (max-width: 520px) {
+  .transfer-pick {
+    grid-template-columns: 1fr;
+  }
+
+  .transfer-swap {
+    justify-self: center;
+    transform: rotate(90deg);
+    margin: -2px 0;
+  }
+
+  .transfer-swap:hover {
+    transform: rotate(270deg);
+  }
+
+  .wal-hero-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .wal-dhero-balance {
+    text-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wmodal,
+  .wmodal-card,
+  .month-overlay,
+  .month-pop {
+    animation: none;
+  }
+
+  .transfer-swap:hover,
+  .month-pop-btn:hover {
+    transform: none;
   }
 }

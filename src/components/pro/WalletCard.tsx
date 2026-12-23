@@ -3,7 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Archive, Eye, EyeOff, Pin, PinOff, Plus, Scale } from "lucide-react";
+import {
+  Archive,
+  ArrowLeftRight,
+  Eye,
+  EyeOff,
+  Pin,
+  Plus,
+  RotateCcw,
+  Scale,
+} from "lucide-react";
 import {
   archiveWallet,
   restoreWallet,
@@ -12,8 +21,8 @@ import {
 } from "@/lib/pro-actions";
 import { useModal } from "@/components/modals/ModalProvider";
 import { useToast } from "@/components/providers/ToastProvider";
-import { formatMoney } from "@/lib/currency";
-import type { Currency } from "@/lib/currency";
+import { formatMoney, type Currency } from "@/lib/currency";
+import { fa } from "@/lib/format";
 import { NamedIcon } from "@/components/ui/Icon";
 import { walletDisplayMeta } from "@/lib/pro-constants";
 
@@ -38,14 +47,14 @@ export interface WalletCardProps {
     role: string;
   };
   currency: Currency;
-  onChange: () => void;
+  onTransfer?: (walletId: string) => void;
 }
 
-export function WalletCard({ wallet, currency, onChange }: WalletCardProps) {
+export function WalletCard({ wallet, currency, onTransfer }: WalletCardProps) {
   const { toast } = useToast();
   const { open } = useModal();
   const router = useRouter();
-  const [pending, setPending] = useState<Record<string, boolean>>({});
+  const [busy, setBusy] = useState(false);
   const meta = walletDisplayMeta(
     wallet.type,
     wallet.customType,
@@ -53,153 +62,149 @@ export function WalletCard({ wallet, currency, onChange }: WalletCardProps) {
     wallet.color,
   );
   const unit = currency === "RIAL" ? "ریال" : "تومان";
+  const archived = Boolean(wallet.archivedAt);
 
   async function run(fn: () => Promise<{ ok: boolean; error?: string }>) {
-    setPending((p) => ({ ...p, [wallet.id]: true }));
+    setBusy(true);
     try {
       const result = await fn();
       if (result.ok) {
-        onChange();
+        router.refresh();
       } else {
         toast(result.error ?? "خطا در انجام عملیات", "error");
       }
     } finally {
-      setPending((p) => ({ ...p, [wallet.id]: false }));
+      setBusy(false);
     }
   }
 
   return (
-    <Link
-      className="card"
-      href={`/wallets/${wallet.id}`}
-      style={{ display: "block", position: "relative" }}
+    <article
+      className={`wal-card${wallet.isPrimary && !archived ? " primary" : ""}${
+        archived ? " archived" : ""
+      }`}
+      style={{ ["--wc" as string]: meta.color }}
     >
-      <div className="spread" style={{ padding: "14px 16px" }}>
-        <span className="ic" style={{ ["--c" as string]: meta.color }}>
-          <NamedIcon name={wallet.icon ?? meta.icon} />
-        </span>
-        <span
-          className={`pill ${
-            wallet.archivedAt
-              ? "n"
-              : wallet.role === "credit"
-                ? "r"
-                : "g"
-          }`}
-        >
-          {wallet.archivedAt ? "بایگانی" : wallet.role === "credit" ? "اعتباری" : "فعال"}
-        </span>
-      </div>
-
-      <h3 style={{ margin: "12px 16px 0" }}>{wallet.name}</h3>
-      {wallet.groupName && (
-        <small
-          className="muted"
-          style={{ margin: "0 16px 4px", display: "block", fontSize: 11.5 }}
-        >
-          <NamedIcon name="Folder" /> {wallet.groupName}
-        </small>
-      )}
-      <b
-        className="big"
-        style={{
-          display: "block",
-          margin: "0 16px 8px",
-          color: wallet.outstanding > 0 ? "#F05270" : undefined,
-        }}
-      >
-        {formatMoney(wallet.balance, currency)} {unit}
-        {wallet.outstanding > 0 && (
-          <span style={{ fontSize: 12, color: "#F05270", marginLeft: 6 }}>
-            بدهی {formatMoney(wallet.outstanding, currency)}
+      <div className="wal-card-top">
+        <Link className="wal-card-id" href={`/wallets/${wallet.id}`}>
+          <span className="wal-card-ic">
+            <NamedIcon name={wallet.icon ?? meta.icon} />
           </span>
-        )}
-      </b>
+          <span className="wal-card-title">
+            <b>{wallet.name}</b>
+            <small>
+              {meta.label}
+              {wallet.groupName ? ` • ${wallet.groupName}` : ""}
+            </small>
+          </span>
+        </Link>
 
-      <div className="tacts" style={{ padding: "0 16px 12px" }}>
-        {wallet.archivedAt ? (
-          <button
-            type="button"
-            className="tact ghost"
-            title="بازگردانی از بایگانی"
-            onClick={(event) => {
-              event.preventDefault();
-              run(() => restoreWallet(wallet.id));
-            }}
-            disabled={pending[wallet.id]}
-          >
-            <Eye size={15} />
-          </button>
-        ) : (
-          <>
+        <div className="wal-card-tools">
+          {archived ? (
             <button
               type="button"
-              className={`tact ${wallet.isPrimary ? "on" : ""}`}
-              title={wallet.isPrimary ? "کیف پول اصلی است" : "تعین به عنوان اصلی"}
-              onClick={(event) => {
-                event.preventDefault();
-                run(() => setPrimaryWallet(wallet.id));
-              }}
-              disabled={pending[wallet.id] || wallet.isPrimary}
+              className="tact"
+              title="بازگردانی از بایگانی"
+              aria-label="بازگردانی از بایگانی"
+              onClick={() => run(() => restoreWallet(wallet.id))}
+              disabled={busy}
             >
-              {wallet.isPrimary ? <PinOff /> : <Pin />}
+              <RotateCcw />
             </button>
-            <button
-              type="button"
-              className={`tact ${wallet.isHidden ? "on" : ""}`}
-              title={wallet.isHidden ? "نمایش در داشبورد" : "مخفی از داشبورد"}
-              onClick={(event) => {
-                event.preventDefault();
-                run(() => setWalletVisibility(wallet.id, !wallet.isHidden));
-              }}
-              disabled={pending[wallet.id]}
-            >
-              {wallet.isHidden ? <EyeOff /> : <Eye />}
-            </button>
-            <button
-              type="button"
-              className="tact del"
-              title="بایگانی کیف پول"
-              onClick={(event) => {
-                event.preventDefault();
-                run(() => archiveWallet(wallet.id));
-              }}
-              disabled={pending[wallet.id]}
-            >
-              <Archive />
-            </button>
-          </>
-        )}
+          ) : (
+            <>
+              <button
+                type="button"
+                className={`tact${wallet.isPrimary ? " on" : ""}`}
+                title={wallet.isPrimary ? "کیف پول اصلی است" : "تعیین به عنوان کیف پول اصلی"}
+                aria-label="تعیین به عنوان کیف پول اصلی"
+                onClick={() => run(() => setPrimaryWallet(wallet.id))}
+                disabled={busy || wallet.isPrimary}
+              >
+                <Pin />
+              </button>
+              <button
+                type="button"
+                className={`tact${wallet.isHidden ? " on" : ""}`}
+                title={wallet.isHidden ? "نمایش در داشبورد" : "مخفی کردن از داشبورد"}
+                aria-label="تغییر نمایش در داشبورد"
+                onClick={() => run(() => setWalletVisibility(wallet.id, !wallet.isHidden))}
+                disabled={busy}
+              >
+                {wallet.isHidden ? <EyeOff /> : <Eye />}
+              </button>
+              <button
+                type="button"
+                className="tact del"
+                title="بایگانی کیف پول"
+                aria-label="بایگانی کیف پول"
+                disabled={busy}
+                onClick={() =>
+                  open({
+                    kind: "delete",
+                    data: {
+                      title: "بایگانی کیف پول",
+                      message: `کیف پول «${wallet.name}» بایگانی شود؟ موجودی و سابقه آن حفظ می‌شود و فقط از گزینه‌های ثبت جدید حذف می‌شود.`,
+                      run: () => archiveWallet(wallet.id),
+                    },
+                  })
+                }
+              >
+                <Archive />
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
-      {wallet.archivedAt ? null : (
-        <div className="wallet-quick-actions">
+      <Link className="wal-card-balance" href={`/wallets/${wallet.id}`}>
+        <small>موجودی حساب</small>
+        <b className={wallet.balance < 0 ? "neg" : undefined}>
+          {formatMoney(wallet.balance, currency)}
+          <em>{unit}</em>
+        </b>
+        {wallet.outstanding > 0 ? (
+          <span className="wal-card-debt">
+            بدهی کارت اعتباری: {formatMoney(wallet.outstanding, currency)}
+          </span>
+        ) : null}
+      </Link>
+
+      <div className="wal-card-meta">
+        {wallet.isPrimary && !archived ? <span className="pill p">اصلی</span> : null}
+        {archived ? <span className="pill n">بایگانی</span> : null}
+        {wallet.isHidden && !archived ? <span className="pill n">مخفی</span> : null}
+        {wallet.role === "credit" ? <span className="pill r">کارت اعتباری</span> : null}
+        <span className="pill n">{fa(wallet.transactionCount)} تراکنش</span>
+      </div>
+
+      {!archived ? (
+        <div className="wal-card-actions">
           <button
             type="button"
             className="btn sm"
-            title="ثبت تراکنش در این کیف پول"
-            onClick={(event) => {
-              event.preventDefault();
-              open({ kind: "transaction", presetWalletId: wallet.id });
-            }}
+            onClick={() => open({ kind: "transaction", presetWalletId: wallet.id })}
           >
             <Plus size={14} />
             ثبت تراکنش
           </button>
-          <button
-            type="button"
-            className="btn ghost sm"
-            title="تطبیق و اصلاح موجودی این کیف پول"
-            onClick={(event) => {
-              event.preventDefault();
-              router.push(`/reconciliation?wallet=${wallet.id}`);
-            }}
-          >
+          {onTransfer ? (
+            <button
+              type="button"
+              className="btn ghost sm"
+              onClick={() => onTransfer(wallet.id)}
+              title="انتقال پول به حساب دیگر خودتان"
+            >
+              <ArrowLeftRight size={14} />
+              انتقال
+            </button>
+          ) : null}
+          <Link className="btn ghost sm" href={`/reconciliation?wallet=${wallet.id}`}>
             <Scale size={14} />
-            تطبیق و اصلاح موجودی
-          </button>
+            تطبیق
+          </Link>
         </div>
-      )}
-    </Link>
+      ) : null}
+    </article>
   );
 }

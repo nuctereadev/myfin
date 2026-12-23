@@ -1,12 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { createTransaction, updateTransaction } from "@/lib/actions";
 import {
   CATEGORIES,
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
-  type CategoryKey,
 } from "@/lib/constants";
 import { todayInput } from "@/lib/format";
 import { toDisplayInput, toStorageAmount } from "@/lib/currency";
@@ -14,7 +13,9 @@ import type { Currency } from "@/lib/currency";
 import { parseAmountInput } from "@/lib/validations";
 import { PAYMENT_SOURCE_LABELS } from "@/lib/pro-constants";
 import { useToast } from "@/components/providers/ToastProvider";
+import { useModal } from "@/components/modals/ModalProvider";
 import { Field } from "@/components/ui/Field";
+import { NamedIcon } from "@/components/ui/Icon";
 import { AmountInput } from "@/components/ui/AmountInput";
 import { JalaliDateInput } from "@/components/ui/JalaliDateInput";
 import { FormAlert, amountLabel } from "./formUtils";
@@ -41,6 +42,7 @@ export function TransactionForm({
   onDone: () => void;
 }) {
   const { toast } = useToast();
+  const { categories: categoryOptions } = useModal();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -61,7 +63,41 @@ export function TransactionForm({
   const [personName, setPersonName] = useState(initial?.personName ?? "");
   const [isRefund, setIsRefund] = useState(initial?.kind === "REFUND");
 
-  const categories = type === "INCOME" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  const categoryList = useMemo(() => {
+    const builtins = (type === "INCOME" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map(
+      (key) => ({
+        key,
+        label: CATEGORIES[key].label,
+        icon: CATEGORIES[key].icon,
+        color: CATEGORIES[key].color,
+      }),
+    );
+    const custom = categoryOptions
+      .filter((item) => item.custom && item.type === type)
+      .map((item) => ({
+        key: item.key,
+        label: item.label,
+        icon: item.icon,
+        color: item.color,
+      }));
+    const list = [...builtins, ...custom];
+    // Keep an existing value selectable even if it is an old or removed category.
+    if (category && !list.some((item) => item.key === category)) {
+      const fallback = categoryOptions.find((item) => item.key === category);
+      list.push({
+        key: category,
+        label: fallback?.label ?? CATEGORIES.other.label,
+        icon: fallback?.icon ?? CATEGORIES.other.icon,
+        color: fallback?.color ?? CATEGORIES.other.color,
+      });
+    }
+    return list;
+  }, [type, categoryOptions, category]);
+
+  const selectedOption = categoryOptions.find((item) => item.key === category);
+  const categoryHint = selectedOption?.excludeFromReports
+    ? "این دسته فقط ورود پول را ثبت می‌کند؛ در جمع درآمد و گزارش‌ها حساب نمی‌شود."
+    : undefined;
   const thirdParty = type === "EXPENSE" && paymentSource !== "OWN_WALLET";
 
   function changeType(next: "INCOME" | "EXPENSE") {
@@ -147,19 +183,32 @@ export function TransactionForm({
         <AmountInput id="tx-amount" value={amount} onChange={setAmount} />
       </Field>
 
-      <Field label="دسته‌بندی" htmlFor="tx-category" error={errors.category}>
-        <select
-          id="tx-category"
-          value={category}
-          onChange={(event) => setCategory(event.target.value)}
-        >
-          {categories.map((key) => (
-            <option key={key} value={key}>
-              {CATEGORIES[key as CategoryKey].label}
-            </option>
+      <div className={`fld${errors.category ? " bad" : ""}`}>
+        <span>دسته‌بندی</span>
+        <div className="cat-grid" role="group" aria-label="انتخاب دسته‌بندی">
+          {categoryList.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className={`cat-chip${category === item.key ? " on" : ""}`}
+              style={{ ["--c" as string]: item.color }}
+              aria-pressed={category === item.key}
+              onClick={() => setCategory(item.key)}
+            >
+              <span className="cat-chip-ic">
+                <NamedIcon name={item.icon} />
+              </span>
+              <span>{item.label}</span>
+            </button>
           ))}
-        </select>
-      </Field>
+        </div>
+        {categoryHint ? (
+          <i className="hint" style={{ fontStyle: "normal" }}>
+            {categoryHint}
+          </i>
+        ) : null}
+        <em>{errors.category ?? ""}</em>
+      </div>
 
       <Field label="تاریخ" htmlFor="tx-date" error={errors.date}>
         <JalaliDateInput id="tx-date" value={date} onChange={setDate} />

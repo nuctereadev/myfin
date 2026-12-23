@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Pencil, Scale } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, Pencil, Scale } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getEntitlements } from "@/lib/plans";
 import { getWalletDetail, getWalletOptions } from "@/lib/pro-data";
-import { walletMeta, walletDisplayMeta, RECONCILIATION_STATUS_LABELS } from "@/lib/pro-constants";
+import {
+  RECONCILIATION_STATUS_LABELS,
+  transactionKindLabel,
+  walletDisplayMeta,
+} from "@/lib/pro-constants";
 import { fa, formatJalali } from "@/lib/format";
 import { currencyLabel, formatMoney } from "@/lib/currency";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -14,6 +18,8 @@ import { ProGate } from "@/components/pro/ProGate";
 import { WalletForm } from "@/components/pro/WalletForm";
 import { WalletTransferForm } from "@/components/pro/WalletTransferForm";
 import { ArchiveWalletButton } from "@/components/pro/ArchiveWalletButton";
+import { WalletQuickTransactionButton } from "@/components/pro/WalletQuickTransactionButton";
+import { WalletTransfersList } from "@/components/pro/WalletTransfersList";
 
 export const metadata: Metadata = {
   title: "جزئیات کیف پول",
@@ -33,7 +39,16 @@ export default async function WalletDetailPage({
   ]);
   if (!detail?.wallet) notFound();
 
-  const { wallet, stats, transactions, outgoingTransfers, incomingTransfers, reconciliations, series, categories, filters } = detail;
+  const {
+    wallet,
+    stats,
+    transactions,
+    totalTransactions,
+    outgoingTransfers,
+    incomingTransfers,
+    reconciliations,
+    categories,
+  } = detail;
   const meta = walletDisplayMeta(
     wallet.type,
     wallet.customType,
@@ -42,30 +57,37 @@ export default async function WalletDetailPage({
   );
   const currency = preferences.currency;
   const unit = currencyLabel(currency);
+  const archived = Boolean(wallet.archivedAt);
+  const activeWallets = wallets.filter((item) => item.id !== wallet.id);
+  const transfers = [
+    ...outgoingTransfers.map((transfer) => ({ ...transfer, direction: "OUT" as const })),
+    ...incomingTransfers.map((transfer) => ({ ...transfer, direction: "IN" as const })),
+  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   return (
     <div>
       <PageHeader
         title={wallet.name}
-        subtitle={`${meta.label} • ${unit}`}
+        subtitle={`${meta.label}${wallet.groupName ? ` • ${wallet.groupName}` : ""} • ${unit}`}
         actions={
           <div className="budget-page-actions">
             <Link className="btn ghost sm" href="/wallets">
               <ArrowLeft size={15} />
               بازگشت
             </Link>
-            {!wallet.archivedAt ? (
-              <Link
-                className="btn sm"
-                href={`/reconciliation?wallet=${wallet.id}`}
-                title="تطبیق و اصلاح موجودی این کیف پول"
-              >
-                <Scale size={15} />
-                تطبیق و اصلاح موجودی
-              </Link>
-            ) : null}
-            {!wallet.archivedAt ? (
-              <ArchiveWalletButton id={wallet.id} name={wallet.name} />
+            {!archived ? (
+              <>
+                <WalletQuickTransactionButton walletId={wallet.id} />
+                <Link
+                  className="btn ghost sm"
+                  href={`/reconciliation?wallet=${wallet.id}`}
+                  title="تطبیق و اصلاح موجودی این کیف پول"
+                >
+                  <Scale size={15} />
+                  تطبیق موجودی
+                </Link>
+                <ArchiveWalletButton id={wallet.id} name={wallet.name} />
+              </>
             ) : null}
           </div>
         }
@@ -74,47 +96,133 @@ export default async function WalletDetailPage({
       <ProGate
         enabled={entitlements.multipleWallets}
         title="مدیریت کیف پول فقط با اشتراک حرفه‌ای است"
-        description="برای دیدن تراکنشها و انتقال بین کیف پولها به اشتراک حرفه‌ای نیاز دارید."
+        description="برای دیدن تراکنش‌ها و انتقال بین کیف پول‌ها به اشتراک حرفه‌ای نیاز دارید."
       >
-        <div className="g3" style={{ marginBottom: 16 }}>
-          <article className="card sc" style={{ ["--c" as string]: meta.color }}>
-            <span className="ic">
+        <section
+          className={`wal-dhero${archived ? " archived" : ""}`}
+          style={{ ["--wc" as string]: meta.color }}
+        >
+          <div className="wal-dhero-head">
+            <span className="wal-card-ic">
               <NamedIcon name={wallet.icon ?? meta.icon} />
             </span>
-            <small>موجودی محاسبه‌شده</small>
-            <b>{formatMoney(wallet.balance, currency)}</b>
-            <em>{unit}</em>
-            {wallet.outstanding > 0 ? (
-              <div style={{ fontSize: 11.5, color: "#F05270", marginTop: 4 }}>
-                بدهی کارت اعتباری: {formatMoney(wallet.outstanding, currency)}
+            <div className="wal-dhero-title">
+              <small>{meta.label}</small>
+              <b>{wallet.name}</b>
+              <div className="wal-card-meta">
+                {wallet.isPrimary && !archived ? <span className="pill p">اصلی</span> : null}
+                {archived ? <span className="pill n">بایگانی‌شده</span> : null}
+                {wallet.isHidden && !archived ? <span className="pill n">مخفی</span> : null}
+                {wallet.accountNumber ? (
+                  <span className="pill n" dir="ltr">
+                    {wallet.accountNumber}
+                  </span>
+                ) : null}
               </div>
-            ) : null}
-          </article>
-          <article className="card sc" style={{ ["--c" as string]: "#2563EB" }}>
-            <span className="ic">
-              <NamedIcon name="ArrowLeftRight" />
-            </span>
-            <small>تراکنش متصل</small>
-            <b>{fa(wallet.transactionCount)}</b>
-            <em>تراکنش فعال</em>
-          </article>
-          <article className="card sc" style={{ ["--c" as string]: "#14B8A6" }}>
-            <span className="ic">
-              <NamedIcon name="PiggyBank" />
-            </span>
-            <small>موجودی افتتاحیه</small>
-            <b>{formatMoney(wallet.initialBalance, currency)}</b>
-            <em>{unit}</em>
-          </article>
-        </div>
+            </div>
+            <div className="wal-dhero-balance">
+              <small>موجودی محاسبه‌شده</small>
+              <b className={wallet.balance < 0 ? "neg" : undefined}>
+                {formatMoney(wallet.balance, currency)}
+                <em>{unit}</em>
+              </b>
+              {wallet.outstanding > 0 ? (
+                <span className="wal-card-debt">
+                  بدهی کارت اعتباری: {formatMoney(wallet.outstanding, currency)}
+                </span>
+              ) : null}
+            </div>
+          </div>
+          {wallet.description ? <p className="wal-dhero-desc">{wallet.description}</p> : null}
+          <div className="wal-dhero-stats">
+            <div>
+              <small>موجودی افتتاحیه</small>
+              <b>{formatMoney(stats.opening, currency)}</b>
+            </div>
+            <div>
+              <small>درآمد ثبت‌شده</small>
+              <b className="pos">{formatMoney(stats.income, currency)}</b>
+            </div>
+            <div>
+              <small>هزینه ثبت‌شده</small>
+              <b className="neg">{formatMoney(stats.expenses, currency)}</b>
+            </div>
+            <div>
+              <small>انتقال ورودی / خروجی</small>
+              <b>
+                <span className="pos">+{formatMoney(stats.transfersIn, currency)}</span>
+                {" / "}
+                <span className="neg">−{formatMoney(stats.transfersOut, currency)}</span>
+              </b>
+            </div>
+            <div>
+              <small>تغییر خالص موجودی</small>
+              <b className={stats.netCashFlow < 0 ? "neg" : stats.netCashFlow > 0 ? "pos" : undefined}>
+                {stats.netCashFlow > 0 ? "+" : stats.netCashFlow < 0 ? "−" : ""}
+                {formatMoney(Math.abs(stats.netCashFlow), currency)}
+              </b>
+            </div>
+          </div>
+        </section>
 
-        <div className="g2">
+        {archived ? (
+          <div className="alert" style={{ marginBottom: 16 }}>
+            <span>
+              این کیف پول بایگانی شده است؛ سابقه آن قابل مشاهده است ولی تراکنش یا انتقال
+              جدید برای آن ثبت نمی‌شود.
+            </span>
+          </div>
+        ) : null}
+
+        <div className="wal-dgrid">
+          <section className="card" id="wallet-transfer">
+            <div className="ch-h">
+              <h3>
+                <ArrowLeftRight size={16} />
+                انتقال بین حساب‌های خودم
+              </h3>
+            </div>
+            {archived ? (
+              <p className="muted" style={{ fontSize: 12.5 }}>
+                کیف پول بایگانی‌شده نمی‌تواند مبدأ یا مقصد انتقال باشد.
+              </p>
+            ) : activeWallets.length === 0 ? (
+              <div className="alert">
+                <span>
+                  برای انتقال، به یک کیف پول فعال دیگر نیاز دارید.{" "}
+                  <Link className="lnk" href="/wallets">
+                    ساخت کیف پول جدید
+                  </Link>
+                </span>
+              </div>
+            ) : (
+              <>
+                <p className="wal-dgrid-hint">
+                  از این حساب به حساب‌های دیگر خودتان پول منتقل کنید. انتقال درآمد یا
+                  هزینه نیست و فقط موجودی دو حساب را تغییر می‌دهد.
+                </p>
+                <WalletTransferForm
+                  wallets={wallets.map((item) => ({
+                    id: item.id,
+                    name:
+                      item.id === wallet.id ? `${item.name} (این حساب)` : item.name,
+                    balance: item.balance,
+                  }))}
+                  defaultFrom={wallet.id}
+                  currency={currency}
+                />
+              </>
+            )}
+          </section>
+
           <section className="card">
             <div className="ch-h">
-              <h3>ویرایش کیف پول</h3>
-              <Pencil size={15} className="muted" />
+              <h3>
+                <Pencil size={15} />
+                ویرایش کیف پول
+              </h3>
             </div>
-            {wallet.archivedAt ? (
+            {archived ? (
               <p className="muted" style={{ fontSize: 12.5 }}>
                 این کیف پول بایگانی شده و قابل ویرایش نیست.
               </p>
@@ -143,29 +251,13 @@ export default async function WalletDetailPage({
               />
             )}
           </section>
-
-          <section className="card">
-            <div className="ch-h">
-              <h3>انتقال بین کیف پولها</h3>
-            </div>
-            {wallet.archivedAt ? (
-              <p className="muted" style={{ fontSize: 12.5 }}>
-                کیف پول بایگانی شده نمی‌تواند مبدأ یا مقصد انتقال باشد.
-              </p>
-            ) : (
-              <WalletTransferForm
-                wallets={wallets.filter((w) => w.id !== wallet.id)}
-                defaultFrom={wallet.id}
-                currency={currency}
-              />
-            )}
-          </section>
         </div>
 
-        <div className="charts" style={{ marginTop: 16, gridTemplateColumns: "1.4fr 1fr" }}>
+        <div className="wal-dbottom">
           <section className="card flat" style={{ padding: 0, overflow: "hidden" }}>
             <div className="ch-h" style={{ padding: "16px 16px 0" }}>
-              <h3>آخرین تراکنشها</h3>
+              <h3>آخرین تراکنش‌ها</h3>
+              <small className="muted">{fa(totalTransactions)} تراکنش</small>
             </div>
             {transactions.length === 0 ? (
               <div className="empty" style={{ padding: 24 }}>
@@ -178,7 +270,7 @@ export default async function WalletDetailPage({
                     <tr>
                       <th>عنوان</th>
                       <th>تاریخ</th>
-                      <th>نوع</th>
+                      <th>دسته‌بندی</th>
                       <th>مبلغ</th>
                     </tr>
                   </thead>
@@ -187,18 +279,48 @@ export default async function WalletDetailPage({
                       <tr key={transaction.id}>
                         <td>
                           <b>{transaction.title}</b>
+                          <small style={{ display: "block" }} className="muted">
+                            {transactionKindLabel(transaction.kind)}
+                            {transaction.verifiedAt ? " • تأییدشده" : ""}
+                          </small>
                         </td>
                         <td>
-                          <span className="muted">{formatJalali(new Date(transaction.date))}</span>
+                          <span className="muted">
+                            {formatJalali(new Date(transaction.date))}
+                          </span>
                         </td>
                         <td>
-                          <span className="tag">{transaction.kind}</span>
+                          <span className="wal-cat">
+                            <i style={{ background: transaction.categoryColor }} />
+                            {transaction.categoryLabel}
+                          </span>
                         </td>
                         <td>
-                          <b className={transaction.type === "INCOME" ? "pos" : "neg"}>
-                            {transaction.type === "INCOME" ? "+" : "−"}
-                            {formatMoney(transaction.amount, currency)}
+                          <b
+                            className={
+                              transaction.affectsCash
+                                ? transaction.type === "INCOME"
+                                  ? "pos"
+                                  : "neg"
+                                : "muted"
+                            }
+                          >
+                            {transaction.affectsCash
+                              ? `${transaction.type === "INCOME" ? "+" : "−"}${formatMoney(
+                                  transaction.amount,
+                                  currency,
+                                )}`
+                              : formatMoney(transaction.amount, currency)}
                           </b>
+                          {!transaction.affectsCash ? (
+                            <small style={{ display: "block" }} className="muted">
+                              بدون اثر نقدی
+                            </small>
+                          ) : !transaction.affectsReports ? (
+                            <small style={{ display: "block" }} className="muted">
+                              بدون اثر در گزارش
+                            </small>
+                          ) : null}
                         </td>
                       </tr>
                     ))}
@@ -208,54 +330,58 @@ export default async function WalletDetailPage({
             )}
           </section>
 
-          <div>
-            <section className="card" style={{ marginBottom: 16 }}>
-              <h3>انتقالها</h3>
-              {outgoingTransfers.length === 0 && incomingTransfers.length === 0 ? (
-                <p className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>
-                  انتقالی ثبت نشده است.
-                </p>
-              ) : (
-                <ul className="list" style={{ marginTop: 10 }}>
-                  {outgoingTransfers.map((transfer) => (
-                    <li className="row" key={transfer.id}>
-                      <div>
-                        <b>به {transfer.otherWalletName}</b>
-                        <small>{formatJalali(new Date(transfer.date))}</small>
-                        {transfer.reference ? (
-                          <span className="muted" style={{ fontSize: 11, marginLeft: 6 }}>
-                            [{transfer.reference}]
-                          </span>
-                        ) : null}
-                        {transfer.cancelledAt ? (
-                          <span className="muted" style={{ fontSize: 11, color: "#F05270", marginLeft: 6 }}>
-                            (لغو شده)
-                          </span>
-                        ) : null}
-                      </div>
-                      <b className="neg">−{formatMoney(transfer.amount, currency)}</b>
-                    </li>
-                  ))}
-                  {incomingTransfers.map((transfer) => (
-                    <li className="row" key={transfer.id}>
-                      <div>
-                        <b>از {transfer.otherWalletName}</b>
-                        <small>{formatJalali(new Date(transfer.date))}</small>
-                        {transfer.cancelledAt ? (
-                          <span className="muted" style={{ fontSize: 11, color: "#F05270", marginLeft: 6 }}>
-                            (لغو شده)
-                          </span>
-                        ) : null}
-                      </div>
-                      <b className="pos">+{formatMoney(transfer.amount, currency)}</b>
+          <div className="wal-dside">
+            <section className="card">
+              <div className="ch-h">
+                <h3>انتقال‌های اخیر</h3>
+                {!archived && activeWallets.length > 0 ? (
+                  <Link className="lnk" href="#wallet-transfer">
+                    انتقال جدید
+                  </Link>
+                ) : null}
+              </div>
+              <WalletTransfersList transfers={transfers} currency={currency} />
+            </section>
+
+            {categories.length > 0 ? (
+              <section className="card">
+                <div className="ch-h">
+                  <h3>هزینه‌ها به تفکیک دسته</h3>
+                </div>
+                <ul className="wal-cats">
+                  {categories.slice(0, 6).map((item) => (
+                    <li key={item.key}>
+                      <span className="wal-cat">
+                        <i style={{ background: item.color }} />
+                        {item.label}
+                      </span>
+                      <span className="wal-cat-bar">
+                        <i
+                          style={{
+                            width: `${Math.max(2, Math.min(100, item.percent))}%`,
+                            background: item.color,
+                          }}
+                        />
+                      </span>
+                      <b>{formatMoney(item.amount, currency)}</b>
                     </li>
                   ))}
                 </ul>
-              )}
-            </section>
+              </section>
+            ) : null}
 
             <section className="card">
-              <h3>تطبیقهای اخیر</h3>
+              <div className="ch-h">
+                <h3>تطبیق‌های اخیر</h3>
+                {!archived ? (
+                  <Link
+                    className="lnk"
+                    href={`/reconciliation?wallet=${wallet.id}`}
+                  >
+                    تطبیق جدید
+                  </Link>
+                ) : null}
+              </div>
               {reconciliations.length === 0 ? (
                 <p className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>
                   تطبیقی ثبت نشده است.
@@ -271,24 +397,13 @@ export default async function WalletDetailPage({
                           ] ?? row.status}
                         </b>
                         <small>
-                          {formatJalali(new Date(row.createdAt))}
-                          {row.documentNumber ? (
-                            <span
-                              style={{
-                                fontFamily: "monospace",
-                                fontSize: 11,
-                                marginRight: 6,
-                              }}
-                            >
-                              • {row.documentNumber}
-                            </span>
-                          ) : row.adjustedAmount === 0 ? (
-                            <span style={{ marginRight: 6 }}>• پیش‌نویس</span>
-                          ) : null}
+                          {formatJalali(new Date(row.reconciliationDate))}
+                          {row.documentNumber ? ` • ${row.documentNumber}` : " • پیش‌نویس"}
                         </small>
                       </div>
-                      <b className={Number(row.difference) === 0 ? "pos" : "neg"}>
-                        {formatMoney(row.difference, currency)}
+                      <b className={row.difference === 0 ? "pos" : "neg"}>
+                        {row.difference > 0 ? "+" : row.difference < 0 ? "−" : ""}
+                        {formatMoney(Math.abs(row.difference), currency)}
                       </b>
                     </li>
                   ))}

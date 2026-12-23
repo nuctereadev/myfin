@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -25,8 +25,12 @@ import {
   verifyTransaction,
 } from "@/lib/pro-actions";
 import type { ReconciliationData, ReconciliationRow } from "@/lib/pro-data";
-import { RECONCILIATION_STATUS_LABELS } from "@/lib/pro-constants";
-import { formatJalali, todayInput } from "@/lib/format";
+import {
+  RECONCILIATION_STATUS_LABELS,
+  walletDisplayMeta,
+} from "@/lib/pro-constants";
+import { formatJalali, toISODateInput, todayInput } from "@/lib/format";
+import { NamedIcon } from "@/components/ui/Icon";
 import {
   currencyLabel,
   formatMoney,
@@ -77,6 +81,9 @@ export function ReconciliationPanel({
   const [adjustAmount, setAdjustAmount] = useState("");
   const [ackLarge, setAckLarge] = useState(false);
   const [adjustError, setAdjustError] = useState<string | null>(null);
+  const [adjustFieldErrors, setAdjustFieldErrors] = useState<Record<string, string>>({});
+  // After a successful record, open the adjustment panel for the new row.
+  const [autoAdjustId, setAutoAdjustId] = useState<string | null>(null);
 
   // Draft editing state.
   const [editing, setEditing] = useState<ReconciliationRow | null>(null);
@@ -88,6 +95,19 @@ export function ReconciliationPanel({
 
   // Shown once an adjustment is posted: document number + updated balance.
   const [outcome, setOutcome] = useState<AdjustOutcome | null>(null);
+
+  useEffect(() => {
+    if (!autoAdjustId) return;
+    const row = data.history.find((item) => item.id === autoAdjustId);
+    if (!row) return;
+    setAdjusting(row);
+    setAdjustReason("");
+    setAdjustAmount("");
+    setAdjustFieldErrors({});
+    setAckLarge(false);
+    setAdjustError(null);
+    setAutoAdjustId(null);
+  }, [autoAdjustId, data.history]);
 
   if (!data.selected) {
     return (
@@ -149,10 +169,12 @@ export function ReconciliationPanel({
         setErrors(result.fieldErrors ?? {});
         return;
       }
-      toast("تطبیق موجودی ثبت شد؛ برای اصلاح از فهرست پایین استفاده کنید");
+      const payload = (result.data ?? {}) as { id?: string };
+      toast("تطبیق موجودی ثبت شد");
       setActual("");
       setNote("");
       setReconDate(todayInput());
+      if (payload.id) setAutoAdjustId(payload.id);
       router.refresh();
     });
   }
@@ -161,6 +183,7 @@ export function ReconciliationPanel({
     setAdjusting(row);
     setAdjustReason("");
     setAdjustAmount("");
+    setAdjustFieldErrors({});
     setAckLarge(false);
     setAdjustError(null);
   }
@@ -169,17 +192,33 @@ export function ReconciliationPanel({
     event.preventDefault();
     if (!adjusting) return;
     setAdjustError(null);
+    const fieldErrors: Record<string, string> = {};
+    if (!adjustReason) fieldErrors.reason = "دلیل اصلاح را انتخاب کنید";
+    let amountValue: number | undefined = undefined;
+    if (adjustAmount !== "") {
+      const raw = parseAmountInput(adjustAmount);
+      const stored = toStorageAmount(raw, currency);
+      if (!Number.isFinite(raw) || raw <= 0 || !Number.isInteger(stored) || stored <= 0) {
+        fieldErrors.amount = "مبلغ اصلاح باید یک عدد صحیح مثبت باشد";
+      } else {
+        // The action expects the stored amount, not the display-currency input.
+        amountValue = stored;
+      }
+    }
+    setAdjustFieldErrors(fieldErrors);
+    if (Object.keys(fieldErrors).length > 0) return;
     const row = adjusting;
     startTransition(async () => {
       const result = await adjustReconciliation({
         id: row.id,
         confirm: true,
         reason: adjustReason || undefined,
-        amount: adjustAmount,
+        amount: amountValue,
         acknowledgeLargeDifference: ackLarge,
       });
       if (!result.ok) {
         setAdjustError(result.error);
+        setAdjustFieldErrors(result.fieldErrors ?? {});
         return;
       }
       const payload = (result.data ?? {}) as Partial<AdjustOutcome>;
@@ -201,7 +240,7 @@ export function ReconciliationPanel({
     setEditing(row);
     setEditActual(toDisplayInput(row.actualBalance, currency));
     setEditNote(row.note ?? "");
-    setEditDate(todayInput());
+    setEditDate(toISODateInput(new Date(row.reconciliationDate)));
     setEditReason(row.reason ?? "");
     setEditError(null);
   }
@@ -259,16 +298,33 @@ export function ReconciliationPanel({
 
   return (
     <>
-      <div className="row" style={{ gap: 6, flexWrap: "wrap", marginBottom: 14 }}>
-        {data.wallets.map((wallet) => (
-          <Link
-            key={wallet.id}
-            href={`/reconciliation?wallet=${wallet.id}`}
-            className={`pill ${wallet.id === selected.id ? "b" : "n"}`}
-          >
-            {wallet.name}
-          </Link>
-        ))}
+      <div className="rec-tabs" role="tablist" aria-label="انتخاب کیف پول">
+        {data.wallets.map((wallet) => {
+          const wm = walletDisplayMeta(
+            wallet.type,
+            wallet.customType,
+            wallet.icon,
+            wallet.color,
+          );
+          return (
+            <Link
+              key={wallet.id}
+              href={`/reconciliation?wallet=${wallet.id}`}
+              role="tab"
+              aria-selected={wallet.id === selected.id}
+              className={`rec-tab${wallet.id === selected.id ? " on" : ""}`}
+              style={{ ["--wc" as string]: wm.color }}
+            >
+              <span className="rec-tab-ic">
+                <NamedIcon name={wallet.icon ?? wm.icon} />
+              </span>
+              <span className="rec-tab-t">
+                <b>{wallet.name}</b>
+                <small>{formatMoney(wallet.balance, currency)}</small>
+              </span>
+            </Link>
+          );
+        })}
       </div>
 
       {outcome ? (
@@ -370,17 +426,19 @@ export function ReconciliationPanel({
             موجودی واقعی حساب را وارد کنید. ثبت تطبیق هیچ تغییری در موجودی ایجاد نمی‌کند؛
             اصلاح فقط پس از تأیید صریح شما و به‌صورت تراکنش جداگانه ثبت می‌شود.
           </p>
-          <form onSubmit={submitRecord} noValidate>
-            <Field
-              label={amountLabel(currency)}
-              htmlFor="rec-actual"
-              error={errors.actualBalance}
-            >
-              <AmountInput id="rec-actual" value={actual} onChange={setActual} />
-            </Field>
-            <Field label="تاریخ تطبیق" htmlFor="rec-date" error={errors.reconciliationDate}>
-              <JalaliDateInput id="rec-date" value={reconDate} onChange={setReconDate} />
-            </Field>
+          <form className="wform" onSubmit={submitRecord} noValidate>
+            <div className="wform-row">
+              <Field
+                label={`موجودی واقعی (${amountLabel(currency)})`}
+                htmlFor="rec-actual"
+                error={errors.actualBalance}
+              >
+                <AmountInput id="rec-actual" value={actual} onChange={setActual} />
+              </Field>
+              <Field label="تاریخ تطبیق" htmlFor="rec-date" error={errors.reconciliationDate}>
+                <JalaliDateInput id="rec-date" value={reconDate} onChange={setReconDate} />
+              </Field>
+            </div>
             <Field label="یادداشت (اختیاری)" htmlFor="rec-note" error={errors.note}>
               <textarea
                 id="rec-note"
@@ -424,11 +482,10 @@ export function ReconciliationPanel({
             </div>
           ) : (
             <div className="tw" style={{ maxHeight: 360 }}>
-              <table>
+              <table className="rec-tx-table">
                 <thead>
                   <tr>
-                    <th>عنوان</th>
-                    <th>تاریخ</th>
+                    <th>تراکنش</th>
                     <th>مبلغ</th>
                     <th>تأیید</th>
                   </tr>
@@ -438,9 +495,9 @@ export function ReconciliationPanel({
                     <tr key={transaction.id}>
                       <td>
                         <b>{transaction.title}</b>
-                      </td>
-                      <td>
-                        <span className="muted">{formatJalali(transaction.date)}</span>
+                        <small style={{ display: "block" }} className="muted">
+                          {formatJalali(transaction.date)}
+                        </small>
                       </td>
                       <td className={transaction.type === "INCOME" ? "pos" : "neg"}>
                         {transaction.type === "INCOME" ? "+" : "−"}
@@ -520,18 +577,21 @@ export function ReconciliationPanel({
             </p>
           ) : null}
 
-          <form onSubmit={submitAdjust} noValidate>
-            <div className="g2">
+          <form className="wform" onSubmit={submitAdjust} noValidate>
+            <div className="wform-row">
               <Field
                 label="دلیل اصلاح"
                 htmlFor="adj-reason"
-                error={errors.reason}
+                error={adjustFieldErrors.reason}
                 hint="الزامی"
               >
                 <select
                   id="adj-reason"
                   value={adjustReason}
-                  onChange={(event) => setAdjustReason(event.target.value)}
+                  onChange={(event) => {
+                    setAdjustReason(event.target.value);
+                    if (adjustFieldErrors.reason) setAdjustFieldErrors({});
+                  }}
                   required
                 >
                   <option value="">انتخاب کنید…</option>
@@ -545,6 +605,7 @@ export function ReconciliationPanel({
               <Field
                 label={`مبلغ اصلاح (${currencyLabel(currency)})`}
                 htmlFor="adj-amount"
+                error={adjustFieldErrors.amount}
                 hint="خالی بگذارید تا کل اختلاف اعمال شود"
               >
                 <AmountInput
@@ -714,11 +775,14 @@ export function ReconciliationPanel({
               </thead>
               <tbody>
                 {data.history.map((row) => {
+                  const hasAdjustment =
+                    row.adjustedAmount !== 0 || row.adjustmentTransactionId !== null;
                   const closed =
                     row.status === "ADJUSTED" ||
                     row.status === "DISMISSED" ||
                     row.reversalTransactionId !== null;
-                  const canAdjust = !closed && row.remaining !== 0;
+                  const canAdjust =
+                    !closed && row.status !== "DISMISSED" && row.remaining !== 0;
                   return (
                     <tr key={row.id}>
                       <td>
@@ -787,7 +851,7 @@ export function ReconciliationPanel({
                       </td>
                       <td>
                         <div className="tacts">
-                          {!closed && row.status !== "VERIFIED" ? (
+                          {!closed && !hasAdjustment && row.status !== "VERIFIED" ? (
                             <button
                               type="button"
                               className="tact"
@@ -816,7 +880,7 @@ export function ReconciliationPanel({
                               <Wrench />
                             </button>
                           ) : null}
-                          {row.isDraft ? (
+                          {row.isDraft && !hasAdjustment ? (
                             <>
                               <button
                                 type="button"
@@ -840,7 +904,7 @@ export function ReconciliationPanel({
                               </button>
                             </>
                           ) : null}
-                          {!closed && !row.isDraft ? (
+                          {!closed && !hasAdjustment && !row.isDraft ? (
                             <button
                               type="button"
                               className="tact del"

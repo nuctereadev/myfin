@@ -12,6 +12,7 @@ export interface CategoryOption {
   color: string;
   type: TransactionType;
   custom: boolean;
+  excludeFromReports?: boolean;
 }
 
 export const CUSTOM_PREFIX = "custom:";
@@ -33,6 +34,7 @@ export async function getCategoryOptions(userId: string): Promise<CategoryOption
     color: CATEGORIES[key].color,
     type: CATEGORIES[key].type,
     custom: false,
+    excludeFromReports: CATEGORIES[key].excludeFromReports,
   }));
 
   return [
@@ -44,6 +46,7 @@ export async function getCategoryOptions(userId: string): Promise<CategoryOption
       color: category.color,
       type: category.type as TransactionType,
       custom: true,
+      excludeFromReports: undefined,
     })),
   ];
 }

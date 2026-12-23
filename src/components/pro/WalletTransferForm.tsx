@@ -2,9 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowLeftRight } from "lucide-react";
 import { createWalletTransfer } from "@/lib/pro-actions";
 import { todayInput } from "@/lib/format";
-import { toStorageAmount, type Currency } from "@/lib/currency";
+import { currencyLabel, formatMoney, toStorageAmount, type Currency } from "@/lib/currency";
 import { parseAmountInput } from "@/lib/validations";
 import { useToast } from "@/components/providers/ToastProvider";
 import { Field } from "@/components/ui/Field";
@@ -12,33 +13,71 @@ import { AmountInput } from "@/components/ui/AmountInput";
 import { JalaliDateInput } from "@/components/ui/JalaliDateInput";
 import { FormAlert, amountLabel } from "@/components/forms/formUtils";
 
+export interface TransferWalletOption {
+  id: string;
+  name: string;
+  balance?: number;
+}
+
 export function WalletTransferForm({
   wallets,
   defaultFrom,
   currency,
+  onDone,
 }: {
-  wallets: { id: string; name: string }[];
+  wallets: TransferWalletOption[];
   defaultFrom?: string;
   currency: Currency;
+  onDone?: () => void;
 }) {
   const { toast } = useToast();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [fromWalletId, setFrom] = useState(defaultFrom ?? wallets[0]?.id ?? "");
-  const [toWalletId, setTo] = useState(
-    wallets.find((wallet) => wallet.id !== (defaultFrom ?? wallets[0]?.id))?.id ?? "",
-  );
+  const initialFrom =
+    (defaultFrom && wallets.some((wallet) => wallet.id === defaultFrom)
+      ? defaultFrom
+      : wallets[0]?.id) ?? "";
+  const initialTo = wallets.find((wallet) => wallet.id !== initialFrom)?.id ?? "";
+  const [fromWalletId, setFrom] = useState(initialFrom);
+  const [toWalletId, setTo] = useState(initialTo);
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(todayInput());
   const [note, setNote] = useState("");
   const [reference, setReference] = useState("");
 
+  const fromWallet = wallets.find((wallet) => wallet.id === fromWalletId);
+  const unit = currencyLabel(currency);
+
+  function pickFrom(id: string) {
+    setFrom(id);
+    if (id === toWalletId) {
+      setTo(wallets.find((wallet) => wallet.id !== id)?.id ?? "");
+    }
+  }
+
+  function pickTo(id: string) {
+    setTo(id);
+    if (id === fromWalletId) {
+      setFrom(wallets.find((wallet) => wallet.id !== id)?.id ?? "");
+    }
+  }
+
+  function swap() {
+    setFrom(toWalletId);
+    setTo(fromWalletId);
+  }
+
   function submit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
     setErrors({});
+
+    if (!fromWalletId || !toWalletId || fromWalletId === toWalletId) {
+      setError("کیف پول مبدأ و مقصد باید متفاوت باشند");
+      return;
+    }
 
     startTransition(async () => {
       const result = await createWalletTransfer({
@@ -50,11 +89,12 @@ export function WalletTransferForm({
         reference,
       });
       if (result.ok) {
-        toast("انتقال بین کیف پول‌ها ثبت شد");
+        toast("انتقال با موفقیت ثبت شد");
         setAmount("");
         setNote("");
         setReference("");
         router.refresh();
+        onDone?.();
         return;
       }
       setError(result.error);
@@ -71,64 +111,84 @@ export function WalletTransferForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate>
-      <Field label="از کیف پول" htmlFor="transfer-from" error={errors.fromWalletId}>
-        <select
-          id="transfer-from"
-          value={fromWalletId}
-          onChange={(event) => setFrom(event.target.value)}
+    <form className="wform" onSubmit={submit} noValidate>
+      <div className="transfer-pick">
+        <Field label="از حساب / کیف پول" htmlFor="transfer-from" error={errors.fromWalletId}>
+          <select
+            id="transfer-from"
+            value={fromWalletId}
+            onChange={(event) => pickFrom(event.target.value)}
+          >
+            {wallets.map((wallet) => (
+              <option key={wallet.id} value={wallet.id} disabled={wallet.id === toWalletId}>
+                {wallet.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <button
+          type="button"
+          className="transfer-swap"
+          onClick={swap}
+          title="جابه‌جایی مبدأ و مقصد"
+          aria-label="جابه‌جایی مبدأ و مقصد"
         >
-          {wallets.map((wallet) => (
-            <option key={wallet.id} value={wallet.id}>
-              {wallet.name}
-            </option>
-          ))}
-        </select>
-      </Field>
+          <ArrowLeftRight />
+        </button>
 
-      <Field label="به کیف پول" htmlFor="transfer-to" error={errors.toWalletId}>
-        <select
-          id="transfer-to"
-          value={toWalletId}
-          onChange={(event) => setTo(event.target.value)}
-        >
-          {wallets.map((wallet) => (
-            <option key={wallet.id} value={wallet.id}>
-              {wallet.name}
-            </option>
-          ))}
-        </select>
-      </Field>
+        <Field label="به حساب / کیف پول" htmlFor="transfer-to" error={errors.toWalletId}>
+          <select
+            id="transfer-to"
+            value={toWalletId}
+            onChange={(event) => pickTo(event.target.value)}
+          >
+            {wallets.map((wallet) => (
+              <option key={wallet.id} value={wallet.id} disabled={wallet.id === fromWalletId}>
+                {wallet.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
 
-      <Field label={amountLabel(currency)} htmlFor="transfer-amount" error={errors.amount}>
-        <AmountInput id="transfer-amount" value={amount} onChange={setAmount} />
-      </Field>
+      {fromWallet?.balance !== undefined ? (
+        <p className="transfer-balance">
+          موجودی فعلی مبدأ: <b>{formatMoney(fromWallet.balance, currency)}</b> {unit}
+        </p>
+      ) : null}
 
-      <Field label="تاریخ" htmlFor="transfer-date" error={errors.date}>
-        <JalaliDateInput id="transfer-date" value={date} onChange={setDate} />
-      </Field>
+      <div className="wform-row">
+        <Field label={amountLabel(currency)} htmlFor="transfer-amount" error={errors.amount}>
+          <AmountInput id="transfer-amount" value={amount} onChange={setAmount} />
+        </Field>
+        <Field label="تاریخ" htmlFor="transfer-date" error={errors.date}>
+          <JalaliDateInput id="transfer-date" value={date} onChange={setDate} />
+        </Field>
+      </div>
 
-      <Field label="مرجع (اختیاری)" htmlFor="transfer-ref" error={errors.reference}>
-        <input
-          id="transfer-ref"
-          value={reference}
-          onChange={(event) => setReference(event.target.value)}
-          placeholder="شماره پیگیری یا مرجع بانکی"
-        />
-      </Field>
+      <div className="wform-row">
+        <Field label="مرجع (اختیاری)" htmlFor="transfer-ref" error={errors.reference}>
+          <input
+            id="transfer-ref"
+            value={reference}
+            onChange={(event) => setReference(event.target.value)}
+            placeholder="شماره پیگیری یا مرجع بانکی"
+          />
+        </Field>
+        <Field label="یادداشت (اختیاری)" htmlFor="transfer-note" error={errors.note}>
+          <input
+            id="transfer-note"
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            placeholder="مثلاً انتقال به حساب پس‌انداز"
+          />
+        </Field>
+      </div>
 
-      <Field label="یادداشت (اختیاری)" htmlFor="transfer-note" error={errors.note}>
-        <textarea
-          id="transfer-note"
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-          rows={2}
-        />
-      </Field>
-
-      <p className="muted" style={{ fontSize: 12, lineHeight: 2 }}>
-        انتقال بین کیف پول‌ها، درآمد یا هزینه محسوب نمی‌شود و جمع دارایی‌ها تغییری
-        نمی‌کند.
+      <p className="transfer-hint">
+        انتقال بین حساب‌های خودتان درآمد یا هزینه نیست؛ فقط موجودی دو حساب جابه‌جا
+        می‌شود.
       </p>
 
       <FormAlert message={error} />

@@ -122,6 +122,23 @@ export const RECONCILIATION_STATUS_LABELS = {
   DISMISSED: "رد‌شده",
 } as const;
 
+export const TRANSACTION_KIND_LABELS: Record<string, string> = {
+  INCOME: "درآمد",
+  EXPENSE: "هزینه",
+  TRANSFER: "انتقال",
+  DEBT_GIVEN: "طلب (پول داده‌شده)",
+  DEBT_RECEIVED: "بدهی (پول گرفته‌شده)",
+  DEBT_REPAYMENT: "بازپرداخت بدهی",
+  RECEIVABLE_COLLECTION: "وصول طلب",
+  THIRD_PARTY_PURCHASE: "خرید شخص دیگر",
+  REFUND: "برگشت وجه",
+  ADJUSTMENT: "اصلاح موجودی",
+};
+
+export function transactionKindLabel(kind: string): string {
+  return TRANSACTION_KIND_LABELS[kind] ?? kind;
+}
+
 export const WALLET_TYPE_PILL: Record<string, string> = {
   BANK: "b",
   CASH: "g",

@@ -404,7 +404,7 @@ export async function createTransaction(input: unknown): Promise<ActionResult> {
           bankCardId,
           linkedDebtId,
           affectsCash: ledger.affectsCash,
-          affectsReports: true,
+          affectsReports: !meta.excludeFromReports,
         },
       });
 
@@ -626,7 +626,7 @@ export async function updateTransaction(
         walletId: walletId ?? null,
         linkedDebtId,
         affectsCash: ledger.affectsCash,
-        affectsReports: true,
+        affectsReports: !meta.excludeFromReports,
       },
     });
 
