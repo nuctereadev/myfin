@@ -12,7 +12,7 @@ import {
   type CategorySlice,
   type MonthSeriesPoint,
 } from "./finance";
-import { daysUntil, fa, formatJalali, relativeDueLabel } from "./format";
+import { daysUntil, fa, formatJalali, relativeDueLabel, tehranCalendarDate } from "./format";
 import { isTaskDone } from "./task-defs";
 import { paymentStatus, type PaymentStatus } from "./payment-status";
 
@@ -30,8 +30,8 @@ import {
 
 const DAY = 86_400_000;
 
-function startOfToday(now = new Date()): Date {
-  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+function startOfToday(now = tehranCalendarDate()): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 }
 
 /* -------------------------------------------------------------------------- */
@@ -144,7 +144,7 @@ function toPaymentDto(
     recurring: boolean;
     note: string | null;
   },
-  now = new Date(),
+  now = tehranCalendarDate(),
 ): PaymentDto {
   const amount = Number(payment.amount);
   const paid = payment.paidAt ? amount : Number(payment.paidAmount);
@@ -171,6 +171,8 @@ function toPaymentDto(
 export interface DashboardData {
   balance: number;
   balanceTitle: string;
+  balanceSelection: string;
+  balanceWallets: { id: string; name: string; isPrimary: boolean }[];
   monthLabel: string;
   monthIncome: number;
   monthExpense: number;
@@ -193,9 +195,9 @@ export interface DashboardData {
 
 export async function getDashboardData(
   userId: string,
-  balanceMode: "PRIMARY" | "TOTAL" = "PRIMARY",
+  balanceMode = "PRIMARY",
 ): Promise<DashboardData> {
-  const now = new Date();
+  const now = tehranCalendarDate();
   const current = currentMonthSlot(now);
   const months = lastJalaliMonths(12, now);
   const firstMonth = months[0] ?? current;
@@ -251,11 +253,22 @@ export async function getDashboardData(
   const currentTotals = sumByType(currentPoints);
   const previousTotals = sumByType(previousPoints);
 
-  // The user chooses whether the hero card follows the primary wallet or the
-  // sum of every cash wallet; available-to-allocate stays based on total cash.
-  const showPrimary = balanceMode === "PRIMARY" && cash.primary !== null;
-  const balance = showPrimary ? Number(cash.primary!.balance) : wallet.balance;
-  const balanceTitle = showPrimary ? `موجودی «${cash.primary!.name}»` : "موجودی کل";
+  // The dashboard balance can follow the total of all cash wallets, the
+  // primary wallet, or any single active wallet chosen by the user.
+  let balanceSelection = "TOTAL";
+  if (balanceMode === "PRIMARY") {
+    if (cash.primary) balanceSelection = cash.primary.id;
+  } else if (cash.wallets.some((item) => item.id === balanceMode)) {
+    balanceSelection = balanceMode;
+  }
+  const selectedWallet =
+    balanceSelection === "TOTAL"
+      ? null
+      : cash.wallets.find((item) => item.id === balanceSelection) ?? null;
+  const balance = selectedWallet ? Number(selectedWallet.balance) : wallet.balance;
+  const balanceTitle = selectedWallet
+    ? `موجودی «${selectedWallet.name}»`
+    : "موجودی کل";
   const balanceBeforeMonth =
     balance - (currentTotals.income - currentTotals.expense);
 
@@ -287,6 +300,14 @@ export async function getDashboardData(
   return {
     balance,
     balanceTitle,
+    balanceSelection,
+    balanceWallets: cash.wallets
+      .map((item) => ({
+        id: item.id,
+        name: item.name,
+        isPrimary: item.isPrimary,
+      }))
+      .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary)),
     monthLabel: current.label,
     monthIncome: currentTotals.income,
     monthExpense: currentTotals.expense,
@@ -328,7 +349,7 @@ export interface TransactionListResult {
   pageCount: number;
 }
 
-function rangeBounds(range: RangeKey, now = new Date()): { gte?: Date; lt?: Date } {
+function rangeBounds(range: RangeKey, now = tehranCalendarDate()): { gte?: Date; lt?: Date } {
   const current = currentMonthSlot(now);
   if (range === "month") {
     return { gte: current.startsAt, lt: current.endsAt };
@@ -351,7 +372,7 @@ export async function getTransactions(
   userId: string,
   filters: TransactionFilters = {},
 ): Promise<TransactionListResult> {
-  const now = new Date();
+  const now = tehranCalendarDate();
   const page = Math.max(1, Math.floor(filters.page ?? 1));
   const bounds = rangeBounds(filters.range ?? "all", now);
   const where = {
@@ -422,7 +443,7 @@ export async function getTransactions(
 /* -------------------------------------------------------------------------- */
 
 export async function getPayments(userId: string): Promise<PaymentDto[]> {
-  const now = new Date();
+  const now = tehranCalendarDate();
   const rows = await prisma.payment.findMany({
     where: { userId },
     orderBy: [{ paidAt: "asc" }, { dueDate: "asc" }],
@@ -489,7 +510,7 @@ export interface BudgetsData {
 
 export async function getBudgets(userId: string): Promise<BudgetsData> {
   const data = await loadEnvelopeData(userId);
-  const label = currentMonthSlot(new Date()).label;
+  const label = currentMonthSlot(tehranCalendarDate()).label;
 
   return {
     monthLabel: label,
@@ -600,7 +621,7 @@ export async function getReports(
   userId: string,
   historyMonths = 12,
 ): Promise<ReportsData> {
-  const now = new Date();
+  const now = tehranCalendarDate();
   const months = lastJalaliMonths(
     Math.max(2, Math.min(historyMonths, 12)),
     now,
@@ -658,7 +679,7 @@ export async function getReports(
 /* -------------------------------------------------------------------------- */
 
 export async function getNotifications(userId: string): Promise<NotificationItem[]> {
-  const now = new Date();
+  const now = tehranCalendarDate();
   const current = currentMonthSlot(now);
   const previous = monthSlotOf(new Date(current.startsAt.getTime() - DAY * 2));
 

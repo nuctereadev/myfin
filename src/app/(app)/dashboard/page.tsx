@@ -93,41 +93,11 @@ export default async function DashboardPage() {
         sparkline={data.sparkline}
         currency={currency}
         initialHidden={preferences.hideBalance}
-        mode={preferences.dashboardBalanceMode}
+        mode={data.balanceSelection}
+        wallets={data.balanceWallets}
       />
 
-      <div className="g3" style={{ marginBottom: 16 }}>
-        {showBudgets ? (
-          <>
-            <Link className="card flat" href="/budgets">
-              <small className="muted">تخصیص‌یافته به پاکت‌ها و اهداف</small>
-              <b className="big" style={{ display: "block", marginTop: 8 }}>
-                {formatMoney(data.allocatedTotal, currency)}
-              </b>
-              <small className="muted">
-                {fa(data.activeBudgets)} پاکت فعال • {unit}
-              </small>
-            </Link>
-            <Link className="card flat" href="/budgets">
-              <small className="muted">پس‌انداز قفل‌شده در اهداف</small>
-              <b className="big" style={{ display: "block", marginTop: 8 }}>
-                {formatMoney(data.goalCommitted, currency)}
-              </b>
-              <small className="muted">انتقال داخلی، نه هزینه</small>
-            </Link>
-          </>
-        ) : null}
-        <Link className="card flat" href="/budgets">
-          <small className="muted">موجودی آزاد قابل تخصیص</small>
-          <b
-            className={`big ${data.availableBalance < 0 ? "neg" : ""}`}
-            style={{ display: "block", marginTop: 8 }}
-          >
-            {formatMoney(data.availableBalance, currency)}
-          </b>
-          <small className="muted">موجودی کل منهای پول رزروشده</small>
-        </Link>
-      </div>
+
 
       <div className="cards">
         <article className="card sc" style={{ ["--c" as string]: "#10B981" }}>

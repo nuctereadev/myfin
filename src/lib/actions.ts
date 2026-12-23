@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/session";
-import { parseDateInput } from "@/lib/format";
+import { parseDateInput, tehranCalendarDate } from "@/lib/format";
 import { periodBounds } from "@/lib/accounting";
 import {
   activeBudgetForCategory,
@@ -65,10 +65,7 @@ function failure(message: string): ActionResult {
 }
 
 function todayNoon(): Date {
-  const now = new Date();
-  return new Date(
-    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0, 0),
-  );
+  return tehranCalendarDate();
 }
 
 async function validCategory(userId: string, key: string) {
@@ -1527,6 +1524,15 @@ export async function updatePreferences(input: unknown): Promise<ActionResult> {
   const parsed = preferencesSchema.safeParse(input);
   if (!parsed.success) return invalid(fieldErrorsOf(parsed.error));
 
+  const mode = parsed.data.dashboardBalanceMode;
+  if (mode !== "TOTAL" && mode !== "PRIMARY") {
+    const wallet = await prisma.wallet.findFirst({
+      where: { id: mode, userId: user.id, deletedAt: null, archivedAt: null },
+      select: { id: true },
+    });
+    if (!wallet) return failure("کیف پول انتخاب‌شده معتبر نیست");
+  }
+
   await prisma.userSettings.upsert({
     where: { userId: user.id },
     create: { userId: user.id, ...parsed.data },
@@ -1537,12 +1543,17 @@ export async function updatePreferences(input: unknown): Promise<ActionResult> {
   return { ok: true };
 }
 
-export async function setDashboardBalanceMode(
-  mode: "PRIMARY" | "TOTAL",
-): Promise<ActionResult> {
+export async function setDashboardBalanceMode(mode: string): Promise<ActionResult> {
   const { user } = await requireUser();
-  if (mode !== "PRIMARY" && mode !== "TOTAL") {
+  if (typeof mode !== "string" || !mode.trim() || mode.length > 64) {
     return failure("حالت نمایش موجودی معتبر نیست");
+  }
+  if (mode !== "PRIMARY" && mode !== "TOTAL") {
+    const wallet = await prisma.wallet.findFirst({
+      where: { id: mode, userId: user.id, deletedAt: null, archivedAt: null },
+      select: { id: true },
+    });
+    if (!wallet) return failure("کیف پول انتخاب‌شده معتبر نیست");
   }
 
   await prisma.userSettings.upsert({

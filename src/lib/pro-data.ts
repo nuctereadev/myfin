@@ -22,7 +22,7 @@ import {
   startOfJalaliMonth,
   toJalali,
 } from "./jalali";
-import { jalaliMonthName, parseDateInput } from "./format";
+import { jalaliMonthName, parseDateInput, tehranCalendarDate } from "./format";
 import type { MonthSeriesPoint } from "./finance";
 import { getCategoryMap, resolveCategory } from "./categories";
 
@@ -386,7 +386,7 @@ function atNoon(date: Date): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12));
 }
 
-function startOfToday(now = new Date()): Date {
+function startOfToday(now = tehranCalendarDate()): Date {
   return atNoon(now);
 }
 
@@ -398,7 +398,7 @@ export function resolveRange(
   key: string | undefined,
   from?: string | null,
   to?: string | null,
-  now = new Date(),
+  now = tehranCalendarDate(),
 ): AdvancedRange {
   const today = startOfToday(now);
   const j = toJalali(today);
@@ -466,6 +466,7 @@ export interface CashSummary {
   totalCash: bigint;
   unassignedCash: bigint;
   primary: { id: string; name: string; balance: bigint } | null;
+  wallets: { id: string; name: string; type: string; isPrimary: boolean; balance: bigint }[];
 }
 
 /**
@@ -541,7 +542,15 @@ export async function getCashSummary(userId: string): Promise<CashSummary> {
       }
     : null;
 
-  return { totalCash: total, unassignedCash: unassigned, primary };
+  const walletList = wallets.map((wallet) => ({
+    id: wallet.id,
+    name: wallet.name,
+    type: wallet.type as string,
+    isPrimary: wallet.isPrimary,
+    balance: balances.get(wallet.id) ?? 0n,
+  }));
+
+  return { totalCash: total, unassignedCash: unassigned, primary, wallets: walletList };
 }
 
 /** Total cash across all active cash wallets plus unassigned legacy cash. */
@@ -850,7 +859,7 @@ export async function getWalletDetail(
       getCategoryMap(userId),
     ]);
 
-  const now = new Date();
+  const now = tehranCalendarDate();
   const monthSlots = monthSlotsEndingAt(now, 12);
   const monthKeys = new Set(monthSlots.map((slot) => slot.key));
 
@@ -1062,7 +1071,7 @@ function mapDebt(
     cancelledAt: Date | null;
     payments?: { date: Date; reversedAt: Date | null }[];
   },
-  now = new Date(),
+  now = tehranCalendarDate(),
 ): DebtDto {
   const payments = debt.payments ?? [];
   const activePayments = payments.filter((payment) => !payment.reversedAt);
@@ -1095,7 +1104,7 @@ export async function getDebts(
   userId: string,
   filters: { type?: "PAYABLE" | "RECEIVABLE"; status?: string; q?: string } = {},
 ): Promise<DebtOverview> {
-  const now = new Date();
+  const now = tehranCalendarDate();
   const [debts, wallets] = await Promise.all([
     prisma.debt.findMany({
       where: {
@@ -1146,7 +1155,7 @@ export async function getDebts(
 }
 
 export async function getDebtDetail(userId: string, debtId: string): Promise<DebtDetail | null> {
-  const now = new Date();
+  const now = tehranCalendarDate();
   const [debt, wallets] = await Promise.all([
     prisma.debt.findFirst({
       where: { id: debtId, userId },
@@ -1206,7 +1215,7 @@ export async function getDebtDetail(userId: string, debtId: string): Promise<Deb
 /* -------------------------------------------------------------------------- */
 
 export async function getNetWorthOverview(userId: string): Promise<NetWorthOverview> {
-  const now = new Date();
+  const now = tehranCalendarDate();
   const [walletData, debts, investments] = await Promise.all([
     getWalletOverview(userId),
     prisma.debt.findMany({
@@ -1572,7 +1581,7 @@ export async function getAdvancedReports(
   options: { range?: string; from?: string; to?: string },
 ): Promise<AdvancedReportsData> {
   const range = resolveRange(options.range, options.from, options.to);
-  const now = new Date();
+  const now = tehranCalendarDate();
 
   const [rangeTransactions, allCashTransactions, debts, investments, walletData] =
     await Promise.all([

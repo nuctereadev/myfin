@@ -30,6 +30,7 @@ export function BalanceCard({
   currency,
   initialHidden,
   mode,
+  wallets,
 }: {
   label: string;
   balance: number;
@@ -37,7 +38,8 @@ export function BalanceCard({
   sparkline: number[] | null;
   currency: Currency;
   initialHidden: boolean;
-  mode: "PRIMARY" | "TOTAL";
+  mode: string;
+  wallets: { id: string; name: string; isPrimary: boolean }[];
 }) {
   const router = useRouter();
   const [hidden, setHidden] = useState(initialHidden);
@@ -45,7 +47,7 @@ export function BalanceCard({
   const points = sparkline ? sparkPoints(sparkline) : "";
   const isUp = (changePercent ?? 0) >= 0;
 
-  function switchMode(next: "PRIMARY" | "TOTAL") {
+  function switchMode(next: string) {
     if (next === mode || pending) return;
     startTransition(async () => {
       const result = await setDashboardBalanceMode(next);
@@ -68,7 +70,14 @@ export function BalanceCard({
           </button>
         </div>
         <div className="bal">
-          <b>{hidden ? "••••••" : fa(displayAmount(balance, currency))}</b>
+          {hidden ? (
+            <b className="masked" aria-label="موجودی پنهان است">
+              <span>•••</span>
+              <span>•••</span>
+            </b>
+          ) : (
+            <b>{fa(displayAmount(balance, currency))}</b>
+          )}
           <small>{currencyLabel(currency)}</small>
         </div>
         {changePercent === null ? null : (
@@ -79,23 +88,21 @@ export function BalanceCard({
             {" "}نسبت به ماه قبل
           </span>
         )}
-        <div className="hero-mode" role="group" aria-label="مبنای موجودی داشبورد">
-          <button
-            type="button"
-            className={mode === "PRIMARY" ? "on" : ""}
+        <div className="hero-pick">
+          <select
+            value={mode}
             disabled={pending}
-            onClick={() => switchMode("PRIMARY")}
+            aria-label="مبنای موجودی داشبورد"
+            onChange={(event) => switchMode(event.target.value)}
           >
-            کیف پول اصلی
-          </button>
-          <button
-            type="button"
-            className={mode === "TOTAL" ? "on" : ""}
-            disabled={pending}
-            onClick={() => switchMode("TOTAL")}
-          >
-            جمع کل
-          </button>
+            <option value="TOTAL">جمع کل حساب‌ها</option>
+            {wallets.map((wallet) => (
+              <option key={wallet.id} value={wallet.id}>
+                {wallet.name}
+                {wallet.isPrimary ? " (اصلی)" : ""}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
       {points ? (

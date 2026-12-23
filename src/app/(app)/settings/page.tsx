@@ -23,9 +23,22 @@ export default async function SettingsPage() {
   const { entitlements } = await getEntitlements(user.id, user.role);
   const features = await getEnabledFeatureKeys(user.id);
   const tasksEnabled = features.tasks === true;
-  const settings = await prisma.userSettings.findUnique({
-    where: { userId: user.id },
-  });
+  const [settings, walletRows] = await Promise.all([
+    prisma.userSettings.findUnique({ where: { userId: user.id } }),
+    prisma.wallet.findMany({
+      where: { userId: user.id, deletedAt: null, archivedAt: null },
+      select: { id: true, name: true, isPrimary: true },
+      orderBy: [{ isPrimary: "desc" }, { name: "asc" }],
+    }),
+  ]);
+  const walletIds = new Set(walletRows.map((wallet) => wallet.id));
+  const initialBalanceMode =
+    preferences.dashboardBalanceMode === "PRIMARY"
+      ? walletRows.find((wallet) => wallet.isPrimary)?.id ?? walletRows[0]?.id ?? "TOTAL"
+      : preferences.dashboardBalanceMode === "TOTAL" ||
+          walletIds.has(preferences.dashboardBalanceMode)
+        ? preferences.dashboardBalanceMode
+        : "TOTAL";
   const initialThemeName = effectiveTheme(
     entitlements.plan,
     (settings?.themeName as ThemeName | undefined) ?? null,
@@ -141,12 +154,13 @@ export default async function SettingsPage() {
             initial={{
               currency: preferences.currency,
               hideBalance: preferences.hideBalance,
-              dashboardBalanceMode: preferences.dashboardBalanceMode,
+              dashboardBalanceMode: initialBalanceMode,
               reduceMotion: preferences.reduceMotion,
               notifyPayments: preferences.notifyPayments,
               notifyWeekly: preferences.notifyWeekly,
               notifyGoals: preferences.notifyGoals,
             }}
+            wallets={walletRows}
           />
         </section>
       </div>

@@ -1,5 +1,46 @@
 import { toJalali, type JalaliDate } from "./jalali";
 
+export const TEHRAN_TIME_ZONE = "Asia/Tehran";
+
+const tehranFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: TEHRAN_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+export interface TehranParts {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+}
+
+/** Calendar/clock parts of an instant in Tehran time. */
+export function tehranParts(date: Date = new Date()): TehranParts {
+  const parts: Record<string, string> = {};
+  for (const part of tehranFormatter.formatToParts(date)) {
+    if (part.type !== "literal") parts[part.type] = part.value;
+  }
+  return {
+    year: Number(parts.year),
+    month: Number(parts.month),
+    day: Number(parts.day),
+    hour: Number(parts.hour),
+    minute: Number(parts.minute),
+  };
+}
+
+/** 12:00 UTC of the current calendar day in Tehran (the app's date-only convention). */
+export function tehranCalendarDate(date: Date = new Date()): Date {
+  const p = tehranParts(date);
+  return new Date(Date.UTC(p.year, p.month - 1, p.day, 12, 0, 0, 0));
+}
+
 const FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 
 export function toFaDigits(value: string | number): string {
@@ -48,29 +89,30 @@ const WEEKDAYS = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارش
 
 export function formatJalali(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date;
-  const j = toJalali(d);
+  const j = toJalali(tehranCalendarDate(d));
   return `${toFaDigits(j.year)}/${toFaDigits(String(j.month).padStart(2, "0"))}/${toFaDigits(
     String(j.day).padStart(2, "0"),
   )}`;
 }
 
-/** Local wall-clock time as HH:mm with Persian digits (e.g. ۱۴:۳۵). */
+/** Tehran wall-clock time as HH:mm with Persian digits (e.g. ۱۴:۳۵). */
 export function formatClock(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return "—";
-  return `${toFaDigits(String(d.getHours()).padStart(2, "0"))}:${toFaDigits(
-    String(d.getMinutes()).padStart(2, "0"),
+  const p = tehranParts(d);
+  return `${toFaDigits(String(p.hour).padStart(2, "0"))}:${toFaDigits(
+    String(p.minute).padStart(2, "0"),
   )}`;
 }
 
 export function formatJalaliLong(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date;
-  const j = toJalali(d);
+  const j = toJalali(tehranCalendarDate(d));
   return `${toFaDigits(j.day)} ${jalaliMonthName(j.month)} ${toFaDigits(j.year)}`;
 }
 
 export function weekdayName(date: Date): string {
-  return WEEKDAYS[date.getUTCDay()] ?? "";
+  return WEEKDAYS[tehranCalendarDate(date).getUTCDay()] ?? "";
 }
 
 export function monthKey(j: Pick<JalaliDate, "year" | "month">): string {
@@ -98,13 +140,13 @@ export function parseDateInput(value: string): Date | null {
 }
 
 export function todayInput(now = new Date()): string {
-  return toISODateInput(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12)));
+  return toISODateInput(tehranCalendarDate(now));
 }
 
-/** Days from today (UTC day precision). Negative means overdue. */
+/** Days from today in Tehran (day precision). Negative means overdue. */
 export function daysUntil(target: Date, now = new Date()): number {
-  const a = Date.UTC(target.getUTCFullYear(), target.getUTCMonth(), target.getUTCDate());
-  const b = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const a = tehranCalendarDate(target).getTime();
+  const b = tehranCalendarDate(now).getTime();
   return Math.round((a - b) / 86_400_000);
 }
 

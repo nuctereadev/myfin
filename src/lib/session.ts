@@ -20,7 +20,8 @@ export interface CurrentUser {
 export interface UserPreferences {
   currency: Currency;
   hideBalance: boolean;
-  dashboardBalanceMode: "PRIMARY" | "TOTAL";
+  /** "PRIMARY", "TOTAL", or an explicit active wallet id. */
+  dashboardBalanceMode: string;
   reduceMotion: boolean;
   notifyPayments: boolean;
   notifyWeekly: boolean;
@@ -82,8 +83,7 @@ export const getOptionalUser = cache(async (): Promise<UserContext | null> => {
       ? {
           currency: settings.currency,
           hideBalance: settings.hideBalance,
-          dashboardBalanceMode:
-            settings.dashboardBalanceMode === "TOTAL" ? "TOTAL" : "PRIMARY",
+          dashboardBalanceMode: settings.dashboardBalanceMode || "PRIMARY",
           reduceMotion: settings.reduceMotion,
           notifyPayments: settings.notifyPayments,
           notifyWeekly: settings.notifyWeekly,

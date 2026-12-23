@@ -1,4 +1,5 @@
 import { toJalali } from "./jalali";
+import { tehranCalendarDate } from "./format";
 
 /**
  * Pure definitions for the Tasks module ("تسک‌ها و یادآورها").
@@ -77,9 +78,7 @@ const pad2 = (value: number) => String(value).padStart(2, "0");
 
 /** 12:00 UTC of the local calendar day, matching the rest of the app. */
 export function normalizeToday(now = new Date()): Date {
-  return new Date(
-    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0, 0),
-  );
+  return tehranCalendarDate(now);
 }
 
 export function toDate(value: Date | string): Date {

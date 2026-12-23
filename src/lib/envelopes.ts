@@ -8,6 +8,7 @@ import {
 import { getCategoryMap, resolveCategory } from "./categories";
 import { categoryMeta } from "./constants";
 import { getCashBalance } from "./pro-data";
+import { tehranCalendarDate } from "./format";
 
 export interface EnvelopePeriod {
   type: BudgetPeriodType;
@@ -129,7 +130,7 @@ async function spentByBudget(userId: string): Promise<Map<string, number>> {
  * cash. Runs on read so no external scheduler is required.
  */
 async function ensureCurrentPeriods(userId: string): Promise<void> {
-  const now = new Date();
+  const now = tehranCalendarDate();
   const budgets = await prisma.budget.findMany({
     where: { userId, isRecurring: true, archivedAt: null },
     orderBy: { periodStart: "asc" },
@@ -179,7 +180,7 @@ async function ensureCurrentPeriods(userId: string): Promise<void> {
 export async function loadEnvelopeData(userId: string): Promise<EnvelopeData> {
   await ensureCurrentPeriods(userId);
 
-  const now = new Date();
+  const now = tehranCalendarDate();
   const [budgets, totalCash, goals, categoryMap] = await Promise.all([
     prisma.budget.findMany({
       where: {
@@ -275,7 +276,7 @@ export async function activeBudgetForCategory(
   userId: string,
   category: string,
 ): Promise<{ id: string; remaining: number } | null> {
-  const now = new Date();
+  const now = tehranCalendarDate();
   const budget = await prisma.budget.findFirst({
     where: {
       userId,

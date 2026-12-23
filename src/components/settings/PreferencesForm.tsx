@@ -10,7 +10,7 @@ import { FormAlert } from "@/components/forms/formUtils";
 interface Prefs {
   currency: "TOMAN" | "RIAL";
   hideBalance: boolean;
-  dashboardBalanceMode: "PRIMARY" | "TOTAL";
+  dashboardBalanceMode: string;
   reduceMotion: boolean;
   notifyPayments: boolean;
   notifyWeekly: boolean;
@@ -49,7 +49,13 @@ const TOGGLES: {
   },
 ];
 
-export function PreferencesForm({ initial }: { initial: Prefs }) {
+export function PreferencesForm({
+  initial,
+  wallets,
+}: {
+  initial: Prefs;
+  wallets: { id: string; name: string; isPrimary: boolean }[];
+}) {
   const { toast } = useToast();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -100,7 +106,7 @@ export function PreferencesForm({ initial }: { initial: Prefs }) {
       <Field
         label="موجودی نمایش‌داده‌شده در داشبورد"
         htmlFor="dashboard-balance-mode"
-        hint="انتخاب کن کارت اصلی داشبورد موجودی کیف پول اصلی را نشان بدهد یا جمع همه حساب‌های نقدی را."
+        hint="انتخاب کن کارت اصلی داشبورد جمع همه حساب‌های نقدی را نشان بدهد یا موجودی یک کیف پول مشخص را."
       >
         <select
           id="dashboard-balance-mode"
@@ -108,12 +114,17 @@ export function PreferencesForm({ initial }: { initial: Prefs }) {
           onChange={(event) =>
             setValues((current) => ({
               ...current,
-              dashboardBalanceMode: event.target.value as "PRIMARY" | "TOTAL",
+              dashboardBalanceMode: event.target.value,
             }))
           }
         >
-          <option value="PRIMARY">کیف پول اصلی</option>
-          <option value="TOTAL">جمع همه حساب‌های نقدی</option>
+          <option value="TOTAL">جمع همه حساب‌های نقدی (موجودی کل)</option>
+          {wallets.map((wallet) => (
+            <option key={wallet.id} value={wallet.id}>
+              {wallet.name}
+              {wallet.isPrimary ? " (کیف پول اصلی)" : ""}
+            </option>
+          ))}
         </select>
       </Field>
 
