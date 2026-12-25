@@ -55,9 +55,7 @@ final class SecureStorageManager {
             removeItem(context, key);
             return;
         }
-        byte[] iv = new byte[GCM_IV_BYTES];
-        new SecureRandom().nextBytes(iv);
-        String encoded = encryptPayload(getOrCreateKey(), key, value, iv);
+        String encoded = encryptPayload(getOrCreateKey(), key, value);
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         boolean ok = prefs.edit().putString(key, encoded).commit();
         if (!ok) {
@@ -108,16 +106,17 @@ final class SecureStorageManager {
         return toRemove.size();
     }
 
-    static String encryptPayload(SecretKey secretKey, String storageKey, String plaintext, byte[] iv)
+    static String encryptPayload(SecretKey secretKey, String storageKey, String plaintext)
         throws Exception {
         if (!isValidKey(storageKey)) {
             throw new IllegalArgumentException("Invalid secure storage key");
         }
-        if (iv == null || iv.length != GCM_IV_BYTES) {
-            throw new IllegalArgumentException("AES-GCM requires a 12-byte IV");
-        }
         Cipher cipher = Cipher.getInstance(TRANSFORMATION);
-        cipher.init(Cipher.ENCRYPT_MODE, secretKey, new GCMParameterSpec(GCM_TAG_BITS, iv));
+        cipher.init(Cipher.ENCRYPT_MODE, secretKey);
+        byte[] iv = cipher.getIV();
+        if (iv == null || iv.length != GCM_IV_BYTES) {
+            throw new IllegalStateException("Cipher did not generate a 12-byte IV");
+        }
         cipher.updateAAD(storageKey.getBytes(StandardCharsets.UTF_8));
         byte[] ciphertext = cipher.doFinal(plaintext.getBytes(StandardCharsets.UTF_8));
         return (
