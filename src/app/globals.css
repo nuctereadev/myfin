@@ -3594,9 +3594,6 @@
         calc(14px + max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px)))
         calc(118px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)))
         calc(14px + max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px)));
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
     }
 
     .top {
