@@ -17,7 +17,16 @@ async function main() {
   const databaseUrl = requireEnv("DATABASE_URL");
   const adminSecret = requireEnv("ADMIN_SECRET");
   const adminAccessToken = requireEnv("ADMIN_ACCESS_TOKEN");
-  const privateKeyPem = requireEnv("ED25519_PRIVATE_KEY_PEM").replace(/\\n/g, "\n");
+  const rawPem = requireEnv("ED25519_PRIVATE_KEY_PEM");
+  let privateKeyPem = "";
+  for (let i = 0; i < rawPem.length; i++) {
+    if (rawPem.charCodeAt(i) === 92 && rawPem.charCodeAt(i + 1) === 110) {
+      privateKeyPem += "\n";
+      i++;
+    } else {
+      privateKeyPem += rawPem[i];
+    }
+  }
   const publicKeyHex = process.env.ED25519_PUBLIC_KEY_HEX?.trim() || undefined;
 
   const signer = new Ed25519Signer(privateKeyPem, publicKeyHex);

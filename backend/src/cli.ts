@@ -23,7 +23,20 @@ if (command === "generate-keys") {
 }
 
 if (command === "issue-license") {
-  const privatePem = process.env.ED25519_PRIVATE_KEY_PEM?.replace(/\\n/g, "\n");
+  const rawCliPem = process.env.ED25519_PRIVATE_KEY_PEM;
+  let privatePem: string | undefined;
+  if (rawCliPem) {
+    let acc = "";
+    for (let i = 0; i < rawCliPem.length; i++) {
+      if (rawCliPem.charCodeAt(i) === 92 && rawCliPem.charCodeAt(i + 1) === 110) {
+        acc += "\n";
+        i++;
+      } else {
+        acc += rawCliPem[i];
+      }
+    }
+    privatePem = acc;
+  }
   if (!privatePem) {
     console.error("Set ED25519_PRIVATE_KEY_PEM to sign a license token.");
     process.exit(1);
