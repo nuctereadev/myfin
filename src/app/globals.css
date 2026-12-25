@@ -129,7 +129,7 @@
     position: sticky;
     top: 0;
     height: 100vh;
-    padding: 22px 16px;
+    padding: calc(22px + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px))) 16px 22px;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -294,7 +294,10 @@
   }
 
   .main {
-    padding: 22px 32px 40px;
+    padding: calc(22px + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)))
+      calc(32px + max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px)))
+      calc(40px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)))
+      calc(32px + max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px)));
     min-width: 0;
   }
 
@@ -2649,13 +2652,16 @@
   }
 
   /* ---- modal + toast ---- */
-  .modal {
+    .modal {
     position: fixed;
     inset: 0;
     z-index: 100;
     display: grid;
     place-items: center;
-    padding: 16px;
+    padding: max(16px, env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px))
+      max(16px, env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px))
+      max(16px, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))
+      max(16px, env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
     background: rgba(10, 16, 40, 0.5);
     backdrop-filter: blur(4px);
     opacity: 0;
@@ -3556,7 +3562,8 @@
       left: auto;
       width: 270px;
       height: 100%;
-      padding-bottom: 28px;
+      padding-top: calc(22px + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)));
+      padding-bottom: calc(28px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
       transform: translateX(100%);
       transition: transform 0.35s var(--ease);
       border-radius: 0;
@@ -3583,7 +3590,10 @@
     }
 
     .main {
-      padding: 14px 14px calc(118px + env(safe-area-inset-bottom));
+      padding: calc(14px + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)))
+        calc(14px + max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px)))
+        calc(118px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)))
+        calc(14px + max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px)));
     }
 
     .top {
@@ -3746,7 +3756,7 @@
       bottom: 0;
       z-index: 40;
       width: min(440px, calc(100% - 24px));
-      margin: 0 auto calc(10px + env(safe-area-inset-bottom));
+      margin: 0 auto calc(10px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
       padding: 7px 8px;
       border: 1px solid var(--b);
       border-radius: 24px;
@@ -4067,7 +4077,8 @@
     }
 
     .main {
-      padding-inline: 10px;
+      padding-left: calc(10px + max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px)));
+      padding-right: calc(10px + max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px)));
     }
   }
 
@@ -5138,17 +5149,10 @@ body.reduce-motion *::after {
   }
 }
 
-/* Installed app: keep content clear of the notch/status bar and never offer
-   installation again. */
+/* Installed app: never offer installation again when already standalone. */
 @media (display-mode: standalone) {
   .install-prompt {
     display: none;
-  }
-}
-
-@media (display-mode: standalone) and (max-width: 900px) {
-  .main {
-    padding-top: calc(16px + env(safe-area-inset-top));
   }
 }
 
@@ -6632,7 +6636,10 @@ body.reduce-motion *::after {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: max(16px, env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
   background: rgba(8, 12, 30, 0.5);
   backdrop-filter: blur(4px);
   animation: tk-fade 0.2s var(--ease);
@@ -7582,7 +7589,10 @@ body.reduce-motion *::after {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: max(16px, env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
   background: rgba(8, 12, 30, 0.58);
   backdrop-filter: blur(4px);
   animation: tk-fade 0.2s var(--ease);

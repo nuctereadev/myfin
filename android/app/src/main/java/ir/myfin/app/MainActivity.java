@@ -11,9 +11,9 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdge.enable(this);
         registerPlugin(MyFinDbPlugin.class);
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {

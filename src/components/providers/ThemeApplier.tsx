@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
 import type { ThemeMode, ThemeName } from "@/lib/themes";
 
 /**
@@ -18,6 +19,12 @@ export function ThemeApplier({
     const root = document.documentElement;
     root.dataset.theme = theme;
     root.dataset.mode = mode;
+
+    if (Capacitor.isNativePlatform()) {
+      void SystemBars.setStyle({
+        style: mode === "dark" ? SystemBarsStyle.Dark : SystemBarsStyle.Light,
+      }).catch(() => undefined);
+    }
   }, [theme, mode]);
 
   useEffect(() => {

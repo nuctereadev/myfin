@@ -3,4 +3,5 @@
     <color name="colorPrimary">#101A36</color>
     <color name="colorPrimaryDark">#101A36</color>
     <color name="colorAccent">#2563EB</color>
+    <color name="windowBgLight">#F4F6FF</color>
 </resources>
