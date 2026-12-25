@@ -1,4 +1,4 @@
-import { buildControlPlaneRuntime } from "../src/index.ts";
+import { buildControlPlaneRuntime } from "./index.ts";
 
 let runtimePromise: ReturnType<typeof buildControlPlaneRuntime> | null = null;
 

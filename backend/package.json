@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/index.ts",
     "cli": "node src/cli.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "npx --yes esbuild src/vercel-entry.ts --bundle --platform=node --format=esm --target=node22 --external:pg --external:zod --outfile=api/index.js"
   },
   "dependencies": {
     "pg": "^8.16.3",
