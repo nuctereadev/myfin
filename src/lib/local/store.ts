@@ -1,5 +1,6 @@
 import type { Entitlements } from "@/lib/plan-defs";
 import { createLocalBackup, restoreLocalBackup } from "./backup";
+import { isWebBackupFormat, normalizeWebBackupToLocal } from "./web-import";
 import { createLocalBudgetsStore } from "./budgets";
 import { createLocalDashboardReportsStore } from "./dashboard-reports";
 import { createLocalDebtsStore } from "./debts";
@@ -139,7 +140,10 @@ export function createLocalStore(options: CreateLocalStoreOptions) {
       return createLocalBackup(options.driver, now());
     },
     async importJsonBackup(backup: unknown) {
-      const res = await restoreLocalBackup(options.driver, backup);
+      const normalized = isWebBackupFormat(backup)
+        ? normalizeWebBackupToLocal(backup, await options.driver.getSchemaVersion())
+        : backup;
+      const res = await restoreLocalBackup(options.driver, normalized);
       onChange("restore");
       return res;
     },
