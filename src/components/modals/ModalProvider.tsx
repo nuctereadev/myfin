@@ -22,7 +22,7 @@ import { DeleteForm } from "@/components/forms/DeleteForm";
 import { PayPaymentForm } from "@/components/forms/PayPaymentForm";
 import { TransferForm } from "@/components/forms/TransferForm";
 import { CategoryForm } from "@/components/forms/CategoryForm";
-import type { CategoryOption } from "@/lib/local/categories";
+import type { CategoryOption } from "@/lib/types";
 import { ModalContext, type ModalContextValue, type WalletOption } from "./ModalContext";
 
 export { useModal } from "./ModalContext";
@@ -148,7 +148,7 @@ export function ModalProvider({
               advancedTransactions={advancedTransactions}
               multipleWallets={multipleWallets}
               thirdPartyPurchases={thirdPartyPurchases}
-              onDone={finishLocal}
+              onDone={finish}
             />
           ) : null}
           {state?.kind === "transactionDetail" ? (

@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && node scripts/migrate-deploy.mjs && next build",
+    "build:mobile": "next build mobile",
     "start": "next start",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",

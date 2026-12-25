@@ -71,8 +71,11 @@ function forbiddenSpecifier(specifier: string): boolean {
 }
 
 const ENTRIES = [
-  "src/app/(local)/layout.tsx",
-  "src/app/(local)/transactions/page.tsx",
+  "mobile/src/app/layout.tsx",
+  "mobile/src/app/(local)/layout.tsx",
+  "mobile/src/app/(local)/transactions/page.tsx",
+  "src/lib/adapter/local-adapter.tsx",
+  "src/lib/adapter/context.tsx",
   "src/components/shell/LocalAppShell.tsx",
   "src/components/modals/TransactionModalProvider.tsx",
   "src/components/modals/ModalContext.tsx",
@@ -135,11 +138,12 @@ describe("local reference architecture", () => {
     }
   });
 
-  it("uses the local layout for transactions and keeps the old server page removed", () => {
-    expect(existsSync(path.join(root, "src/app/(app)/transactions/page.tsx"))).toBe(false);
-    expect(existsSync(path.join(root, "src/app/(local)/layout.tsx"))).toBe(true);
-    expect(existsSync(path.join(root, "src/app/(local)/transactions/page.tsx"))).toBe(true);
-    const page = read("src/app/(local)/transactions/page.tsx");
+  it("keeps the Web transactions route intact and uses the mobile local layout for offline export", () => {
+    expect(existsSync(path.join(root, "src/app/(app)/transactions/page.tsx"))).toBe(true);
+    expect(existsSync(path.join(root, "src/app/(local)"))).toBe(false);
+    expect(existsSync(path.join(root, "mobile/src/app/(local)/layout.tsx"))).toBe(true);
+    expect(existsSync(path.join(root, "mobile/src/app/(local)/transactions/page.tsx"))).toBe(true);
+    const page = read("mobile/src/app/(local)/transactions/page.tsx");
     expect(page).not.toContain("@/lib/data");
     expect(page).not.toContain("@/lib/session");
     expect(page).not.toContain("requireUser");

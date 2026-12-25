@@ -2,7 +2,7 @@
 
 import { Pencil, Trash2 } from "lucide-react";
 import { useModal } from "@/components/modals/ModalContext";
-import { deleteTransaction } from "@/lib/local/transaction-client";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { categoryMeta, categoryTypeLabel } from "@/lib/constants";
 import { currencyLabel, formatMoney } from "@/lib/currency";
 import { formatClock, formatJalali, toISODateInput } from "@/lib/format";
@@ -11,6 +11,7 @@ import type { TransactionDetailData } from "@/components/modals/types";
 
 export function TransactionDetail({ data }: { data: TransactionDetailData }) {
   const { open, currency } = useModal();
+  const adapter = useDataAdapter();
   const meta = categoryMeta(data.category);
   const income = data.type === "INCOME";
 
@@ -104,8 +105,8 @@ export function TransactionDetail({ data }: { data: TransactionDetailData }) {
               data: {
                 title: "حذف تراکنش",
                 message: `تراکنش «${data.title}» حذف شود؟ این عمل قابل بازگشت نیست.`,
-                run: () => deleteTransaction(data.id),
-                local: true,
+                run: () => adapter.transactions.remove(data.id),
+                local: adapter.mode === "local",
               },
             })
           }

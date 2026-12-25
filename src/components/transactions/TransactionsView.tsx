@@ -6,14 +6,11 @@ import { useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import { isCategoryKey } from "@/lib/constants";
 import { fa } from "@/lib/format";
-import {
-  getTransactions,
-  subscribeTransactions,
-} from "@/lib/local/transaction-client";
+import { useDataAdapter } from "@/lib/adapter/context";
 import type {
   RangeKey,
   TransactionListResult,
-} from "@/lib/local/transactions";
+} from "@/lib/types";
 import { useModal } from "@/components/modals/ModalContext";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -38,8 +35,13 @@ function pageHref(params: {
   return suffix ? `/transactions?${suffix}` : "/transactions";
 }
 
-export function TransactionsView() {
+export function TransactionsView({
+  initialResult,
+}: {
+  initialResult?: TransactionListResult;
+} = {}) {
   const { currency } = useModal();
+  const adapter = useDataAdapter();
   const searchParams = useSearchParams();
 
   const q = (searchParams.get("q") ?? "").slice(0, 80).trim();
@@ -51,28 +53,37 @@ export function TransactionsView() {
     : "all";
   const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
 
-  const [result, setResult] = useState<TransactionListResult | null>(null);
+  const [localResult, setLocalResult] = useState<TransactionListResult | null>(
+    initialResult ?? null,
+  );
   const [error, setError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
 
-  useEffect(() => subscribeTransactions(() => setRevision((value) => value + 1)), []);
+  useEffect(() => {
+    if (adapter.mode !== "local") return;
+    return adapter.transactions.subscribe(() => setRevision((value) => value + 1));
+  }, [adapter]);
 
   useEffect(() => {
+    if (adapter.mode !== "local") return;
     let active = true;
     setError(null);
-    getTransactions({ q, category, range, page })
+    adapter.transactions
+      .list({ q, category, range, page })
       .then((next) => {
-        if (active) setResult(next);
+        if (active) setLocalResult(next);
       })
       .catch((cause) => {
         if (!active) return;
-        setResult({ rows: [], total: 0, page: 1, pageCount: 1 });
+        setLocalResult({ rows: [], total: 0, page: 1, pageCount: 1 });
         setError(cause instanceof Error ? cause.message : "بارگذاری تراکنش‌ها ممکن نشد");
       });
     return () => {
       active = false;
     };
-  }, [q, category, range, page, revision]);
+  }, [adapter, q, category, range, page, revision]);
+
+  const result = adapter.mode === "web" ? (initialResult ?? localResult) : localResult;
 
   const total = result?.total ?? 0;
   const hasFilters = Boolean(q || category || range !== "all");

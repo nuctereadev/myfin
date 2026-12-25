@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { createTransaction, updateTransaction } from "@/lib/local/transaction-client";
+import { useDataAdapter } from "@/lib/adapter/context";
 import {
   CATEGORIES,
   EXPENSE_CATEGORIES,
@@ -43,6 +43,7 @@ export function TransactionForm({
 }) {
   const { toast } = useToast();
   const { categories: categoryOptions } = useModal();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -152,8 +153,8 @@ export function TransactionForm({
         },
       };
       const result = initial
-        ? await updateTransaction(initial.id, payload, callOptions)
-        : await createTransaction(payload, callOptions);
+        ? await adapter.transactions.update(initial.id, payload, callOptions)
+        : await adapter.transactions.create(payload, callOptions);
 
       if (result.ok) {
         toast(initial ? "تراکنش ویرایش شد" : "تراکنش ثبت شد");

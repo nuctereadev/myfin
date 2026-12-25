@@ -6,7 +6,7 @@ import { currencyLabel, formatMoney, type Currency } from "@/lib/currency";
 import { formatJalali } from "@/lib/format";
 import { NamedIcon } from "@/components/ui/Icon";
 import { TransactionRowActions } from "./TransactionRowActions";
-import type { TransactionDto } from "@/lib/local/transactions";
+import type { TransactionDto } from "@/lib/types";
 
 export function TransactionTable({
   transactions,

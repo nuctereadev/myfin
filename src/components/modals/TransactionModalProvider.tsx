@@ -10,7 +10,7 @@ import {
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import type { Currency } from "@/lib/currency";
-import type { CategoryOption } from "@/lib/local/categories";
+import type { CategoryOption } from "@/lib/types";
 import { MODAL_TITLES, type ModalState } from "./types";
 import { ModalContext, type ModalContextValue, type WalletOption } from "./ModalContext";
 import { TransactionForm } from "@/components/forms/TransactionForm";

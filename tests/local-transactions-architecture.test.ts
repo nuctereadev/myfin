@@ -38,8 +38,10 @@ const CLIENT_FILES = [
   "src/components/transactions/TransactionRowActions.tsx",
   "src/components/transactions/TransactionTable.tsx",
   "src/components/forms/TransactionForm.tsx",
-  "src/app/(local)/layout.tsx",
-  "src/app/(local)/transactions/page.tsx",
+  "mobile/src/app/(local)/layout.tsx",
+  "mobile/src/app/(local)/transactions/page.tsx",
+  "src/lib/adapter/context.tsx",
+  "src/lib/adapter/local-adapter.tsx",
   "src/components/modals/ModalContext.tsx",
   "src/components/modals/TransactionModalProvider.tsx",
   "src/components/providers/BalancePrivacyProvider.tsx",
@@ -131,16 +133,22 @@ describe("local transactions architecture", () => {
     }
   });
 
-  it("removes the old Prisma transaction actions, list query and page session", () => {
+  it("keeps the Web server actions and Prisma transactions intact while keeping local mobile routes isolated", () => {
     const actions = read("src/lib/actions.ts");
-    expect(actions).not.toMatch(/export async function createTransaction\b/);
-    expect(actions).not.toMatch(/export async function updateTransaction\b/);
-    expect(actions).not.toMatch(/export async function deleteTransaction\b/);
+    expect(actions).toMatch(/export async function createTransaction\b/);
+    expect(actions).toMatch(/export async function updateTransaction\b/);
+    expect(actions).toMatch(/export async function deleteTransaction\b/);
     const data = read("src/lib/data.ts");
-    expect(data).not.toMatch(/export async function getTransactions\b/);
-    const page = read("src/app/(local)/transactions/page.tsx");
-    expect(page).not.toContain("requireUser");
-    expect(page).not.toContain("@/lib/data");
-    expect(page).not.toContain("@/lib/session");
+    expect(data).toMatch(/export async function getTransactions\b/);
+    const webPage = read("src/app/(app)/transactions/page.tsx");
+    expect(webPage).toContain("requireUser");
+    expect(webPage).not.toContain("@/lib/local");
+    const webAdapter = read("src/lib/adapter/web-adapter.tsx");
+    expect(webAdapter).not.toContain("@/lib/local");
+    expect(webAdapter).not.toContain("@capacitor");
+    const mobilePage = read("mobile/src/app/(local)/transactions/page.tsx");
+    expect(mobilePage).not.toContain("requireUser");
+    expect(mobilePage).not.toContain("@/lib/data");
+    expect(mobilePage).not.toContain("@/lib/session");
   });
 });

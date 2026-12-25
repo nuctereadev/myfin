@@ -5,6 +5,7 @@ import { getEntitlements } from "@/lib/plans";
 import { getWalletOptions, getWalletOverview } from "@/lib/pro-data";
 import { getEnabledFeatureKeys, type FeatureKey } from "@/lib/features";
 import { ModalProvider } from "@/components/modals/ModalProvider";
+import { WebAdapterProvider } from "@/lib/adapter/web-adapter";
 import { AppShell } from "@/components/shell/AppShell";
 import { ServerBalancePrivacyProvider } from "@/components/providers/ServerBalancePrivacyProvider";
 
@@ -67,6 +68,7 @@ export default async function AppLayout({
       : overview.totalCash;
 
   return (
+    <WebAdapterProvider>
     <ModalProvider
       currency={preferences.currency}
       categories={categories}
@@ -102,5 +104,6 @@ export default async function AppLayout({
       </AppShell>
       </ServerBalancePrivacyProvider>
     </ModalProvider>
+    </WebAdapterProvider>
   );
 }

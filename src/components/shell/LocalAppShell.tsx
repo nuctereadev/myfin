@@ -9,6 +9,7 @@ import {
 } from "@/lib/local/reference-client";
 import type { LocalReferenceStore } from "@/lib/local/reference-store";
 import { TransactionModalProvider } from "@/components/modals/TransactionModalProvider";
+import { LocalAdapterProvider } from "@/lib/adapter/local-adapter";
 import { BalancePrivacyProvider } from "@/components/providers/BalancePrivacyProvider";
 import { AppShell } from "@/components/shell/AppShell";
 
@@ -66,6 +67,7 @@ export function LocalAppShell({ children }: { children: ReactNode }) {
   );
 
   return (
+    <LocalAdapterProvider>
     <TransactionModalProvider
       currency={snapshot.settings.currency}
       categories={snapshot.categories}
@@ -95,5 +97,6 @@ export function LocalAppShell({ children }: { children: ReactNode }) {
         </AppShell>
       </BalancePrivacyProvider>
     </TransactionModalProvider>
+    </LocalAdapterProvider>
   );
 }

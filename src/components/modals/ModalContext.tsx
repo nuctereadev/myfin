@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from "react";
 import type { Currency } from "@/lib/currency";
-import type { CategoryOption } from "@/lib/local/categories";
+import type { CategoryOption } from "@/lib/types";
 import type { ModalState } from "./types";
 
 export interface WalletOption {
