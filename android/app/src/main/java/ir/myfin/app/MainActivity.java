@@ -1,5 +1,7 @@
 package ir.myfin.app;
 
+import ir.myfin.app.BuildConfig;
+
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.WebView;
@@ -13,6 +15,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
         registerPlugin(MyFinDbPlugin.class);
+        android.webkit.WebView.setWebContentsDebuggingEnabled(true);
         super.onCreate(savedInstanceState);
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 

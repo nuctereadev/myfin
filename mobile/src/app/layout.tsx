@@ -3,6 +3,7 @@ import { Vazirmatn } from "next/font/google";
 import { ToastProvider } from "@/components/providers/ToastProvider";
 import { ThemeApplier } from "@/components/providers/ThemeApplier";
 import { CoachProvider } from "@/components/coach/CoachProvider";
+import ErrorReporter from "@/components/ErrorReporter";
 import "@/app/globals.css";
 
 const vazirmatn = Vazirmatn({
@@ -44,6 +45,7 @@ export default function MobileRootLayout({
       <body>
         <ToastProvider>
           <ThemeApplier theme="ocean" mode="light" />
+          <ErrorReporter />
           <CoachProvider>{children}</CoachProvider>
         </ToastProvider>
       </body>
