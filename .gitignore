@@ -14,3 +14,9 @@ pnpm-debug.log*
 
 .vercel
 .env*
+
+# Release signing material (never commit)
+*.jks
+*.keystore
+*.p12
+*.pfx
