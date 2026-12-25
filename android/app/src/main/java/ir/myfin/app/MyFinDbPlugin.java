@@ -1,7 +1,9 @@
 package ir.myfin.app;
 
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteException;
+import android.provider.Settings;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -14,6 +16,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.UUID;
 import net.zetetic.database.DatabaseErrorHandler;
 import net.zetetic.database.sqlcipher.SQLiteDatabase;
 import net.zetetic.database.sqlcipher.SQLiteStatement;
@@ -331,6 +336,90 @@ public class MyFinDbPlugin extends Plugin {
             }
             result.put("schemaVersion", version);
             call.resolve(result);
+        }
+    }
+
+    @PluginMethod
+    public void getDeviceId(PluginCall call) {
+        try {
+            String androidId = Settings.Secure.getString(
+                getContext().getContentResolver(),
+                Settings.Secure.ANDROID_ID
+            );
+            String packageName = getContext().getPackageName();
+            if (androidId != null && !androidId.trim().isEmpty()) {
+                JSObject result = new JSObject();
+                result.put("deviceId", formatDeviceId(packageName + ":" + androidId.trim()));
+                call.resolve(result);
+                return;
+            }
+
+            SharedPreferences prefs = getContext().getSharedPreferences("myfin_device_id", 0);
+            String stored = prefs.getString("device_id", null);
+            if (stored == null || stored.isEmpty()) {
+                stored = formatDeviceId(packageName + ":" + UUID.randomUUID());
+                prefs.edit().putString("device_id", stored).apply();
+            }
+            JSObject result = new JSObject();
+            result.put("deviceId", stored);
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject("Could not resolve device ID: " + safeMessage(error), "device_id_failed");
+        }
+    }
+
+    static String formatDeviceId(String rawSeed) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(rawSeed.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder("MYFIN-ANDROID-");
+            for (int i = 0; i < 16; i++) {
+                hex.append(String.format("%02X", hash[i]));
+            }
+            return hex.toString();
+        } catch (Exception ignored) {
+            return "MYFIN-ANDROID-FALLBACK";
+        }
+    }
+
+    @Override
+    protected void handleOnPause() {
+        synchronized (lock) {
+            if (isOpen()) {
+                Cursor cursor = null;
+                try {
+                    // Flush SQLite WAL pages safely before OS background suspension.
+                    cursor = database.rawQuery("PRAGMA wal_checkpoint(PASSIVE)", null);
+                    if (cursor.moveToFirst()) {
+                        cursor.getInt(0);
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    if (cursor != null) {
+                        cursor.close();
+                    }
+                }
+            }
+        }
+        super.handleOnPause();
+    }
+
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        synchronized (lock) {
+            if (isOpen()) {
+                Cursor cursor = null;
+                try {
+                    cursor = database.rawQuery("SELECT 1", null);
+                    cursor.moveToFirst();
+                } catch (Exception ignored) {
+                } finally {
+                    if (cursor != null) {
+                        cursor.close();
+                    }
+                }
+            }
         }
     }
 
