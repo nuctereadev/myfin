@@ -136,7 +136,7 @@ table{width:100%;border-collapse:collapse}th{text-align:start;color:var(--m);fon
   .side{position:fixed;top:0;bottom:0;inset-inline-start:0;right:0;left:auto;width:270px;height:100%;transform:translateX(100%);transition:transform .35s var(--ease);border-radius:0}
   .side.open{transform:none}.scrim{display:block;position:fixed;inset:0;background:rgba(10,16,40,.5);opacity:0;visibility:hidden;transition:.3s;z-index:45}.scrim.open{opacity:1;visibility:visible}
   .main{padding:14px 14px 110px}
-  .top{gap:10px}.mob{display:grid}.mlogo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;margin-inline-end:auto;direction:ltr}.mlogo svg{width:28px;height:28px}
+  .top{gap:10px;padding-top:env(safe-area-inset-top,0px)}.mob{display:grid}.mlogo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;margin-inline-end:auto;direction:ltr}.mlogo svg{width:28px;height:28px}
   .top .user{display:none}.top{flex-direction:row}
   .top .mob{order:0}.top .mlogo{order:1}.top>.dwrap:last-child{order:2}.top>.dwrap:last-child .dd{inset-inline-start:auto;inset-inline-end:0}
   h1{font-size:22px}.welcome{margin-bottom:10px}.welcome p{font-size:12.5px}
