@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { pathToFileURL } from "node:url";
 import { Pool } from "pg";
 import { Ed25519Signer } from "./crypto.ts";
 import { PostgresControlPlaneRepo } from "./repo.ts";
@@ -12,8 +13,18 @@ function requireEnv(name: string): string {
   return val;
 }
 
-async function main() {
-  const port = Number(process.env.PORT ?? "4100");
+export interface ControlPlaneRuntime {
+  handler: (
+    req: import("node:http").IncomingMessage,
+    res: import("node:http").ServerResponse,
+  ) => Promise<void>;
+  publicKeyHex: string;
+}
+
+let cached: ControlPlaneRuntime | null = null;
+
+export async function buildControlPlaneRuntime(): Promise<ControlPlaneRuntime> {
+  if (cached) return cached;
   const databaseUrl = requireEnv("DATABASE_URL");
   const adminSecret = requireEnv("ADMIN_SECRET");
   const adminAccessToken = requireEnv("ADMIN_ACCESS_TOKEN");
@@ -41,24 +52,42 @@ async function main() {
     adminAccessToken,
   });
 
-  const server = createServer((req, res) => {
-    handler(req, res).catch((err) => {
+  const wrapped = (
+    req: import("node:http").IncomingMessage,
+    res: import("node:http").ServerResponse,
+  ) => {
+    return handler(req, res).catch((err) => {
       console.error("[myfin-control-plane] unhandled error:", err);
       if (!res.headersSent) {
         res.writeHead(500, { "content-type": "application/json" });
         res.end(JSON.stringify({ error: "Internal Server Error" }));
       }
     });
-  });
+  };
 
+  cached = { handler: wrapped, publicKeyHex: signer.publicKeyHex };
+  return cached;
+}
+
+export async function main(): Promise<void> {
+  const port = Number(process.env.PORT ?? "4100");
+  const runtime = await buildControlPlaneRuntime();
+  const server = createServer((req, res) => {
+    void runtime.handler(req, res);
+  });
   server.listen(port, () => {
     console.log(
-      `[myfin-control-plane] listening on :${port} (Ed25519 pubkey ${signer.publicKeyHex})`,
+      `[myfin-control-plane] listening on :${port} (Ed25519 pubkey ${runtime.publicKeyHex})`,
     );
   });
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+const isMainModule =
+  !!process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMainModule) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
