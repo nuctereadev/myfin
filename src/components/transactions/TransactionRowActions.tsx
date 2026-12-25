@@ -2,9 +2,9 @@
 
 import { Pencil, Trash2 } from "lucide-react";
 import { useModal } from "@/components/modals/ModalProvider";
-import { deleteTransaction } from "@/lib/actions";
+import { deleteTransaction } from "@/lib/local/transaction-client";
 import { toISODateInput } from "@/lib/format";
-import type { TransactionDto } from "@/lib/data";
+import type { TransactionDto } from "@/lib/local/transactions";
 
 export function TransactionRowActions({ transaction }: { transaction: TransactionDto }) {
   const { open } = useModal();
@@ -45,6 +45,7 @@ export function TransactionRowActions({ transaction }: { transaction: Transactio
               title: "حذف تراکنش",
               message: `تراکنش «${transaction.title}» حذف شود؟ این عمل قابل بازگشت نیست.`,
               run: () => deleteTransaction(transaction.id),
+              local: true,
             },
           })
         }

@@ -98,6 +98,8 @@ export interface DeleteFormData {
   title: string;
   message: string;
   run: () => Promise<ActionResult>;
+  /** Local writes refresh from SQLite; no server refresh is needed. */
+  local?: boolean;
 }
 
 export interface TransferFormData {

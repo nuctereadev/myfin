@@ -18,15 +18,10 @@ import { paymentStatus, type PaymentStatus } from "./payment-status";
 
 export { paymentStatus };
 export type { PaymentStatus };
-import { toJalali, startOfJalaliMonth, endOfJalaliMonth } from "./jalali";
-import { categoryMeta, PAGE_SIZE, type InvestmentKind, investmentMeta } from "./constants";
+import { type InvestmentKind, investmentMeta } from "./constants";
 import { getWalletSnapshot, loadEnvelopeData, type EnvelopeRow } from "./envelopes";
 import { getCashSummary } from "./pro-data";
-import {
-  getCategoryMap,
-  resolveCategory,
-  type CategoryOption,
-} from "./categories";
+import type { CategoryOption } from "./categories";
 
 const DAY = 86_400_000;
 
@@ -323,110 +318,11 @@ export async function getDashboardData(
 /* Transactions                                                                */
 /* -------------------------------------------------------------------------- */
 
-export type RangeKey = "month" | "3m" | "year" | "all";
-
-export interface TransactionFilters {
-  q?: string;
-  category?: string;
-  range?: RangeKey;
-  page?: number;
-}
-
-export interface TransactionListResult {
-  rows: TransactionDto[];
-  total: number;
-  page: number;
-  pageCount: number;
-}
-
-function rangeBounds(range: RangeKey, now = tehranCalendarDate()): { gte?: Date; lt?: Date } {
-  const current = currentMonthSlot(now);
-  if (range === "month") {
-    return { gte: current.startsAt, lt: current.endsAt };
-  }
-  if (range === "3m") {
-    const shifted = lastJalaliMonths(3, now)[0];
-    return { gte: shifted?.startsAt ?? current.startsAt, lt: current.endsAt };
-  }
-  if (range === "year") {
-    const j = toJalali(now);
-    return {
-      gte: startOfJalaliMonth(j.year, 1),
-      lt: endOfJalaliMonth(j.year, 12),
-    };
-  }
-  return {};
-}
-
-export async function getTransactions(
-  userId: string,
-  filters: TransactionFilters = {},
-): Promise<TransactionListResult> {
-  const now = tehranCalendarDate();
-  const page = Math.max(1, Math.floor(filters.page ?? 1));
-  const bounds = rangeBounds(filters.range ?? "all", now);
-  const where = {
-    userId,
-    deletedAt: null,
-    ...(filters.category ? { category: filters.category } : {}),
-    ...(bounds.gte || bounds.lt
-      ? {
-          date: {
-            ...(bounds.gte ? { gte: bounds.gte } : {}),
-            ...(bounds.lt ? { lt: bounds.lt } : {}),
-          },
-        }
-      : {}),
-    ...(filters.q
-      ? {
-          OR: [
-            { title: { contains: filters.q, mode: "insensitive" as const } },
-            { note: { contains: filters.q, mode: "insensitive" as const } },
-          ],
-        }
-      : {}),
-  };
-
-  const [rows, total, categoryMap] = await Promise.all([
-    prisma.transaction.findMany({
-      where,
-      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      include: { wallet: { select: { name: true } } },
-    }),
-    prisma.transaction.count({ where }),
-    getCategoryMap(userId),
-  ]);
-
-  return {
-    rows: rows.map((tx) => {
-      const meta = resolveCategory(categoryMap, tx.category);
-      return {
-        id: tx.id,
-        title: tx.title,
-        amount: Number(tx.amount),
-        type: tx.type,
-        category: tx.category,
-        categoryLabel: meta.label,
-        categoryColor: meta.color,
-        categoryIcon: meta.icon,
-        budgetId: tx.budgetId,
-        date: tx.date.toISOString(),
-        createdAt: tx.createdAt.toISOString(),
-        note: tx.note,
-        kind: tx.kind,
-        paymentSource: tx.paymentSource,
-        walletName: tx.wallet?.name ?? null,
-        affectsCash: tx.affectsCash,
-        affectsReports: tx.affectsReports,
-      };
-    }),
-    total,
-    page,
-    pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),
-  };
-}
+export type {
+  RangeKey,
+  TransactionFilters,
+  TransactionListResult,
+} from "@/lib/local/transactions";
 
 /* -------------------------------------------------------------------------- */
 /* Payments                                                                    */

@@ -5,3 +5,5 @@ export * from "./schema";
 export * from "./migrations";
 export * from "./backup";
 export * from "./database";
+export * from "./categories";
+export * from "./transactions";

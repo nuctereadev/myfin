@@ -93,6 +93,10 @@ export function ModalProvider({
     setState(null);
     router.refresh();
   }, [router]);
+  // Transaction writes live in local SQLite and refresh through subscriptions.
+  const finishLocal = useCallback(() => {
+    setState(null);
+  }, []);
 
   useEffect(() => {
     setState(null);
@@ -161,7 +165,7 @@ export function ModalProvider({
               advancedTransactions={advancedTransactions}
               multipleWallets={multipleWallets}
               thirdPartyPurchases={thirdPartyPurchases}
-              onDone={finish}
+              onDone={finishLocal}
             />
           ) : null}
           {state?.kind === "transactionDetail" ? (
@@ -200,7 +204,7 @@ export function ModalProvider({
             <DeleteForm
               message={state.data.message}
               run={state.data.run}
-              onDone={finish}
+              onDone={state.data.local ? finishLocal : finish}
             />
           ) : null}
         </div>

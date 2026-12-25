@@ -2,7 +2,7 @@
 
 import { Pencil, Trash2 } from "lucide-react";
 import { useModal } from "@/components/modals/ModalProvider";
-import { deleteTransaction } from "@/lib/actions";
+import { deleteTransaction } from "@/lib/local/transaction-client";
 import { categoryMeta, categoryTypeLabel } from "@/lib/constants";
 import { currencyLabel, formatMoney } from "@/lib/currency";
 import { formatClock, formatJalali, toISODateInput } from "@/lib/format";
@@ -105,6 +105,7 @@ export function TransactionDetail({ data }: { data: TransactionDetailData }) {
                 title: "حذف تراکنش",
                 message: `تراکنش «${data.title}» حذف شود؟ این عمل قابل بازگشت نیست.`,
                 run: () => deleteTransaction(data.id),
+                local: true,
               },
             })
           }

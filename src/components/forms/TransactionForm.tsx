@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { createTransaction, updateTransaction } from "@/lib/actions";
+import { createTransaction, updateTransaction } from "@/lib/local/transaction-client";
 import {
   CATEGORIES,
   EXPENSE_CATEGORIES,
@@ -144,9 +144,16 @@ export function TransactionForm({
     };
 
     startTransition(async () => {
+      const callOptions = {
+        entitlements: {
+          advancedTransactionTypes: advancedTransactions,
+          multipleWallets,
+          thirdPartyPurchases,
+        },
+      };
       const result = initial
-        ? await updateTransaction(initial.id, payload)
-        : await createTransaction(payload);
+        ? await updateTransaction(initial.id, payload, callOptions)
+        : await createTransaction(payload, callOptions);
 
       if (result.ok) {
         toast(initial ? "تراکنش ویرایش شد" : "تراکنش ثبت شد");
