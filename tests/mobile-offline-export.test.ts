@@ -54,6 +54,7 @@ describe("Phase 4 mobile offline export", () => {
       "settings/index.html",
       "settings/features/index.html",
       "billing/index.html",
+      "account/index.html",
     ];
     for (const rel of expectedRoutes) {
       expect(existsSync(path.join(outDir, rel)), `missing ${rel}`).toBe(true);

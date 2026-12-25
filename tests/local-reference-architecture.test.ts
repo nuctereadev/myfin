@@ -99,6 +99,7 @@ const MOBILE_PAGES = [
   "mobile/src/app/(local)/settings/page.tsx",
   "mobile/src/app/(local)/settings/features/page.tsx",
   "mobile/src/app/(local)/billing/page.tsx",
+  "mobile/src/app/(local)/account/page.tsx",
 ];
 
 const ENTRIES = [

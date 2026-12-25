@@ -266,6 +266,15 @@ export function AppShell({
                   پنل مدیریت
                 </Link>
               ) : null}
+              {adapter.mode === "local" ? (
+                <Link
+                  href="/account"
+                  className={isActive("/account") ? "on" : undefined}
+                >
+                  <UserIcon />
+                  حساب کاربری و لایسنس
+                </Link>
+              ) : null}
               <Link
                 href="/settings"
                 className={isActive("/settings") ? "on" : undefined}

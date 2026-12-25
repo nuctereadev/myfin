@@ -332,6 +332,9 @@ export function SettingsView({
             </button>
           ) : (
             <div className="row" style={{ gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+              <Link href="/account" className="btn ghost sm">
+                حساب کاربری و لایسنس
+              </Link>
               <button
                 type="button"
                 className="btn ghost sm"

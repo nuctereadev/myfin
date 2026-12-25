@@ -151,6 +151,14 @@ export function BillingView({
             ? "اعتبارسنجی آفلاین با امضای دیجیتال Ed25519 و اتصال به شناسه دستگاه"
             : "محدودیت‌ها سمت سرور اعمال می‌شوند و به دکمه‌های رابط کاربری وابسته نیستند."
         }
+        actions={
+          adapter.mode === "local" ? (
+            <Link href="/account" className="btn ghost sm">
+              <ShieldCheck size={15} />
+              حساب کاربری و دستگاه‌ها
+            </Link>
+          ) : undefined
+        }
       />
 
       {warningMessage ? (
