@@ -1,5 +1,6 @@
 import { setLocalLicenseProvider } from "@/lib/local/client-store";
 import type { LocalLicenseSnapshot } from "@/lib/local/entitlements";
+import { secureStorage } from "./secure-storage";
 import type {
   SignedConfigPayload,
   SignedEnvelope,
@@ -17,62 +18,48 @@ const KEY_DEVICE_ID = "myfin:device-id:v1";
 const KEY_LICENSE_TOKEN = "myfin:license:envelope:v1";
 const KEY_CONFIG_ENVELOPE = "myfin:config:envelope:v1";
 const KEY_MONOTONIC_HWM = "myfin:clock:hwm:v1";
+const KEY_LAST_VERIFIED_AT = "myfin:license:last_verified_at:v1";
 const KEY_CONTROL_URL = "myfin:control-plane:url:v1";
+const KEY_BOUND_ACCOUNT_ID = "myfin:auth:account-id:v1";
 
-function safeGet(key: string): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function safeSet(key: string, value: string): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    // Ignore private mode / storage quota errors.
-  }
-}
-
-function safeRemove(key: string): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.removeItem(key);
-  } catch {
-    // Ignore.
-  }
-}
+let cachedDeviceId: string | null = null;
+let cachedControlUrl: string | null = null;
 
 export function getConfiguredPublicKeyHex(): string {
   return (process.env.NEXT_PUBLIC_MYFIN_LICENSE_PUBLIC_KEY ?? "").trim();
 }
 
 export function getConfiguredControlPlaneUrl(): string {
-  const fromStorage = safeGet(KEY_CONTROL_URL)?.trim();
-  if (fromStorage) return fromStorage;
-  return (process.env.NEXT_PUBLIC_MYFIN_CONTROL_URL ?? "").trim();
+  if (cachedControlUrl) return cachedControlUrl;
+  return (process.env.NEXT_PUBLIC_MYFIN_CONTROL_URL ?? "").trim().replace(/\/+$/, "");
 }
 
-export function setConfiguredControlPlaneUrl(url: string): void {
+export async function loadConfiguredControlPlaneUrl(): Promise<string> {
+  const fromVault = (await secureStorage.getItem(KEY_CONTROL_URL))?.trim() ?? "";
+  if (fromVault) {
+    cachedControlUrl = fromVault.replace(/\/+$/, "");
+    return cachedControlUrl;
+  }
+  return getConfiguredControlPlaneUrl();
+}
+
+export async function setConfiguredControlPlaneUrl(url: string): Promise<void> {
   const trimmed = url.trim().replace(/\/+$/, "");
   if (!trimmed) {
-    safeRemove(KEY_CONTROL_URL);
+    cachedControlUrl = null;
+    await secureStorage.removeItem(KEY_CONTROL_URL);
     return;
   }
-  safeSet(KEY_CONTROL_URL, trimmed);
+  cachedControlUrl = trimmed;
+  await secureStorage.setItem(KEY_CONTROL_URL, trimmed);
 }
 
-export function updateAndReadMonotonicClock(nowMs = Date.now()): number {
-  const prevRaw = safeGet(KEY_MONOTONIC_HWM);
+export async function updateAndReadMonotonicClock(nowMs = Date.now()): Promise<number> {
+  const prevRaw = await secureStorage.getItem(KEY_MONOTONIC_HWM);
   const prev = prevRaw ? Number(prevRaw) : 0;
   const hwm = Number.isFinite(prev) && prev > 0 ? prev : nowMs;
-  if (nowMs > hwm) {
-    safeSet(KEY_MONOTONIC_HWM, String(nowMs));
-  } else if (!prevRaw) {
-    safeSet(KEY_MONOTONIC_HWM, String(nowMs));
+  if (nowMs > hwm || !prevRaw) {
+    await secureStorage.setItem(KEY_MONOTONIC_HWM, String(Math.max(nowMs, hwm)));
   }
   return hwm;
 }
@@ -92,33 +79,42 @@ export async function getLocalDeviceId(): Promise<string> {
       try {
         const res = await cap.Plugins.MyFinDb.getDeviceId();
         if (res?.deviceId) {
-          safeSet(KEY_DEVICE_ID, res.deviceId);
+          cachedDeviceId = res.deviceId;
+          await secureStorage.setItem(KEY_DEVICE_ID, res.deviceId);
           return res.deviceId;
         }
       } catch {
-        // Fall through to cached/fallback ID.
+        // Fall through to secure vault / fallback ID.
       }
     }
   }
 
-  const cached = safeGet(KEY_DEVICE_ID);
-  if (cached) return cached;
+  const stored = await secureStorage.getItem(KEY_DEVICE_ID);
+  if (stored) {
+    cachedDeviceId = stored;
+    return stored;
+  }
+  if (cachedDeviceId) {
+    await secureStorage.setItem(KEY_DEVICE_ID, cachedDeviceId);
+    return cachedDeviceId;
+  }
   const generated =
     typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
       ? `MYFIN-DEV-${crypto.randomUUID().toUpperCase()}`
       : `MYFIN-DEV-${Math.random().toString(36).slice(2, 12).toUpperCase()}`;
-  safeSet(KEY_DEVICE_ID, generated);
+  cachedDeviceId = generated;
+  await secureStorage.setItem(KEY_DEVICE_ID, generated);
   return generated;
 }
 
-function readStoredLicenseEnvelope(): SignedEnvelope<SignedLicensePayload> | null {
-  const raw = safeGet(KEY_LICENSE_TOKEN);
+async function readStoredLicenseEnvelope(): Promise<SignedEnvelope<SignedLicensePayload> | null> {
+  const raw = await secureStorage.getItem(KEY_LICENSE_TOKEN);
   if (!raw) return null;
   return parseLicenseTokenInput(raw);
 }
 
-function readStoredConfigEnvelope(): SignedEnvelope<SignedConfigPayload> | null {
-  const raw = safeGet(KEY_CONFIG_ENVELOPE);
+async function readStoredConfigEnvelope(): Promise<SignedEnvelope<SignedConfigPayload> | null> {
+  const raw = await secureStorage.getItem(KEY_CONFIG_ENVELOPE);
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as SignedEnvelope<SignedConfigPayload>;
@@ -128,28 +124,70 @@ function readStoredConfigEnvelope(): SignedEnvelope<SignedConfigPayload> | null 
   }
 }
 
+export async function readLastVerifiedAtMs(): Promise<number | null> {
+  const raw = await secureStorage.getItem(KEY_LAST_VERIFIED_AT);
+  if (!raw) return null;
+  const num = Number(raw);
+  return Number.isFinite(num) && num > 0 ? num : null;
+}
+
+export async function storeSignedLicenseEnvelope(
+  envelope: SignedEnvelope<SignedLicensePayload>,
+  options?: { verifiedAtMs?: number; accountId?: string | null },
+): Promise<void> {
+  await secureStorage.setItem(KEY_LICENSE_TOKEN, JSON.stringify(envelope));
+  if (options?.verifiedAtMs != null && Number.isFinite(options.verifiedAtMs)) {
+    await secureStorage.setItem(KEY_LAST_VERIFIED_AT, String(options.verifiedAtMs));
+  }
+  if (options?.accountId !== undefined) {
+    if (options.accountId) {
+      await secureStorage.setItem(KEY_BOUND_ACCOUNT_ID, options.accountId);
+    } else {
+      await secureStorage.removeItem(KEY_BOUND_ACCOUNT_ID);
+    }
+  }
+  initLocalLicenseProvider();
+}
+
+export async function storeSignedConfigEnvelope(
+  envelope: SignedEnvelope<SignedConfigPayload>,
+): Promise<void> {
+  await secureStorage.setItem(KEY_CONFIG_ENVELOPE, JSON.stringify(envelope));
+}
+
 export async function evaluateLocalLicense(
   publicKeyOverride?: string,
+  expectedAccountIdOverride?: string | null,
 ): Promise<VerifiedLicenseResult> {
   const deviceId = await getLocalDeviceId();
   const pub = publicKeyOverride?.trim() || getConfiguredPublicKeyHex();
-  const hwm = updateAndReadMonotonicClock();
-  const envelope = readStoredLicenseEnvelope();
+  const [hwm, envelope, lastVerifiedAtMs, storedAccountId] = await Promise.all([
+    updateAndReadMonotonicClock(),
+    readStoredLicenseEnvelope(),
+    readLastVerifiedAtMs(),
+    expectedAccountIdOverride !== undefined
+      ? Promise.resolve(expectedAccountIdOverride)
+      : secureStorage.getItem(KEY_BOUND_ACCOUNT_ID),
+  ]);
   return verifyLicenseEnvelope({
     envelope,
     publicKeyHex: pub,
     deviceId,
+    expectedAccountId: storedAccountId ?? undefined,
     now: new Date(),
     lastSeenMonotonicMs: hwm,
+    lastVerifiedAtMs,
   });
 }
 
-export function evaluateLocalCachedConfig(
+export async function evaluateLocalCachedConfig(
   publicKeyOverride?: string,
-): VerifiedConfigResult {
+): Promise<VerifiedConfigResult> {
   const pub = publicKeyOverride?.trim() || getConfiguredPublicKeyHex();
-  const hwm = updateAndReadMonotonicClock();
-  const envelope = readStoredConfigEnvelope();
+  const [hwm, envelope] = await Promise.all([
+    updateAndReadMonotonicClock(),
+    readStoredConfigEnvelope(),
+  ]);
   return verifyConfigEnvelope({
     envelope,
     publicKeyHex: pub,
@@ -161,6 +199,7 @@ export function evaluateLocalCachedConfig(
 export async function activateOfflineLicenseToken(
   tokenOrJson: string,
   publicKeyOverride?: string,
+  expectedAccountId?: string | null,
 ): Promise<{ ok: true; result: VerifiedLicenseResult } | { ok: false; error: string }> {
   const envelope = parseLicenseTokenInput(tokenOrJson);
   if (!envelope) {
@@ -174,13 +213,20 @@ export async function activateOfflineLicenseToken(
       error: "کلید عمومی تأیید لایسنس در این بیلد پیکربندی نشده است",
     };
   }
-  const hwm = updateAndReadMonotonicClock();
+  const nowMs = Date.now();
+  const hwm = await updateAndReadMonotonicClock(nowMs);
+  const resolvedAccountId =
+    expectedAccountId !== undefined
+      ? expectedAccountId
+      : await secureStorage.getItem(KEY_BOUND_ACCOUNT_ID);
   const verified = verifyLicenseEnvelope({
     envelope,
     publicKeyHex: pub,
     deviceId,
-    now: new Date(),
+    expectedAccountId: resolvedAccountId ?? undefined,
+    now: new Date(nowMs),
     lastSeenMonotonicMs: hwm,
+    lastVerifiedAtMs: nowMs,
   });
   if (!verified.snapshot.valid) {
     return {
@@ -188,22 +234,29 @@ export async function activateOfflineLicenseToken(
       error: verified.warningMessage || "لایسنس برای این دستگاه معتبر نیست",
     };
   }
-  safeSet(KEY_LICENSE_TOKEN, JSON.stringify(envelope));
-  initLocalLicenseProvider();
+  await storeSignedLicenseEnvelope(envelope, { verifiedAtMs: nowMs });
   return { ok: true, result: verified };
 }
 
-export function clearLocalLicense(): void {
-  safeRemove(KEY_LICENSE_TOKEN);
+export async function clearLocalLicense(): Promise<void> {
+  await Promise.all([
+    secureStorage.removeItem(KEY_LICENSE_TOKEN),
+    secureStorage.removeItem(KEY_LAST_VERIFIED_AT),
+  ]);
   initLocalLicenseProvider();
 }
 
 export async function syncWithControlPlane(
   controlPlaneUrl: string,
   publicKeyOverride?: string,
+  options?: { accessToken?: string | null; expectedAccountId?: string | null },
 ): Promise<{ ok: true; result: VerifiedLicenseResult } | { ok: false; error: string }> {
   const baseUrl = controlPlaneUrl.trim().replace(/\/+$/, "");
-  if (!baseUrl.startsWith("https://") && !baseUrl.startsWith("http://127.0.0.1") && !baseUrl.startsWith("http://localhost")) {
+  if (
+    !baseUrl.startsWith("https://") &&
+    !baseUrl.startsWith("http://127.0.0.1") &&
+    !baseUrl.startsWith("http://localhost")
+  ) {
     return {
       ok: false,
       error: "آدرس سرور کنترل باید از HTTPS استفاده کند",
@@ -219,10 +272,15 @@ export async function syncWithControlPlane(
   }
 
   try {
+    const authHeaders: Record<string, string> = { "content-type": "application/json" };
+    if (options?.accessToken) {
+      authHeaders.authorization = `Bearer ${options.accessToken}`;
+    }
+
     const [licRes, cfgRes] = await Promise.all([
       fetch(`${baseUrl}/v1/license/activate`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: authHeaders,
         body: JSON.stringify({ deviceId, platform: "android" }),
       }),
       fetch(`${baseUrl}/v1/config`, {
@@ -238,31 +296,36 @@ export async function syncWithControlPlane(
 
     const licJson = (await licRes.json()) as SignedEnvelope<SignedLicensePayload>;
     const cfgJson = (await cfgRes.json()) as SignedEnvelope<SignedConfigPayload>;
-    const hwm = updateAndReadMonotonicClock();
+    const nowMs = Date.now();
+    const hwm = await updateAndReadMonotonicClock(nowMs);
 
     const verifiedCfg = verifyConfigEnvelope({
       envelope: cfgJson,
       publicKeyHex: pub,
-      now: new Date(),
+      now: new Date(nowMs),
       lastSeenMonotonicMs: hwm,
     });
     if (verifiedCfg.valid) {
-      safeSet(KEY_CONFIG_ENVELOPE, JSON.stringify(cfgJson));
+      await storeSignedConfigEnvelope(cfgJson);
     }
 
     const verifiedLic = verifyLicenseEnvelope({
       envelope: licJson,
       publicKeyHex: pub,
       deviceId,
-      now: new Date(),
+      expectedAccountId: options?.expectedAccountId ?? undefined,
+      now: new Date(nowMs),
       lastSeenMonotonicMs: hwm,
+      lastVerifiedAtMs: nowMs,
     });
     if (!verifiedLic.snapshot.valid && verifiedLic.snapshot.reason === "invalid_signature") {
       return { ok: false, error: "امضای لایسنس سرور معتبر نیست" };
     }
-    safeSet(KEY_LICENSE_TOKEN, JSON.stringify(licJson));
-    setConfiguredControlPlaneUrl(baseUrl);
-    initLocalLicenseProvider();
+    await storeSignedLicenseEnvelope(licJson, {
+      verifiedAtMs: nowMs,
+      accountId: options?.expectedAccountId ?? undefined,
+    });
+    await setConfiguredControlPlaneUrl(baseUrl);
     return { ok: true, result: verifiedLic };
   } catch {
     return {

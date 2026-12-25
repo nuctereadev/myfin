@@ -23,7 +23,7 @@ export function parseLicenseTokenInput(
   const trimmed = rawInput.trim();
   if (!trimmed) return null;
 
-  if (trimmed.startsWith("MYFIN1.")) {
+  if (trimmed.startsWith("MYFIN1.") || trimmed.startsWith("MYFIN2.")) {
     const parts = trimmed.split(".");
     if (parts.length !== 3 || !parts[1] || !parts[2]) return null;
     try {
@@ -68,8 +68,10 @@ export interface VerifyLicenseOptions {
   envelope: SignedEnvelope<SignedLicensePayload> | null;
   publicKeyHex: string;
   deviceId: string;
+  expectedAccountId?: string | null;
   now?: Date;
   lastSeenMonotonicMs?: number | null;
+  lastVerifiedAtMs?: number | null;
 }
 
 export function verifyLicenseEnvelope(
@@ -77,11 +79,28 @@ export function verifyLicenseEnvelope(
 ): VerifiedLicenseResult {
   const now = options.now ?? new Date();
   const nowMs = now.getTime();
-  const { envelope, publicKeyHex, deviceId, lastSeenMonotonicMs } = options;
+  const {
+    envelope,
+    publicKeyHex,
+    deviceId,
+    expectedAccountId,
+    lastSeenMonotonicMs,
+    lastVerifiedAtMs,
+  } = options;
+  const lastVerifiedIso =
+    lastVerifiedAtMs != null && Number.isFinite(lastVerifiedAtMs)
+      ? new Date(lastVerifiedAtMs).toISOString()
+      : null;
 
   if (!envelope) {
     return {
-      snapshot: { plan: "FREE", valid: false, reason: "none", deviceId },
+      snapshot: {
+        plan: "FREE",
+        valid: false,
+        reason: "none",
+        deviceId,
+        lastVerifiedAt: lastVerifiedIso,
+      },
       payload: null,
       permanent: false,
       warningMessage: null,
@@ -89,10 +108,18 @@ export function verifyLicenseEnvelope(
   }
 
   const { payload, sig } = envelope;
+  const supportedVersion = payload?.v === 1 || payload?.v === 2;
+  const hasV2Ids =
+    payload?.v !== 2 ||
+    (typeof payload.licenseId === "string" &&
+      payload.licenseId.trim().length > 0 &&
+      typeof payload.accountId === "string" &&
+      payload.accountId.trim().length > 0);
   if (
     !payload ||
     payload.kind !== "myfin.license" ||
-    payload.v !== 1 ||
+    !supportedVersion ||
+    !hasV2Ids ||
     !verifyEnvelopeSignature(payload, sig, publicKeyHex)
   ) {
     return {
@@ -101,12 +128,16 @@ export function verifyLicenseEnvelope(
         valid: false,
         reason: "invalid_signature",
         deviceId,
+        lastVerifiedAt: lastVerifiedIso,
       },
       payload: null,
       permanent: false,
       warningMessage: "امضای دیجیتال لایسنس معتبر نیست یا دستکاری شده است.",
     };
   }
+
+  const licenseId = payload.licenseId ?? payload.jti ?? null;
+  const accountId = payload.accountId ?? null;
 
   if (payload.deviceId !== deviceId) {
     return {
@@ -115,6 +146,9 @@ export function verifyLicenseEnvelope(
         valid: false,
         reason: "device_mismatch",
         deviceId: payload.deviceId,
+        licenseId,
+        accountId,
+        lastVerifiedAt: lastVerifiedIso,
       },
       payload,
       permanent: false,
@@ -122,13 +156,38 @@ export function verifyLicenseEnvelope(
     };
   }
 
-  if (payload.suspended) {
+  if (
+    expectedAccountId &&
+    accountId &&
+    accountId !== "local" &&
+    accountId !== expectedAccountId
+  ) {
+    return {
+      snapshot: {
+        plan: "FREE",
+        valid: false,
+        reason: "account_mismatch",
+        deviceId,
+        licenseId,
+        accountId,
+        lastVerifiedAt: lastVerifiedIso,
+      },
+      payload,
+      permanent: false,
+      warningMessage: "این لایسنس متعلق به حساب کاربری فعلی نیست.",
+    };
+  }
+
+  if (payload.suspended || payload.revoked) {
     return {
       snapshot: {
         plan: "FREE",
         valid: false,
         reason: "revoked",
         deviceId,
+        licenseId,
+        accountId,
+        lastVerifiedAt: lastVerifiedIso,
       },
       payload,
       permanent: false,
@@ -145,6 +204,9 @@ export function verifyLicenseEnvelope(
         valid: false,
         reason: "invalid_signature",
         deviceId,
+        licenseId,
+        accountId,
+        lastVerifiedAt: lastVerifiedIso,
       },
       payload: null,
       permanent: false,
@@ -164,6 +226,9 @@ export function verifyLicenseEnvelope(
         reason: "clock_rollback",
         expiresAt: payload.expiresAt,
         deviceId,
+        licenseId,
+        accountId,
+        lastVerifiedAt: lastVerifiedIso,
       },
       payload,
       permanent: false,
@@ -180,10 +245,41 @@ export function verifyLicenseEnvelope(
         reason: "valid",
         expiresAt: payload.expiresAt,
         deviceId,
+        licenseId,
+        accountId,
+        lastVerifiedAt: lastVerifiedIso,
       },
       payload,
       permanent: false,
       warningMessage: null,
+    };
+  }
+
+  const maxOfflineDays = Number(payload.maxOfflineDays);
+  const offlineAnchorMs =
+    lastVerifiedAtMs != null && Number.isFinite(lastVerifiedAtMs)
+      ? Math.max(issuedAtMs, lastVerifiedAtMs)
+      : issuedAtMs;
+  if (
+    Number.isFinite(maxOfflineDays) &&
+    maxOfflineDays > 0 &&
+    nowMs - offlineAnchorMs > maxOfflineDays * 86_400_000
+  ) {
+    return {
+      snapshot: {
+        plan: "FREE",
+        valid: false,
+        reason: "offline_grace_expired",
+        expiresAt: payload.expiresAt,
+        deviceId,
+        licenseId,
+        accountId,
+        lastVerifiedAt: lastVerifiedIso,
+      },
+      payload,
+      permanent: Boolean(payload.permanent),
+      warningMessage:
+        "مهلت استفاده آفلاین بدون اتصال به سرور به پایان رسیده است. برای تمدید اعتبار آنلاین همگام‌سازی کنید؛ داده‌های مالی شما حفظ شده‌اند.",
     };
   }
 
@@ -195,6 +291,9 @@ export function verifyLicenseEnvelope(
         reason: "permanent_owner",
         expiresAt: null,
         deviceId,
+        licenseId,
+        accountId,
+        lastVerifiedAt: lastVerifiedIso,
       },
       payload,
       permanent: true,
@@ -212,6 +311,9 @@ export function verifyLicenseEnvelope(
           reason: "expired",
           expiresAt: payload.expiresAt,
           deviceId,
+          licenseId,
+          accountId,
+          lastVerifiedAt: lastVerifiedIso,
         },
         payload,
         permanent: false,
@@ -228,6 +330,9 @@ export function verifyLicenseEnvelope(
       reason: "valid",
       expiresAt: payload.expiresAt,
       deviceId,
+      licenseId,
+      accountId,
+      lastVerifiedAt: lastVerifiedIso,
     },
     payload,
     permanent: false,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Copy, Crown, KeyRound, RefreshCw, ShieldCheck, Smartphone, Trash2 } from "lucide-react";
 import { useDataAdapter } from "@/lib/adapter/context";
@@ -14,6 +14,7 @@ import {
   getConfiguredControlPlaneUrl,
   getConfiguredPublicKeyHex,
   getLocalDeviceId,
+  loadConfiguredControlPlaneUrl,
   syncWithControlPlane,
 } from "@/lib/licensing/client-store";
 import { PLAN_LABELS, PRO_FEATURES, type PlanName } from "@/lib/plan-defs";
@@ -42,6 +43,15 @@ export function BillingView({
   const [controlUrl, setControlUrl] = useState(() =>
     typeof window !== "undefined" ? getConfiguredControlPlaneUrl() : "",
   );
+  useEffect(() => {
+    let active = true;
+    void loadConfiguredControlPlaneUrl().then((loaded) => {
+      if (active && loaded) setControlUrl(loaded);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [busy, setBusy] = useState(false);
 
   const { data: state, error, loading } = useAdapterQuery<BillingInitialState>(
@@ -114,8 +124,8 @@ export function BillingView({
     }
   }
 
-  function handleClearLicense() {
-    clearLocalLicense();
+  async function handleClearLicense() {
+    await clearLocalLicense();
     toast("لایسنس دستگاه پاک شد و وضعیت به پلن رایگان برگشت");
     adapter.refresh();
   }

@@ -10,7 +10,7 @@ import {
   type Statement,
 } from "./types";
 
-interface MyFinDbPlugin {
+export interface MyFinDbPlugin {
   open(): Promise<{ open: boolean; encrypted: boolean }>;
   close(): Promise<void>;
   query(options: { sql: string; params: SqlParams }): Promise<{ rows: SqlRow[] }>;
@@ -19,6 +19,11 @@ interface MyFinDbPlugin {
   backup(options: { fileName: string }): Promise<BackupFileInfo>;
   restore(options: { fileName: string }): Promise<void>;
   status(): Promise<DbStatus>;
+  getDeviceId(): Promise<{ deviceId: string }>;
+  getSecureItem(options: { key: string }): Promise<{ value: string | null }>;
+  setSecureItem(options: { key: string; value: string }): Promise<void>;
+  removeSecureItem(options: { key: string }): Promise<void>;
+  clearSecureNamespace(options: { prefix: string }): Promise<{ removed: number }>;
 }
 
 /**
@@ -26,7 +31,7 @@ interface MyFinDbPlugin {
  * passphrase is created, stored and used only inside native code; it never
  * crosses this bridge and is never written to JavaScript storage or logs.
  */
-const MyFinDb = registerPlugin<MyFinDbPlugin>("MyFinDb");
+export const MyFinDb = registerPlugin<MyFinDbPlugin>("MyFinDb");
 
 export class NativeSqlDriver implements SqlDriver {
   async open(): Promise<void> {

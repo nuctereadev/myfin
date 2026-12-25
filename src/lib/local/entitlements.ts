@@ -17,12 +17,17 @@ export interface LocalLicenseSnapshot {
     | "valid"
     | "permanent_owner"
     | "expired"
+    | "offline_grace_expired"
     | "clock_rollback"
     | "device_mismatch"
+    | "account_mismatch"
     | "invalid_signature"
     | "revoked";
   expiresAt?: string | null;
   deviceId?: string | null;
+  licenseId?: string | null;
+  accountId?: string | null;
+  lastVerifiedAt?: string | null;
 }
 
 /**

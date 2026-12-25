@@ -2,13 +2,16 @@ import type { PlanName } from "@/lib/plan-defs";
 import type { LocalLicenseSnapshot } from "@/lib/local/entitlements";
 
 export interface SignedLicensePayload {
-  v: 1;
+  v: 1 | 2;
   kind: "myfin.license";
   jti: string;
+  licenseId?: string;
+  accountId?: string;
   deviceId: string;
   plan: PlanName;
   permanent: boolean;
   suspended: boolean;
+  revoked?: boolean;
   issuedAt: string;
   expiresAt: string | null;
   maxOfflineDays: number;

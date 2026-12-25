@@ -368,6 +368,79 @@ public class MyFinDbPlugin extends Plugin {
         }
     }
 
+    @PluginMethod
+    public void setSecureItem(PluginCall call) {
+        synchronized (lock) {
+            try {
+                String key = call.getString("key");
+                String value = call.getString("value");
+                if (!SecureStorageManager.isValidKey(key)) {
+                    call.reject("Invalid secure storage key", "secure_invalid_key");
+                    return;
+                }
+                SecureStorageManager.setItem(getContext(), key, value);
+                call.resolve();
+            } catch (Exception error) {
+                call.reject("Could not store secure item: " + safeMessage(error), "secure_write_failed");
+            }
+        }
+    }
+
+    @PluginMethod
+    public void getSecureItem(PluginCall call) {
+        synchronized (lock) {
+            try {
+                String key = call.getString("key");
+                if (!SecureStorageManager.isValidKey(key)) {
+                    call.reject("Invalid secure storage key", "secure_invalid_key");
+                    return;
+                }
+                String value = SecureStorageManager.getItem(getContext(), key);
+                JSObject result = new JSObject();
+                result.put("value", value);
+                call.resolve(result);
+            } catch (Exception error) {
+                call.reject("Could not read secure item: " + safeMessage(error), "secure_read_failed");
+            }
+        }
+    }
+
+    @PluginMethod
+    public void removeSecureItem(PluginCall call) {
+        synchronized (lock) {
+            try {
+                String key = call.getString("key");
+                if (!SecureStorageManager.isValidKey(key)) {
+                    call.reject("Invalid secure storage key", "secure_invalid_key");
+                    return;
+                }
+                SecureStorageManager.removeItem(getContext(), key);
+                call.resolve();
+            } catch (Exception error) {
+                call.reject("Could not remove secure item: " + safeMessage(error), "secure_remove_failed");
+            }
+        }
+    }
+
+    @PluginMethod
+    public void clearSecureNamespace(PluginCall call) {
+        synchronized (lock) {
+            try {
+                String prefix = call.getString("prefix");
+                if (!SecureStorageManager.isValidPrefix(prefix)) {
+                    call.reject("Invalid secure storage prefix", "secure_invalid_prefix");
+                    return;
+                }
+                int removed = SecureStorageManager.clearNamespace(getContext(), prefix);
+                JSObject result = new JSObject();
+                result.put("removed", removed);
+                call.resolve(result);
+            } catch (Exception error) {
+                call.reject("Could not clear secure namespace: " + safeMessage(error), "secure_clear_failed");
+            }
+        }
+    }
+
     static String formatDeviceId(String rawSeed) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");

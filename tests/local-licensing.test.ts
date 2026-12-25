@@ -211,4 +211,130 @@ describe("Phase 6 offline Ed25519 licensing", () => {
       await cleanup();
     }
   });
+
+  it("supports v2 licenses (licenseId, accountId, revoked, maxOfflineDays grace) and keeps tokens out of localStorage", async () => {
+    const {
+      activateOfflineLicenseToken,
+      clearLocalLicense,
+      evaluateLocalLicense,
+      getLocalDeviceId,
+    } = await import("@/lib/licensing/client-store");
+    const {
+      createInMemorySecureVault,
+      resetSecureVaultForTests,
+      setSecureVaultBackendForTests,
+    } = await import("@/lib/licensing/secure-storage");
+
+    const keys = generateEd25519KeyPair();
+    const signer = new Ed25519Signer(keys.privateKeyPem, keys.publicKeyHex);
+    const baseNow = new Date("2026-12-25T10:00:00Z");
+
+    // v2 license payload with licenseId & accountId
+    const v2Active = signer.signPayload({
+      v: 2 as const,
+      kind: "myfin.license" as const,
+      licenseId: "lic-v2-100",
+      accountId: "user-acc-1",
+      jti: "jti-v2-100",
+      deviceId: "MYFIN-ANDROID-V2",
+      plan: "PRO" as const,
+      permanent: false,
+      suspended: false,
+      revoked: false,
+      issuedAt: "2026-12-20T00:00:00.000Z",
+      expiresAt: "2027-06-01T00:00:00.000Z",
+      maxOfflineDays: 14,
+    });
+
+    // Valid within maxOfflineDays & matching accountId
+    const okV2 = verifyLicenseEnvelope({
+      envelope: parseLicenseTokenInput(v2Active.token),
+      publicKeyHex: keys.publicKeyHex,
+      deviceId: "MYFIN-ANDROID-V2",
+      expectedAccountId: "user-acc-1",
+      now: baseNow,
+      lastVerifiedAtMs: new Date("2026-12-21T00:00:00Z").getTime(),
+    });
+    expect(okV2.snapshot.valid).toBe(true);
+    expect(okV2.snapshot.plan).toBe("PRO");
+    expect(okV2.snapshot.licenseId).toBe("lic-v2-100");
+    expect(okV2.snapshot.accountId).toBe("user-acc-1");
+
+    // Offline grace interval expired (> 14 days without server verification)
+    const graceExpired = verifyLicenseEnvelope({
+      envelope: parseLicenseTokenInput(v2Active.token),
+      publicKeyHex: keys.publicKeyHex,
+      deviceId: "MYFIN-ANDROID-V2",
+      expectedAccountId: "user-acc-1",
+      now: new Date("2027-01-10T00:00:00Z"),
+      lastVerifiedAtMs: new Date("2026-12-21T00:00:00Z").getTime(),
+    });
+    expect(graceExpired.snapshot.valid).toBe(false);
+    expect(graceExpired.snapshot.reason).toBe("offline_grace_expired");
+    expect(graceExpired.snapshot.plan).toBe("FREE");
+
+    // Account mismatch rejected
+    const wrongAccount = verifyLicenseEnvelope({
+      envelope: parseLicenseTokenInput(v2Active.token),
+      publicKeyHex: keys.publicKeyHex,
+      deviceId: "MYFIN-ANDROID-V2",
+      expectedAccountId: "user-acc-2",
+      now: baseNow,
+    });
+    expect(wrongAccount.snapshot.valid).toBe(false);
+    expect(wrongAccount.snapshot.reason).toBe("account_mismatch");
+
+    // Revoked v2 payload rejected
+    const revokedEnv = signer.signPayload({
+      ...v2Active.payload,
+      revoked: true,
+    });
+    const revokedRes = verifyLicenseEnvelope({
+      envelope: parseLicenseTokenInput(revokedEnv.token),
+      publicKeyHex: keys.publicKeyHex,
+      deviceId: "MYFIN-ANDROID-V2",
+      now: baseNow,
+    });
+    expect(revokedRes.snapshot.valid).toBe(false);
+    expect(revokedRes.snapshot.reason).toBe("revoked");
+
+    // Ensure secure vault stores license without ever touching localStorage
+    const lsSets: string[] = [];
+    (globalThis as unknown as { window?: unknown }).window = {
+      localStorage: {
+        getItem: () => null,
+        setItem: (k: string) => lsSets.push(k),
+        removeItem: () => undefined,
+      },
+    };
+    const vault = createInMemorySecureVault();
+    setSecureVaultBackendForTests(vault);
+    try {
+      const freshV2 = signer.signPayload({
+        ...v2Active.payload,
+        deviceId: await getLocalDeviceId(),
+        issuedAt: new Date(Date.now() - 60_000).toISOString(),
+        expiresAt: new Date(Date.now() + 86_400_000 * 30).toISOString(),
+      });
+      const act = await activateOfflineLicenseToken(
+        freshV2.token,
+        keys.publicKeyHex,
+        "user-acc-1",
+      );
+      expect(act.ok).toBe(true);
+      expect(lsSets).toHaveLength(0);
+      expect(await vault.getItem("myfin:license:envelope:v1")).not.toBeNull();
+
+      const evalAfter = await evaluateLocalLicense(keys.publicKeyHex, "user-acc-1");
+      expect(evalAfter.snapshot.valid).toBe(true);
+      expect(evalAfter.snapshot.plan).toBe("PRO");
+
+      await clearLocalLicense();
+      const evalCleared = await evaluateLocalLicense(keys.publicKeyHex, "user-acc-1");
+      expect(evalCleared.snapshot.valid).toBe(false);
+    } finally {
+      resetSecureVaultForTests();
+      delete (globalThis as unknown as { window?: unknown }).window;
+    }
+  });
 });
