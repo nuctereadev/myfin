@@ -2809,9 +2809,19 @@ if (isMainModule) {
 // src/vercel-entry.ts
 var runtimePromise = null;
 async function handler(req, res) {
-  if (!runtimePromise) runtimePromise = buildControlPlaneRuntime();
-  const runtime = await runtimePromise;
-  await runtime.handler(req, res);
+  try {
+    if (!runtimePromise) runtimePromise = buildControlPlaneRuntime();
+    const runtime = await runtimePromise;
+    await runtime.handler(req, res);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[myfin-control-plane] handler error:", err);
+    if (!res.headersSent) {
+      res.statusCode = 500;
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ error: "Internal Server Error", detail: message }));
+    }
+  }
 }
 export {
   handler as default
