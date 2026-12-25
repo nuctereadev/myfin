@@ -101,11 +101,22 @@ export class Ed25519Signer {
   }
 }
 
-export function createAdminSessionCookie(secret: string, ttlSeconds = 43_200): string {
-  const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
-  const payload = Buffer.from(JSON.stringify({ role: "admin", exp })).toString(
-    "base64url",
-  );
+export function createAdminSessionCookie(
+  secret: string,
+  options: { actorId?: string | null; role?: string; ttlSeconds?: number } | number = 43_200,
+): string {
+  const opts =
+    typeof options === "number"
+      ? { actorId: "admin", role: "SUPER_ADMIN", ttlSeconds: options }
+      : {
+          actorId: options.actorId ?? "admin",
+          role: options.role ?? "SUPER_ADMIN",
+          ttlSeconds: options.ttlSeconds ?? 43_200,
+        };
+  const exp = Math.floor(Date.now() / 1000) + opts.ttlSeconds;
+  const payload = Buffer.from(
+    JSON.stringify({ role: opts.role, actorId: opts.actorId, exp }),
+  ).toString("base64url");
   const mac = createHmac("sha256", secret).update(payload).digest("base64url");
   return `${payload}.${mac}`;
 }
@@ -113,28 +124,39 @@ export function createAdminSessionCookie(secret: string, ttlSeconds = 43_200): s
 export function verifyAdminSessionCookie(
   cookieValue: string | undefined,
   secret: string,
-): boolean {
-  if (!cookieValue) return false;
+): { role: string; actorId: string } | null {
+  if (!cookieValue) return null;
   const parts = cookieValue.split(".");
-  if (parts.length !== 2) return false;
+  if (parts.length !== 2) return null;
   const [payload, mac] = parts;
-  if (!payload || !mac) return false;
+  if (!payload || !mac) return null;
   const expected = createHmac("sha256", secret).update(payload).digest("base64url");
   const a = Buffer.from(mac, "utf8");
   const b = Buffer.from(expected, "utf8");
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return false;
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   try {
     const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
       exp?: number;
       role?: string;
+      actorId?: string;
     };
-    return (
-      decoded.role === "admin" &&
+    const validRole =
+      decoded.role === "admin" ||
+      decoded.role === "ADMIN" ||
+      decoded.role === "SUPER_ADMIN";
+    if (
+      validRole &&
       typeof decoded.exp === "number" &&
       decoded.exp > Math.floor(Date.now() / 1000)
-    );
+    ) {
+      return {
+        role: decoded.role ?? "ADMIN",
+        actorId: decoded.actorId ?? "admin",
+      };
+    }
+    return null;
   } catch {
-    return false;
+    return null;
   }
 }
 

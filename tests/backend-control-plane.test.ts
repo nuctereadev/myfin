@@ -46,7 +46,7 @@ describe("Phase 5 independent control-plane backend", () => {
       expect(adminPage.status).toBe(200);
       const html = await adminPage.text();
       expect(html).toContain('lang="fa" dir="rtl"');
-      expect(html).toContain("کنترل پنل مستقل MyFin");
+      expect(html).toContain("کنترل پنل متمرکز کاربران و لایسنس MyFin");
 
       const unauth = await fetch(`${srv.baseUrl}/api/admin/overview`);
       expect(unauth.status).toBe(401);
