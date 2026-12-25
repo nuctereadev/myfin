@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { createInvestment, updateInvestment } from "@/lib/actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import {
   INVESTMENT_KINDS,
   INVESTMENT_KIND_KEYS,
@@ -27,6 +27,7 @@ export function InvestmentForm({
   onDone: () => void;
 }) {
   const { toast } = useToast();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -57,8 +58,8 @@ export function InvestmentForm({
 
     startTransition(async () => {
       const result = initial
-        ? await updateInvestment(initial.id, payload)
-        : await createInvestment(payload);
+        ? await adapter.investments.update(initial.id, payload)
+        : await adapter.investments.create(payload);
 
       if (result.ok) {
         toast(initial ? "سرمایه‌گذاری ویرایش شد" : "سرمایه‌گذاری ثبت شد");

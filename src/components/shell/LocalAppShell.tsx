@@ -2,47 +2,67 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { notificationEnabled } from "@/lib/local/reference";
-import {
-  getLocalReferenceClient,
-  setLocalHideBalanceAction,
-  type LocalReferenceSnapshot,
-} from "@/lib/local/reference-client";
-import type { LocalReferenceStore } from "@/lib/local/reference-store";
-import { TransactionModalProvider } from "@/components/modals/TransactionModalProvider";
-import { LocalAdapterProvider } from "@/lib/adapter/local-adapter";
+import { getLocalClientStore, subscribeLocalStore } from "@/lib/local/client-store";
+import type { LocalStore } from "@/lib/local/store";
+import { ModalProvider } from "@/components/modals/ModalProvider";
+import { LocalAdapterProvider, readLocalProfileName } from "@/lib/adapter/local-adapter";
 import { BalancePrivacyProvider } from "@/components/providers/BalancePrivacyProvider";
+import { ThemeApplier } from "@/components/providers/ThemeApplier";
 import { AppShell } from "@/components/shell/AppShell";
 
+type ShellSnapshot = Awaited<ReturnType<LocalStore["getShellSnapshot"]>>;
+
 /**
- * Local shell for routes that no longer read Prisma on the server. Every
- * reference value comes from local SQLite and refreshes on local events.
+ * Local shell for Android/offline routes: reads everything from on-device
+ * encrypted SQLite, upgrades on local store events, and hosts all feature modals
+ * without touching Prisma or server actions.
  */
 export function LocalAppShell({ children }: { children: ReactNode }) {
-  const [snapshot, setSnapshot] = useState<LocalReferenceSnapshot | null>(null);
+  const [snapshot, setSnapshot] = useState<ShellSnapshot | null>(null);
+  const [profileName, setProfileName] = useState<string>("کاربر محلی");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     let unsubscribe: (() => void) | null = null;
-    getLocalReferenceClient()
-      .then((client: LocalReferenceStore) => {
-        if (!active) return;
-        const apply = () => {
-          const next = client.getSnapshot();
-          if (active && next) setSnapshot(next);
-        };
-        unsubscribe = client.subscribe(apply);
-        apply();
-      })
-      .catch((cause) => {
-        if (active) {
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : "پایگاه داده محلی در این دستگاه در دسترس نیست",
-          );
-        }
-      });
+    let loading = false;
+    let rerun = false;
+
+    const refresh = () => {
+      if (loading) {
+        rerun = true;
+        return;
+      }
+      loading = true;
+      setProfileName(readLocalProfileName());
+      getLocalClientStore()
+        .then((store) => store.getShellSnapshot())
+        .then((next) => {
+          if (active) setSnapshot(next);
+        })
+        .catch((cause) => {
+          if (active) {
+            setError(
+              cause instanceof Error
+                ? cause.message
+                : "پایگاه داده محلی در این دستگاه در دسترس نیست",
+            );
+          }
+        })
+        .finally(() => {
+          loading = false;
+          if (rerun && active) {
+            rerun = false;
+            refresh();
+          }
+        });
+    };
+
+    unsubscribe = subscribeLocalStore(() => {
+      refresh();
+    });
+    refresh();
+
     return () => {
       active = false;
       unsubscribe?.();
@@ -68,35 +88,42 @@ export function LocalAppShell({ children }: { children: ReactNode }) {
 
   return (
     <LocalAdapterProvider>
-    <TransactionModalProvider
-      currency={snapshot.settings.currency}
-      categories={snapshot.categories}
-      wallets={snapshot.walletOptions}
-      advancedTransactions={snapshot.entitlements.advancedTransactionTypes}
-      multipleWallets={snapshot.entitlements.multipleWallets}
-      thirdPartyPurchases={snapshot.entitlements.thirdPartyPurchases}
-    >
-      <BalancePrivacyProvider
-        initialHidden={snapshot.settings.hideBalance}
-        persist={(next) => setLocalHideBalanceAction(next)}
+      <ThemeApplier
+        theme={snapshot.settings.themeName}
+        mode={snapshot.settings.themeMode}
+      />
+      <ModalProvider
+        currency={snapshot.settings.currency}
+        categories={snapshot.categories}
+        wallets={snapshot.walletOptions}
+        advancedTransactions={snapshot.entitlements.advancedTransactionTypes}
+        multipleWallets={snapshot.entitlements.multipleWallets}
+        thirdPartyPurchases={snapshot.entitlements.thirdPartyPurchases}
       >
-        <AppShell
-          user={{ name: "کاربر محلی", email: "", role: "USER" }}
-          plan={snapshot.entitlements.plan}
-          features={snapshot.features}
-          preferences={{
-            currency: snapshot.settings.currency,
-            hideBalance: snapshot.settings.hideBalance,
-            reduceMotion: snapshot.settings.reduceMotion,
+        <BalancePrivacyProvider
+          initialHidden={snapshot.settings.hideBalance}
+          persist={async (next) => {
+            const store = await getLocalClientStore();
+            await store.settings.setHideBalance(next);
           }}
-          notifications={notifications}
-          cashBalance={snapshot.cashBalance}
-          primaryWallet={snapshot.primaryWallet}
         >
-          {children}
-        </AppShell>
-      </BalancePrivacyProvider>
-    </TransactionModalProvider>
+          <AppShell
+            user={{ name: profileName, email: "", role: "USER" }}
+            plan={snapshot.entitlements.plan}
+            features={snapshot.features}
+            preferences={{
+              currency: snapshot.settings.currency,
+              hideBalance: snapshot.settings.hideBalance,
+              reduceMotion: snapshot.settings.reduceMotion,
+            }}
+            notifications={notifications}
+            cashBalance={snapshot.cashBalance}
+            primaryWallet={snapshot.primaryWallet}
+          >
+            {children}
+          </AppShell>
+        </BalancePrivacyProvider>
+      </ModalProvider>
     </LocalAdapterProvider>
   );
 }

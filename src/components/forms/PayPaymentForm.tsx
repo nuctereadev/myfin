@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { payPayment } from "@/lib/actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { formatMoney, toStorageAmount, type Currency } from "@/lib/currency";
 import { parseAmountInput } from "@/lib/validations";
 import { useToast } from "@/components/providers/ToastProvider";
@@ -20,6 +20,7 @@ export function PayPaymentForm({
   onDone: () => void;
 }) {
   const { toast } = useToast();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -31,7 +32,7 @@ export function PayPaymentForm({
     setErrors({});
 
     startTransition(async () => {
-      const result = await payPayment(data.id, {
+      const result = await adapter.payments.pay(data.id, {
         amount: toStorageAmount(parseAmountInput(amount), currency),
       });
       if (result.ok) {

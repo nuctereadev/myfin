@@ -2,9 +2,8 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Lock } from "lucide-react";
-import { updateThemePreference } from "@/lib/actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { useToast } from "@/components/providers/ToastProvider";
 import { THEMES, type ThemeMode, type ThemeName } from "@/lib/themes";
 
@@ -17,7 +16,7 @@ interface ThemeSelectorProps {
 
 export function ThemeSelector({ initialThemeName, initialThemeMode, pro }: ThemeSelectorProps) {
   const { toast } = useToast();
-  const router = useRouter();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [themeName, setThemeName] = useState<ThemeName>(
     (THEMES.some((theme) => theme.id === initialThemeName) ? initialThemeName : "ocean") as ThemeName,
@@ -49,10 +48,10 @@ export function ThemeSelector({ initialThemeName, initialThemeMode, pro }: Theme
     setThemeName(next);
     applyToDocument(next, mode);
     startTransition(async () => {
-      const result = await updateThemePreference({ themeName: next, themeMode: mode });
+      const result = await adapter.settings.updateThemePreference({ themeName: next, themeMode: mode });
       if (result.ok) {
         toast("تم اعمال شد");
-        router.refresh();
+        adapter.refresh();
       } else {
         setThemeName(previous);
         applyToDocument(previous, mode);
@@ -66,10 +65,10 @@ export function ThemeSelector({ initialThemeName, initialThemeMode, pro }: Theme
     setMode(next);
     applyToDocument(themeName, next);
     startTransition(async () => {
-      const result = await updateThemePreference({ themeName, themeMode: next });
+      const result = await adapter.settings.updateThemePreference({ themeName, themeMode: next });
       if (result.ok) {
         toast("حالت ظاهری اعمال شد");
-        router.refresh();
+        adapter.refresh();
       } else {
         setMode(previous);
         applyToDocument(themeName, previous);

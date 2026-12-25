@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowLeftRight, Plus, Scale, X } from "lucide-react";
-import type { WalletOverview } from "@/lib/pro-data";
+import type { WalletOverview } from "@/lib/types";
+import { useDataAdapter } from "@/lib/adapter/context";
 import type { Currency } from "@/lib/currency";
 import { formatMoney } from "@/lib/currency";
 import { fa } from "@/lib/format";
@@ -33,7 +33,7 @@ export function WalletsPageShell({
   unit,
   groupFilter = null,
 }: WalletsPageShellProps) {
-  const router = useRouter();
+  const adapter = useDataAdapter();
   const { toast } = useToast();
   const [createOpen, setCreateOpen] = useState(false);
   const [transferFrom, setTransferFrom] = useState<string | null>(null);
@@ -311,7 +311,7 @@ export function WalletsPageShell({
                 }))}
                 onDone={() => {
                   setCreateOpen(false);
-                  router.refresh();
+                  adapter.refresh();
                 }}
               />
             </div>
@@ -359,7 +359,7 @@ export function WalletsPageShell({
                 currency={currency}
                 onDone={() => {
                   setTransferFrom(null);
-                  router.refresh();
+                  adapter.refresh();
                 }}
               />
             </div>

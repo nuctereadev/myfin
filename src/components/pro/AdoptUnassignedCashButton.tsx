@@ -1,24 +1,23 @@
 "use client";
 
 import { useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { Wallet } from "lucide-react";
-import { adoptUnassignedCash } from "@/lib/pro-actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { useToast } from "@/components/providers/ToastProvider";
 
 /** Moves legacy cash (transactions with no wallet) into a primary "صندوق" wallet. */
 export function AdoptUnassignedCashButton() {
-  const router = useRouter();
+  const adapter = useDataAdapter();
   const { toast } = useToast();
   const [pending, startTransition] = useTransition();
 
   function run() {
     startTransition(async () => {
       try {
-        const result = await adoptUnassignedCash();
+        const result = await adapter.wallets.adoptUnassignedCash();
         if (result.ok) {
           toast("موجودی فعلی به کیف پول صندوق منتقل شد");
-          router.refresh();
+          adapter.refresh();
           return;
         }
         toast(result.error ?? "انتقال موجودی انجام نشد", "error");

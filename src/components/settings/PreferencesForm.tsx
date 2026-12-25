@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { updatePreferences } from "@/lib/actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { useToast } from "@/components/providers/ToastProvider";
 import { Field } from "@/components/ui/Field";
 import { FormAlert } from "@/components/forms/formUtils";
@@ -57,7 +56,7 @@ export function PreferencesForm({
   wallets: { id: string; name: string; isPrimary: boolean }[];
 }) {
   const { toast } = useToast();
-  const router = useRouter();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [values, setValues] = useState<Prefs>(initial);
   const [error, setError] = useState<string | null>(null);
@@ -71,11 +70,11 @@ export function PreferencesForm({
     setError(null);
 
     startTransition(async () => {
-      const result = await updatePreferences(values);
+      const result = await adapter.settings.updatePreferences(values);
       if (result.ok) {
         document.body.classList.toggle("reduce-motion", values.reduceMotion);
         toast("تنظیمات ذخیره شد");
-        router.refresh();
+        adapter.refresh();
         return;
       }
       setError(result.error);

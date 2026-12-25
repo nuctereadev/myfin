@@ -1,15 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { updateProfile } from "@/lib/actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { useToast } from "@/components/providers/ToastProvider";
 import { Field } from "@/components/ui/Field";
 import { FormAlert } from "@/components/forms/formUtils";
 
 export function ProfileForm({ initialName }: { initialName: string }) {
   const { toast } = useToast();
-  const router = useRouter();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [name, setName] = useState(initialName);
   const [error, setError] = useState<string | null>(null);
@@ -21,10 +20,10 @@ export function ProfileForm({ initialName }: { initialName: string }) {
     setErrors({});
 
     startTransition(async () => {
-      const result = await updateProfile({ name });
+      const result = await adapter.settings.updateProfile({ name });
       if (result.ok) {
         toast("پروفایل به‌روزرسانی شد");
-        router.refresh();
+        adapter.refresh();
         return;
       }
       setError(result.error);

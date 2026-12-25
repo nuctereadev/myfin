@@ -2,13 +2,13 @@
 
 import { useTransition } from "react";
 import { Check, Minus, Pause, Pencil, Plus, Trash2 } from "lucide-react";
-import { useModal } from "@/components/modals/ModalProvider";
+import { useModal } from "@/components/modals/ModalContext";
 import { useToast } from "@/components/providers/ToastProvider";
-import { deleteGoal, setGoalStatus } from "@/lib/actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { fa, faPercent, formatJalali } from "@/lib/format";
 import { currencyLabel, formatMoney, type Currency } from "@/lib/currency";
 import { clampPercent } from "@/lib/finance";
-import type { GoalDto } from "@/lib/data";
+import type { LocalGoalDto as GoalDto } from "@/lib/local/goals";
 
 const STATUS_LABEL: Record<GoalDto["status"], string> = {
   ACTIVE: "فعال",
@@ -32,6 +32,7 @@ export function GoalCard({
 }) {
   const { open } = useModal();
   const { toast } = useToast();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const unit = currencyLabel(currency);
   const remaining = Math.max(0, goal.targetAmount - goal.savedAmount);
@@ -43,7 +44,8 @@ export function GoalCard({
 
   function changeStatus(status: GoalDto["status"]) {
     startTransition(async () => {
-      const result = await setGoalStatus({ id: goal.id, status });
+      const result = await adapter.goals.setStatus({ id: goal.id, status });
+      if (result.ok) adapter.refresh();
       toast(result.ok ? "وضعیت هدف به‌روزرسانی شد" : result.error, result.ok ? "success" : "error");
     });
   }
@@ -136,7 +138,8 @@ export function GoalCard({
                 data: {
                   title: "حذف هدف",
                   message: `هدف «${goal.title}» حذف شود؟ مبالغ پس‌انداز ثبت‌شده برای این هدف از بین می‌رود.`,
-                  run: () => deleteGoal(goal.id),
+                  run: () => adapter.goals.remove(goal.id),
+                  local: adapter.mode === "local",
                 },
               })
             }

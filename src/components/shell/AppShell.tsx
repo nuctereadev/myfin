@@ -25,7 +25,8 @@ import { hasSeenCoach } from "@/lib/coach";
 import { useCoach, type CoachStep } from "@/components/coach/CoachProvider";
 import { currencyLabel, formatMoney } from "@/lib/currency";
 import type { Currency } from "@/lib/currency";
-import { authClient } from "@/lib/auth-client";
+import { useDataAdapter } from "@/lib/adapter/context";
+import { walletDetailHref } from "@/lib/adapter/routes";
 import { useToast } from "@/components/providers/ToastProvider";
 import { useModal } from "@/components/modals/ModalContext";
 import { NamedIcon } from "@/components/ui/Icon";
@@ -78,6 +79,7 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const adapter = useDataAdapter();
   const { toast } = useToast();
   const { open } = useModal();
   const [signingOut, startSignOut] = useTransition();
@@ -150,9 +152,10 @@ export function AppShell({
   }
 
   function signOut() {
+    if (!adapter.signOut) return;
     startSignOut(async () => {
-      const result = await authClient.signOut();
-      if (result.error) {
+      const ok = await adapter.signOut!();
+      if (!ok) {
         toast("خروج از حساب انجام نشد", "error");
         return;
       }
@@ -270,10 +273,12 @@ export function AppShell({
                 <Settings />
                 تنظیمات
               </Link>
-              <button type="button" onClick={signOut} disabled={signingOut}>
-                <LogOut />
-                {signingOut ? "در حال خروج…" : "خروج از حساب"}
-              </button>
+              {adapter.signOut ? (
+                <button type="button" onClick={signOut} disabled={signingOut}>
+                  <LogOut />
+                  {signingOut ? "در حال خروج…" : "خروج از حساب"}
+                </button>
+              ) : null}
             </nav>
           </div>
 
@@ -285,7 +290,9 @@ export function AppShell({
                     <button
                       type="button"
                       className="side-account-main"
-                      onClick={() => router.push(`/wallets/${primaryWallet.id}`)}
+                      onClick={() =>
+                        router.push(walletDetailHref(primaryWallet.id, adapter.mode))
+                      }
                       title="مشاهده جزئیات کیف پول"
                     >
                       <span className="side-account-label">
@@ -408,10 +415,12 @@ export function AppShell({
                   <Settings />
                   تنظیمات
                 </Link>
-                <button type="button" onClick={signOut} disabled={signingOut}>
-                  <LogOut />
-                  خروج از حساب
-                </button>
+                {adapter.signOut ? (
+                  <button type="button" onClick={signOut} disabled={signingOut}>
+                    <LogOut />
+                    خروج از حساب
+                  </button>
+                ) : null}
               </div>
             </div>
 
@@ -514,7 +523,7 @@ export function AppShell({
         ))}
       </nav>
 
-      <InstallPrompt />
+      {adapter.mode === "web" ? <InstallPrompt /> : null}
     </>
   );
 }

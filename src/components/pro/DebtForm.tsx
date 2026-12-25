@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { createDebt, updateDebt } from "@/lib/pro-actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { DEBT_TYPE_LABELS } from "@/lib/pro-constants";
 import { todayInput } from "@/lib/format";
 import { toStorageAmount, toDisplayInput, type Currency } from "@/lib/currency";
@@ -47,6 +47,7 @@ export function DebtForm({
 }) {
   const { toast } = useToast();
   const router = useRouter();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -97,12 +98,14 @@ export function DebtForm({
 
     startTransition(async () => {
       const result = initial
-        ? await updateDebt(initial.id, payload)
-        : await createDebt(payload);
+        ? await adapter.debts.updateDebt(initial.id, payload)
+        : await adapter.debts.createDebt(payload);
       if (result.ok) {
         toast(initial ? "بدهی/طلب بهروزرسانی شد" : "بدهی/طلب ثبت شد");
-        if (initial) router.refresh();
-        else router.push("/debts");
+        if (!initial && adapter.mode === "web") {
+          router.push("/debts");
+        }
+        adapter.refresh();
         onDone?.();
         return;
       }

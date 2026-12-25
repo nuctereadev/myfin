@@ -1,21 +1,33 @@
 "use client";
 
-import { useModal } from "@/components/modals/ModalProvider";
-import { cancelWalletTransfer } from "@/lib/pro-actions";
+import { useModal } from "@/components/modals/ModalContext";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { formatJalali } from "@/lib/format";
 import { formatMoney, type Currency } from "@/lib/currency";
 import { NamedIcon } from "@/components/ui/Icon";
-import type { WalletTransferItem } from "@/lib/pro-data";
 import { X } from "lucide-react";
+
+export interface TransferListItem {
+  id: string;
+  direction: "IN" | "OUT";
+  otherWalletId: string;
+  otherWalletName: string;
+  amount: number;
+  date: string;
+  note: string | null;
+  reference: string | null;
+  cancelledAt: string | null;
+}
 
 export function WalletTransfersList({
   transfers,
   currency,
 }: {
-  transfers: WalletTransferItem[];
+  transfers: TransferListItem[];
   currency: Currency;
 }) {
   const { open } = useModal();
+  const adapter = useDataAdapter();
 
   if (transfers.length === 0) {
     return (
@@ -67,7 +79,8 @@ export function WalletTransfersList({
                       message: `انتقال ${formatMoney(transfer.amount, currency)} ${
                         out ? "به" : "از"
                       } «${transfer.otherWalletName}» لغو شود؟ اثر آن از موجودی هر دو حساب برداشته می‌شود.`,
-                      run: () => cancelWalletTransfer(transfer.id),
+                      run: () => adapter.wallets.cancelWalletTransfer(transfer.id),
+                      local: adapter.mode === "local",
                     },
                   })
                 }

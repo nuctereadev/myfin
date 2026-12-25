@@ -7,9 +7,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import type { Currency } from "@/lib/currency";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { MODAL_TITLES, type ModalState } from "./types";
 import { TransactionForm } from "@/components/forms/TransactionForm";
 import { TransactionDetail } from "@/components/transactions/TransactionDetail";
@@ -67,15 +68,15 @@ export function ModalProvider({
   thirdPartyPurchases?: boolean;
   children: ReactNode;
 }) {
-  const router = useRouter();
+  const adapter = useDataAdapter();
   const pathname = usePathname();
   const [state, setState] = useState<ModalState | null>(null);
 
   const close = useCallback(() => setState(null), []);
   const finish = useCallback(() => {
     setState(null);
-    router.refresh();
-  }, [router]);
+    adapter.refresh();
+  }, [adapter]);
   // Transaction writes live in local SQLite and refresh through subscriptions.
   const finishLocal = useCallback(() => {
     setState(null);

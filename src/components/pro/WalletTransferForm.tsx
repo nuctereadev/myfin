@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowLeftRight } from "lucide-react";
-import { createWalletTransfer } from "@/lib/pro-actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { todayInput } from "@/lib/format";
 import { currencyLabel, formatMoney, toStorageAmount, type Currency } from "@/lib/currency";
 import { parseAmountInput } from "@/lib/validations";
@@ -31,7 +30,7 @@ export function WalletTransferForm({
   onDone?: () => void;
 }) {
   const { toast } = useToast();
-  const router = useRouter();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -80,7 +79,7 @@ export function WalletTransferForm({
     }
 
     startTransition(async () => {
-      const result = await createWalletTransfer({
+      const result = await adapter.wallets.createWalletTransfer({
         fromWalletId,
         toWalletId,
         amount: toStorageAmount(parseAmountInput(amount), currency),
@@ -93,7 +92,7 @@ export function WalletTransferForm({
         setAmount("");
         setNote("");
         setReference("");
-        router.refresh();
+        adapter.refresh();
         onDone?.();
         return;
       }

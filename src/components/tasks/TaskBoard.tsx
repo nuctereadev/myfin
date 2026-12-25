@@ -31,13 +31,7 @@ import {
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/providers/ToastProvider";
-import {
-  createTask,
-  deleteTask,
-  duplicateTask,
-  rescheduleTask,
-  toggleTask,
-} from "@/lib/task-actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import {
   TASK_KIND_LABELS,
   TASK_PRIORITIES,
@@ -50,7 +44,7 @@ import {
   type TaskView,
 } from "@/lib/task-defs";
 import { fa, formatJalali, formatJalaliLong, todayInput } from "@/lib/format";
-import type { TaskBoardData, TaskDto } from "@/lib/tasks";
+import type { TaskBoardData, TaskDto } from "@/lib/types";
 import { TaskForm } from "./TaskForm";
 
 const NOTIFY_STORE = "myfin:tasks:reminders";
@@ -270,6 +264,7 @@ function groupTasks(tasks: TaskDto[], view: TaskView): TaskGroup[] {
 
 export function TaskBoard({ data }: { data: TaskBoardData }) {
   const { toast } = useToast();
+  const adapter = useDataAdapter();
   const [, startTransition] = useTransition();
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -497,19 +492,22 @@ export function TaskBoard({ data }: { data: TaskBoardData }) {
   function toggle(task: TaskDto) {
     setBusyId(task.id);
     startTransition(async () => {
-      const result = await toggleTask(task.id);
+      const result = await adapter.tasks.toggle(task.id);
       if (!result.ok) {
         toast(result.error, "error");
-      } else if (task.kind === "GOAL") {
-        toast(
-          result.data?.done ? "پیشرفت امروز ثبت شد ✓" : "پیشرفت امروز لغو شد",
-          "success",
-        );
       } else {
-        toast(
-          result.data?.done ? "انجام شد ✓" : "به حالت انجام‌نشده برگشت",
-          "success",
-        );
+        adapter.refresh();
+        if (task.kind === "GOAL") {
+          toast(
+            result.data?.done ? "پیشرفت امروز ثبت شد ✓" : "پیشرفت امروز لغو شد",
+            "success",
+          );
+        } else {
+          toast(
+            result.data?.done ? "انجام شد ✓" : "به حالت انجام‌نشده برگشت",
+            "success",
+          );
+        }
       }
       setBusyId(null);
     });
@@ -525,10 +523,11 @@ export function TaskBoard({ data }: { data: TaskBoardData }) {
     }
     setBusyId(task.id);
     startTransition(async () => {
-      const result = await deleteTask(task.id);
+      const result = await adapter.tasks.remove(task.id);
       if (result.ok) {
         toast("تسک حذف شد");
         setDetailId(null);
+        adapter.refresh();
       } else {
         toast(result.error, "error");
       }
@@ -539,10 +538,11 @@ export function TaskBoard({ data }: { data: TaskBoardData }) {
   function duplicate(task: TaskDto) {
     setBusyId(task.id);
     startTransition(async () => {
-      const result = await duplicateTask(task.id);
+      const result = await adapter.tasks.duplicate(task.id);
       if (result.ok) {
         toast("یک نسخه از تسک ساخته شد");
         setDetailId(null);
+        adapter.refresh();
       } else {
         toast(result.error, "error");
       }
@@ -553,7 +553,7 @@ export function TaskBoard({ data }: { data: TaskBoardData }) {
   function snooze(task: TaskDto, days: number) {
     setBusyId(task.id);
     startTransition(async () => {
-      const result = await rescheduleTask(task.id, days);
+      const result = await adapter.tasks.reschedule(task.id, days);
       if (result.ok) {
         toast(
           days === 1
@@ -563,6 +563,7 @@ export function TaskBoard({ data }: { data: TaskBoardData }) {
               : "به هفته بعد موکول شد",
         );
         setDetailId(null);
+        adapter.refresh();
       } else {
         toast(result.error, "error");
       }
@@ -576,7 +577,7 @@ export function TaskBoard({ data }: { data: TaskBoardData }) {
     if (!title || quickPending) return;
     setQuickPending(true);
     startTransition(async () => {
-      const result = await createTask({
+      const result = await adapter.tasks.create({
         title,
         kind: "TASK",
         priority: "MEDIUM",
@@ -585,6 +586,7 @@ export function TaskBoard({ data }: { data: TaskBoardData }) {
       if (result.ok) {
         setQuickTitle("");
         toast("تسک اضافه شد");
+        adapter.refresh();
       } else {
         toast(result.error, "error");
       }

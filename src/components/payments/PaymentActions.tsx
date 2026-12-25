@@ -1,24 +1,18 @@
 "use client";
 
 import { useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { Ban, Check, CreditCard, Pencil, RotateCcw, Trash2 } from "lucide-react";
-import { useModal } from "@/components/modals/ModalProvider";
+import { useModal } from "@/components/modals/ModalContext";
 import { useToast } from "@/components/providers/ToastProvider";
-import {
-  cancelPayment,
-  deletePayment,
-  markPaymentPaid,
-  markPaymentUnpaid,
-} from "@/lib/actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { toISODateInput } from "@/lib/format";
-import type { PaymentDto } from "@/lib/data";
+import type { LocalPaymentDto as PaymentDto } from "@/lib/local/payments";
 import type { ActionResult } from "@/lib/validations";
 
 export function PaymentActions({ payment }: { payment: PaymentDto }) {
   const { open } = useModal();
   const { toast } = useToast();
-  const router = useRouter();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
 
   function run(action: () => Promise<ActionResult>, successMessage: string) {
@@ -29,7 +23,7 @@ export function PaymentActions({ payment }: { payment: PaymentDto }) {
         return;
       }
       toast(successMessage);
-      router.refresh();
+      adapter.refresh();
     });
   }
 
@@ -51,7 +45,8 @@ export function PaymentActions({ payment }: { payment: PaymentDto }) {
               data: {
                 title: "لغو تسویه پرداخت",
                 message: `تسویه «${payment.title}» لغو شود؟ تراکنش‌های ثبت‌شده بابت این پرداخت حذف می‌شوند.`,
-                run: () => markPaymentUnpaid(payment.id),
+                run: () => adapter.payments.markUnpaid(payment.id),
+                local: adapter.mode === "local",
               },
             })
           }
@@ -88,7 +83,7 @@ export function PaymentActions({ payment }: { payment: PaymentDto }) {
               title="تسویه کامل"
               aria-label="تسویه کامل"
               disabled={pending}
-              onClick={() => run(() => markPaymentPaid(payment.id), "پرداخت تسویه شد")}
+              onClick={() => run(() => adapter.payments.markPaid(payment.id), "پرداخت تسویه شد")}
             >
               <Check />
               <span className="sr-only">تسویه</span>
@@ -100,7 +95,7 @@ export function PaymentActions({ payment }: { payment: PaymentDto }) {
             title="لغو پرداخت"
             aria-label="لغو پرداخت"
             disabled={pending}
-            onClick={() => run(() => cancelPayment(payment.id), "پرداخت لغو شد")}
+            onClick={() => run(() => adapter.payments.cancel(payment.id), "پرداخت لغو شد")}
           >
             <Ban />
           </button>
@@ -145,7 +140,8 @@ export function PaymentActions({ payment }: { payment: PaymentDto }) {
                   ? "تراکنش‌های ثبت‌شده بابت تسویه آن هم حذف خواهند شد."
                   : ""
               }`,
-              run: () => deletePayment(payment.id),
+              run: () => adapter.payments.remove(payment.id),
+              local: adapter.mode === "local",
             },
           })
         }

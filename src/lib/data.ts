@@ -38,94 +38,43 @@ function startOfToday(now = tehranCalendarDate()): Date {
 /* DTOs                                                                        */
 /* -------------------------------------------------------------------------- */
 
-export type PaymentKind =
-  | "BILL"
-  | "DEBT"
-  | "INSTALLMENT"
-  | "SUBSCRIPTION"
-  | "RECEIVABLE";
+import type {
+  BudgetsData,
+  BudgetRow,
+  DashboardData,
+  GoalContributionDto,
+  GoalDto,
+  GoalStatus,
+  InvestmentDto,
+  InvestmentsData,
+  NotificationItem,
+  PaymentDto,
+  PaymentKind,
+  RangeKey,
+  ReportsData,
+  TransactionDto,
+  TransactionFilters,
+  TransactionListResult,
+} from "./types";
 
-export interface TransactionDto {
-  id: string;
-  title: string;
-  amount: number;
-  type: "INCOME" | "EXPENSE";
-  category: string;
-  categoryLabel: string;
-  categoryColor: string;
-  categoryIcon: string;
-  budgetId: string | null;
-  date: string;
-  /** Moment the transaction was recorded; its local time is the transaction clock. */
-  createdAt: string;
-  note: string | null;
-  kind?: string;
-  paymentSource?: string;
-  walletName?: string | null;
-  affectsCash?: boolean;
-  affectsReports?: boolean;
-}
-
-export interface PaymentDto {
-  id: string;
-  title: string;
-  amount: number;
-  paidAmount: number;
-  remaining: number;
-  dueDate: string;
-  kind: PaymentKind;
-  status: PaymentStatus;
-  paidAt: string | null;
-  cancelledAt: string | null;
-  recurring: boolean;
-  note: string | null;
-}
-
-export type GoalStatus = "ACTIVE" | "COMPLETED" | "PAUSED" | "ARCHIVED";
-
-export interface GoalContributionDto {
-  id: string;
-  amount: number;
-  direction: "DEPOSIT" | "WITHDRAW";
-  date: string;
-  note: string | null;
-}
-
-export interface GoalDto {
-  id: string;
-  title: string;
-  targetAmount: number;
-  savedAmount: number;
-  progress: number;
-  color: string;
-  targetDate: string | null;
-  status: GoalStatus;
-  priority: number;
-  monthlyTarget: number | null;
-  description: string | null;
-  createdAt: string;
-  contributions: GoalContributionDto[];
-}
-
-export interface InvestmentDto {
-  id: string;
-  name: string;
-  kind: InvestmentKind;
-  amountInvested: number;
-  currentValue: number;
-  profit: number;
-  profitPercent: number | null;
-  purchasedAt: string;
-  note: string | null;
-}
-
-export interface NotificationItem {
-  id: string;
-  icon: string;
-  text: string;
-  time: string;
-  tone: "info" | "warn" | "ok";
-}
+export type {
+  BudgetsData,
+  BudgetRow,
+  DashboardData,
+  GoalContributionDto,
+  GoalDto,
+  GoalStatus,
+  InvestmentDto,
+  InvestmentsData,
+  NotificationItem,
+  PaymentDto,
+  PaymentKind,
+  RangeKey,
+  ReportsData,
+  TransactionDto,
+  TransactionFilters,
+  TransactionListResult,
+};
 
 /* -------------------------------------------------------------------------- */
 /* Helpers                                                                     */
@@ -167,29 +116,6 @@ function toPaymentDto(
 /* -------------------------------------------------------------------------- */
 /* Dashboard                                                                   */
 /* -------------------------------------------------------------------------- */
-
-export interface DashboardData {
-  balance: number;
-  balanceTitle: string;
-  monthLabel: string;
-  monthIncome: number;
-  monthExpense: number;
-  monthSavings: number;
-  balanceChangePct: number | null;
-  previousMonthIncome: number;
-  previousMonthExpense: number;
-  series: MonthSeriesPoint[];
-  sparkline: number[] | null;
-  categories: CategorySlice[];
-  upcoming: PaymentDto[];
-  topGoal: GoalDto | null;
-  hasAnyTransaction: boolean;
-  allocatedTotal: number;
-  budgetCommitted: number;
-  goalCommitted: number;
-  availableBalance: number;
-  activeBudgets: number;
-}
 
 export async function getDashboardData(
   userId: string,
@@ -322,22 +248,6 @@ export async function getDashboardData(
 /* -------------------------------------------------------------------------- */
 /* Transactions                                                                */
 /* -------------------------------------------------------------------------- */
-
-export type RangeKey = "month" | "3m" | "year" | "all";
-
-export interface TransactionFilters {
-  q?: string;
-  category?: string;
-  range?: RangeKey;
-  page?: number;
-}
-
-export interface TransactionListResult {
-  rows: TransactionDto[];
-  total: number;
-  page: number;
-  pageCount: number;
-}
 
 function rangeBounds(range: RangeKey, now = tehranCalendarDate()): { gte?: Date; lt?: Date } {
   const current = currentMonthSlot(now);
@@ -482,22 +392,6 @@ export async function getGoals(userId: string): Promise<GoalDto[]> {
 /* Budgets                                                                     */
 /* -------------------------------------------------------------------------- */
 
-export type BudgetRow = EnvelopeRow;
-
-export interface BudgetsData {
-  monthLabel: string;
-  rows: BudgetRow[];
-  totalAllocated: number;
-  totalSpent: number;
-  totalRemaining: number;
-  balance: number;
-  available: number;
-  goalCommitted: number;
-  categoryOptions: CategoryOption[];
-  overspent: number;
-  warning: number;
-}
-
 export async function getBudgets(userId: string): Promise<BudgetsData> {
   const data = await loadEnvelopeData(userId);
   const label = currentMonthSlot(tehranCalendarDate()).label;
@@ -522,15 +416,6 @@ export async function getBudgets(userId: string): Promise<BudgetsData> {
 /* -------------------------------------------------------------------------- */
 /* Investments                                                                 */
 /* -------------------------------------------------------------------------- */
-
-export interface InvestmentsData {
-  investments: InvestmentDto[];
-  totalInvested: number;
-  totalValue: number;
-  totalProfit: number;
-  totalProfitPercent: number | null;
-  allocation: CategorySlice[];
-}
 
 export async function getInvestments(userId: string): Promise<InvestmentsData> {
   const rows = await prisma.investment.findMany({
@@ -593,19 +478,6 @@ export async function getInvestments(userId: string): Promise<InvestmentsData> {
 /* -------------------------------------------------------------------------- */
 /* Reports                                                                     */
 /* -------------------------------------------------------------------------- */
-
-export interface ReportsData {
-  series: MonthSeriesPoint[];
-  monthLabel: string;
-  income: number;
-  expense: number;
-  savings: number;
-  incomeChange: number | null;
-  expenseChange: number | null;
-  savingsChange: number | null;
-  categories: CategorySlice[];
-  hasData: boolean;
-}
 
 export async function getReports(
   userId: string,

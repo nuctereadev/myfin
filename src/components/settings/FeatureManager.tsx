@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Lock, ExternalLink } from "lucide-react";
-import { toggleFeature } from "@/lib/feature-actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { useToast } from "@/components/providers/ToastProvider";
 import { NamedIcon } from "@/components/ui/Icon";
 import type { FeatureState } from "@/lib/feature-defs";
@@ -18,6 +18,7 @@ const CATEGORY_ORDER = ["core", "wallets", "planning", "reports"];
 
 export function FeatureManager({ features }: { features: FeatureState[] }) {
   const { toast } = useToast();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [state, setState] = useState<Record<string, boolean>>(
     Object.fromEntries(features.map((feature) => [feature.key, feature.enabled])),
@@ -31,9 +32,10 @@ export function FeatureManager({ features }: { features: FeatureState[] }) {
     }
     setBusy(feature.key);
     startTransition(async () => {
-      const result = await toggleFeature({ key: feature.key, enabled: next });
+      const result = await adapter.settings.toggleFeature({ key: feature.key, enabled: next });
       if (result.ok) {
         setState((prev) => ({ ...prev, [feature.key]: next }));
+        adapter.refresh();
         toast(
           next ? `«${feature.title}» فعال شد` : `«${feature.title}» غیرفعال شد`,
           "success",

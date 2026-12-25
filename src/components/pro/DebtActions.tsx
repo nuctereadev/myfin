@@ -1,8 +1,8 @@
 "use client";
 
 import { Ban, RotateCcw } from "lucide-react";
-import { useModal } from "@/components/modals/ModalProvider";
-import { cancelDebt, reverseDebtPayment } from "@/lib/pro-actions";
+import { useModal } from "@/components/modals/ModalContext";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { formatMoney, type Currency } from "@/lib/currency";
 
 export function CancelDebtButton({
@@ -15,6 +15,7 @@ export function CancelDebtButton({
   disabled: boolean;
 }) {
   const { open } = useModal();
+  const adapter = useDataAdapter();
   return (
     <button
       type="button"
@@ -26,7 +27,8 @@ export function CancelDebtButton({
           data: {
             title: "لغو بدهی/طلب",
             message: `«${title}» لغو شود؟ بدهی‌های دارای پرداخت قابل لغو نیستند و سابقه پرداخت حذف نمی‌شود.`,
-            run: () => cancelDebt(id),
+            run: () => adapter.debts.cancelDebt(id),
+            local: adapter.mode === "local",
           },
         })
       }
@@ -47,6 +49,7 @@ export function ReverseDebtPaymentButton({
   currency: Currency;
 }) {
   const { open } = useModal();
+  const adapter = useDataAdapter();
   return (
     <button
       type="button"
@@ -59,7 +62,8 @@ export function ReverseDebtPaymentButton({
           data: {
             title: "برگشت پرداخت",
             message: `پرداخت ${formatMoney(amount, currency)} برگشت بخورد؟ تراکنش مربوط به‌صورت نرم حذف و موجودی کیف پول اصلاح می‌شود.`,
-            run: () => reverseDebtPayment(paymentId),
+            run: () => adapter.debts.reverseDebtPayment(paymentId),
+            local: adapter.mode === "local",
           },
         })
       }

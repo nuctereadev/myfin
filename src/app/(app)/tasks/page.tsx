@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/session";
 import { getEnabledFeatureKeys } from "@/lib/features";
 import { getTaskBoard } from "@/lib/tasks";
-import { TaskBoard } from "@/components/tasks/TaskBoard";
-import { TasksGate } from "@/components/tasks/TasksGate";
+import { TasksView } from "@/components/views/TasksView";
 
 export const metadata: Metadata = {
   title: "تسک‌ها و یادآورها",
@@ -12,9 +11,8 @@ export const metadata: Metadata = {
 export default async function TasksPage() {
   const { user } = await requireUser();
   const features = await getEnabledFeatureKeys(user.id);
+  const enabled = features.tasks === true;
+  const data = enabled ? await getTaskBoard(user.id) : null;
 
-  if (features.tasks !== true) return <TasksGate />;
-
-  const data = await getTaskBoard(user.id);
-  return <TaskBoard data={data} />;
+  return <TasksView initialEnabled={enabled} initialData={data} />;
 }

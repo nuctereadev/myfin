@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
-import { createWallet, updateWallet } from "@/lib/pro-actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import {
   WALLET_TYPES,
   WALLET_TYPE_KEYS,
@@ -53,7 +52,7 @@ export function WalletForm({
   onDone,
 }: WalletFormProps) {
   const { toast } = useToast();
-  const router = useRouter();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -112,12 +111,12 @@ export function WalletForm({
 
     startTransition(async () => {
       const result = initial
-        ? await updateWallet(initial.id, payload)
-        : await createWallet(payload);
+        ? await adapter.wallets.updateWallet(initial.id, payload)
+        : await adapter.wallets.createWallet(payload);
       if (result.ok) {
         toast(initial ? "کیف پول به‌روزرسانی شد" : "کیف پول ساخته شد");
         onDone?.();
-        if (!onDone) router.refresh();
+        if (!onDone) adapter.refresh();
         return;
       }
       setError(result.error);

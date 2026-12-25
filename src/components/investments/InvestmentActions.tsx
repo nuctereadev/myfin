@@ -1,13 +1,14 @@
 "use client";
 
 import { Pencil, Trash2 } from "lucide-react";
-import { useModal } from "@/components/modals/ModalProvider";
-import { deleteInvestment } from "@/lib/actions";
+import { useModal } from "@/components/modals/ModalContext";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { toISODateInput } from "@/lib/format";
-import type { InvestmentDto } from "@/lib/data";
+import type { LocalInvestmentDto as InvestmentDto } from "@/lib/local/investments";
 
 export function InvestmentActions({ investment }: { investment: InvestmentDto }) {
   const { open } = useModal();
+  const adapter = useDataAdapter();
 
   return (
     <div className="tacts">
@@ -44,7 +45,8 @@ export function InvestmentActions({ investment }: { investment: InvestmentDto })
             data: {
               title: "حذف سرمایه‌گذاری",
               message: `سرمایه‌گذاری «${investment.name}» حذف شود؟`,
-              run: () => deleteInvestment(investment.id),
+              run: () => adapter.investments.remove(investment.id),
+              local: adapter.mode === "local",
             },
           })
         }

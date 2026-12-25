@@ -1,23 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Pin } from "lucide-react";
-import { setPrimaryWallet } from "@/lib/pro-actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { useToast } from "@/components/providers/ToastProvider";
 
 export function PrimaryWalletButton({ id }: { id: string }) {
-  const router = useRouter();
+  const adapter = useDataAdapter();
   const { toast } = useToast();
   const [busy, setBusy] = useState(false);
 
   async function makePrimary() {
     setBusy(true);
     try {
-      const result = await setPrimaryWallet(id);
+      const result = await adapter.wallets.setPrimaryWallet(id);
       if (result.ok) {
         toast("به‌عنوان کیف پول اصلی انتخاب شد");
-        router.refresh();
+        adapter.refresh();
       } else {
         toast(result.error ?? "انتخاب کیف پول اصلی انجام نشد", "error");
       }

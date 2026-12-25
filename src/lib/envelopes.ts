@@ -9,6 +9,9 @@ import { getCategoryMap, resolveCategory } from "./categories";
 import { categoryMeta } from "./constants";
 import { getCashBalance } from "./pro-data";
 import { tehranCalendarDate } from "./format";
+import type { EnvelopeRow } from "./types";
+
+export type { EnvelopeRow };
 
 export interface EnvelopePeriod {
   type: BudgetPeriodType;
@@ -16,24 +19,6 @@ export interface EnvelopePeriod {
   key: string;
   start: Date;
   end: Date;
-}
-
-export interface EnvelopeRow {
-  id: string;
-  category: string;
-  label: string;
-  color: string;
-  icon: string;
-  allocated: number;
-  limit: number;
-  spent: number;
-  remaining: number;
-  percent: number;
-  periodType: BudgetPeriodType;
-  periodLabel: string;
-  rollover: boolean;
-  isRecurring: boolean;
-  note: string | null;
 }
 
 export interface EnvelopeData {

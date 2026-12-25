@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { addGoalFunds } from "@/lib/actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { formatMoney, toStorageAmount, type Currency } from "@/lib/currency";
 import { parseAmountInput } from "@/lib/validations";
 import { useToast } from "@/components/providers/ToastProvider";
@@ -20,6 +20,7 @@ export function FundGoalForm({
   onDone: () => void;
 }) {
   const { toast } = useToast();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -37,7 +38,7 @@ export function FundGoalForm({
     };
 
     startTransition(async () => {
-      const result = await addGoalFunds(payload);
+      const result = await adapter.goals.addFunds(payload);
       if (result.ok) {
         toast(
           data.direction === "WITHDRAW"

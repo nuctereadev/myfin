@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { createPayment, updatePayment } from "@/lib/actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { PAYMENT_KINDS, type PaymentKind } from "@/lib/constants";
 import { todayInput } from "@/lib/format";
 import { toDisplayInput, toStorageAmount, type Currency } from "@/lib/currency";
@@ -23,6 +23,7 @@ export function PaymentForm({
   onDone: () => void;
 }) {
   const { toast } = useToast();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -51,8 +52,8 @@ export function PaymentForm({
 
     startTransition(async () => {
       const result = initial
-        ? await updatePayment(initial.id, payload)
-        : await createPayment(payload);
+        ? await adapter.payments.update(initial.id, payload)
+        : await adapter.payments.create(payload);
 
       if (result.ok) {
         toast(initial ? "پرداخت ویرایش شد" : "پرداخت ثبت شد");

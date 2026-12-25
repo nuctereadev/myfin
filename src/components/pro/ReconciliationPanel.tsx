@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -14,17 +13,8 @@ import {
   Undo2,
   Wrench,
 } from "lucide-react";
-import {
-  adjustReconciliation,
-  deleteReconciliationDraft,
-  dismissReconciliation,
-  recordReconciliation,
-  reverseReconciliation,
-  updateReconciliationDraft,
-  verifyReconciliation,
-  verifyTransaction,
-} from "@/lib/pro-actions";
-import type { ReconciliationData, ReconciliationRow } from "@/lib/pro-data";
+import { useDataAdapter } from "@/lib/adapter/context";
+import type { ReconciliationData, ReconciliationRow } from "@/lib/types";
 import {
   RECONCILIATION_STATUS_LABELS,
   walletDisplayMeta,
@@ -44,7 +34,7 @@ import {
   parseAmountInput,
   type ActionResult,
 } from "@/lib/validations";
-import { useModal } from "@/components/modals/ModalProvider";
+import { useModal } from "@/components/modals/ModalContext";
 import { useToast } from "@/components/providers/ToastProvider";
 import { Field } from "@/components/ui/Field";
 import { AmountInput } from "@/components/ui/AmountInput";
@@ -67,7 +57,7 @@ export function ReconciliationPanel({
 }) {
   const { open } = useModal();
   const { toast } = useToast();
-  const router = useRouter();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -147,7 +137,7 @@ export function ReconciliationPanel({
         return;
       }
       toast(message);
-      router.refresh();
+      adapter.refresh();
     });
   }
 
@@ -157,7 +147,7 @@ export function ReconciliationPanel({
     setErrors({});
     setOutcome(null);
     startTransition(async () => {
-      const result = await recordReconciliation({
+      const result = await adapter.reconciliation.record({
         walletId: selected.id,
         actualBalance:
           actual === "" ? 0 : toStorageAmount(parseAmountInput(actual), currency),
@@ -175,7 +165,7 @@ export function ReconciliationPanel({
       setNote("");
       setReconDate(todayInput());
       if (payload.id) setAutoAdjustId(payload.id);
-      router.refresh();
+      adapter.refresh();
     });
   }
 
@@ -209,7 +199,7 @@ export function ReconciliationPanel({
     if (Object.keys(fieldErrors).length > 0) return;
     const row = adjusting;
     startTransition(async () => {
-      const result = await adjustReconciliation({
+      const result = await adapter.reconciliation.adjust({
         id: row.id,
         confirm: true,
         reason: adjustReason || undefined,
@@ -232,7 +222,7 @@ export function ReconciliationPanel({
       setAdjustAmount("");
       setAckLarge(false);
       toast("اصلاح موجودی ثبت شد");
-      router.refresh();
+      adapter.refresh();
     });
   }
 
@@ -250,7 +240,7 @@ export function ReconciliationPanel({
     if (!editing) return;
     setEditError(null);
     startTransition(async () => {
-      const result = await updateReconciliationDraft({
+      const result = await adapter.reconciliation.updateDraft({
         id: editing.id,
         actualBalance: toStorageAmount(parseAmountInput(editActual), currency),
         reconciliationDate: editDate,
@@ -263,7 +253,7 @@ export function ReconciliationPanel({
       }
       setEditing(null);
       toast("پیش‌نویس سند ویرایش شد");
-      router.refresh();
+      adapter.refresh();
     });
   }
 
@@ -288,10 +278,11 @@ export function ReconciliationPanel({
             : "این تطبیق رد شود؟ هیچ تغییری در موجودی اعمال نمی‌شود و سابقه آن حفظ می‌گردد.",
         run: () =>
           reversing
-            ? reverseReconciliation({ id: row.id, confirm: true })
+            ? adapter.reconciliation.reverse({ id: row.id, confirm: true })
             : deleting
-              ? deleteReconciliationDraft(row.id)
-              : dismissReconciliation(row.id),
+              ? adapter.reconciliation.deleteDraft(row.id)
+              : adapter.reconciliation.dismiss(row.id),
+        local: adapter.mode === "local",
       },
     });
   }
@@ -513,7 +504,7 @@ export function ReconciliationPanel({
                             disabled={pending}
                             onClick={() =>
                               run(
-                                () => verifyTransaction({ id: transaction.id }),
+                                () => adapter.reconciliation.verifyTransaction({ id: transaction.id }),
                                 "تراکنش تأیید شد",
                               )
                             }
@@ -860,7 +851,7 @@ export function ReconciliationPanel({
                               disabled={pending}
                               onClick={() =>
                                 run(
-                                  () => verifyReconciliation(row.id),
+                                  () => adapter.reconciliation.verify(row.id),
                                   "تطبیق تأیید شد",
                                 )
                               }

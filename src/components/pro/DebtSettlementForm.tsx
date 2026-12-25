@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { collectReceivable, payDebt } from "@/lib/pro-actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { todayInput } from "@/lib/format";
 import { formatMoney, toStorageAmount, type Currency } from "@/lib/currency";
 import { parseAmountInput } from "@/lib/validations";
@@ -28,7 +27,7 @@ export function DebtSettlementForm({
   currency: Currency;
 }) {
   const { toast } = useToast();
-  const router = useRouter();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -54,13 +53,13 @@ export function DebtSettlementForm({
 
     startTransition(async () => {
       const result = isPayable
-        ? await payDebt(payload)
-        : await collectReceivable(payload);
+        ? await adapter.debts.payDebt(payload)
+        : await adapter.debts.collectReceivable(payload);
       if (result.ok) {
         toast(isPayable ? "پرداخت بدهی ثبت شد" : "وصول طلب ثبت شد");
         setAmount("");
         setNote("");
-        router.refresh();
+        adapter.refresh();
         return;
       }
       setError(result.error);

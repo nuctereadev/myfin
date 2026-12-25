@@ -1,27 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getEntitlements } from "@/lib/plans";
 import { getEnabledFeatureKeys } from "@/lib/features";
 import { getDebtDetail, getWalletOptions } from "@/lib/pro-data";
-import {
-  DEBT_STATUS_LABELS,
-  DEBT_STATUS_PILL,
-  DEBT_TYPE_LABELS,
-} from "@/lib/pro-constants";
-import { formatJalali } from "@/lib/format";
-import { currencyLabel, formatMoney } from "@/lib/currency";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { NamedIcon } from "@/components/ui/Icon";
-import { ProGate } from "@/components/pro/ProGate";
-import { DebtForm } from "@/components/pro/DebtForm";
-import { DebtSettlementForm } from "@/components/pro/DebtSettlementForm";
-import {
-  CancelDebtButton,
-  ReverseDebtPaymentButton,
-} from "@/components/pro/DebtActions";
+import { DebtDetailView } from "@/components/views/DebtDetailView";
 
 export const metadata: Metadata = {
   title: "جزئیات بدهی/طلب",
@@ -34,276 +18,24 @@ export default async function DebtDetailPage({
 }) {
   const { id } = await params;
   const { user, preferences } = await requireUser();
-  const { entitlements } = await getEntitlements(user.id, user.role);
-  const [detail, wallets, features] = await Promise.all([
+  const [{ entitlements }, detail, wallets, features] = await Promise.all([
+    getEntitlements(user.id, user.role),
     getDebtDetail(user.id, id),
     getWalletOptions(user.id),
     getEnabledFeatureKeys(user.id),
   ]);
   if (!detail) notFound();
 
-  const { debt, payments, linkedTransactions } = detail;
-  const currency = preferences.currency;
-  const unit = currencyLabel(currency);
-  const isPayable = debt.type === "PAYABLE";
-  const canAccess = isPayable ? entitlements.debts : entitlements.receivables;
-  const allowAttachment = features.documentArchive === true;
-  const open = debt.status !== "PAID" && debt.status !== "CANCELLED";
-
   return (
-    <div>
-      <PageHeader
-        title={debt.title}
-        subtitle={`${DEBT_TYPE_LABELS[debt.type]} • ${debt.personName}`}
-        actions={
-          <div className="budget-page-actions">
-            <Link className="btn ghost sm" href="/debts">
-              <ArrowLeft size={15} />
-              بازگشت
-            </Link>
-            {debt.status === "CANCELLED" ? null : (
-              <CancelDebtButton
-                id={debt.id}
-                title={debt.title}
-                disabled={debt.paidAmount > 0}
-              />
-            )}
-          </div>
-        }
+    <Suspense>
+      <DebtDetailView
+        debtId={id}
+        initialDetail={detail}
+        initialWallets={wallets}
+        initialEntitlements={entitlements}
+        initialFeatures={features}
+        initialCurrency={preferences.currency}
       />
-
-      <ProGate
-        enabled={canAccess}
-        title="جزئیات این مورد فقط با اشتراک حرفه‌ای است"
-        description="مدیریت بدهی و طلب، ثبت پرداخت و برگشت آن بخشی از MyFin Pro است."
-      >
-        <div className="g3" style={{ marginBottom: 16 }}>
-          <article className="card sc" style={{ ["--c" as string]: "#2563EB" }}>
-            <span className="ic">
-              <NamedIcon name="HandCoins" />
-            </span>
-            <small>مبلغ کل</small>
-            <b>{formatMoney(debt.amount, currency)}</b>
-            <em>{unit}</em>
-          </article>
-          <article className="card sc" style={{ ["--c" as string]: "#10B981" }}>
-            <span className="ic">
-              <NamedIcon name="CheckCircle2" />
-            </span>
-            <small>{isPayable ? "پرداخت‌شده" : "وصول‌شده"}</small>
-            <b>{formatMoney(debt.paidAmount, currency)}</b>
-            <em>{unit}</em>
-          </article>
-          <article className="card sc" style={{ ["--c" as string]: "#F59E0B" }}>
-            <span className="ic">
-              <NamedIcon name="ReceiptText" />
-            </span>
-            <small>باقی‌مانده</small>
-            <b>{formatMoney(debt.remaining, currency)}</b>
-            <em className={`pill ${DEBT_STATUS_PILL[debt.status]}`} style={{ marginTop: 4 }}>
-              {DEBT_STATUS_LABELS[debt.status]}
-            </em>
-          </article>
-        </div>
-
-        <div className="g2">
-          <section className="card">
-            <div className="ch-h">
-              <h3>{isPayable ? "ثبت پرداخت" : "ثبت وصول"}</h3>
-            </div>
-            {open ? (
-              <DebtSettlementForm
-                debt={{
-                  id: debt.id,
-                  type: debt.type,
-                  title: debt.title,
-                  remaining: debt.remaining,
-                  walletId: debt.walletId,
-                }}
-                wallets={wallets}
-                currency={currency}
-              />
-            ) : (
-              <p className="muted" style={{ fontSize: 12.5 }}>
-                این مورد بسته شده است و امکان ثبت پرداخت جدید ندارد.
-              </p>
-            )}
-          </section>
-
-          <section className="card">
-            <div className="ch-h">
-              <h3>اطلاعات</h3>
-            </div>
-            <div className="gm">
-              <span>طرف حساب</span>
-              <span>{debt.personName}</span>
-            </div>
-            <div className="gm">
-              <span>تاریخ ثبت</span>
-              <span>{formatJalali(debt.createdDate)}</span>
-            </div>
-            <div className="gm">
-              <span>سررسید</span>
-              <span>{debt.dueDate ? formatJalali(debt.dueDate) : "بدون سررسید"}</span>
-            </div>
-            <div className="gm">
-              <span>کیف پول مرتبط</span>
-              <span>{debt.walletName ?? "—"}</span>
-            </div>
-            {debt.description ? (
-              <p className="muted" style={{ fontSize: 12.5, lineHeight: 2, marginTop: 8 }}>
-                {debt.description}
-              </p>
-            ) : null}
-            {allowAttachment && (debt.attachmentName || debt.attachmentUrl) ? (
-              <div className="gm" style={{ marginTop: 8 }}>
-                <span>پیوست</span>
-                <span>
-                  {debt.attachmentUrl ? (
-                    <a
-                      href={debt.attachmentUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {debt.attachmentName || "مشاهده فایل"}
-                    </a>
-                  ) : (
-                    debt.attachmentName
-                  )}
-                </span>
-              </div>
-            ) : null}
-            {debt.status !== "CANCELLED" ? (
-              <details className="pro-fold" style={{ marginTop: 12, border: "1px solid var(--b)" }}>
-                <summary>ویرایش این مورد</summary>
-                <div className="pro-fold-body">
-                  <DebtForm
-                    currency={currency}
-                    wallets={wallets}
-                    allowPayable={entitlements.debts}
-                    allowReceivable={entitlements.receivables}
-                    allowAttachment={allowAttachment}
-                    initial={{
-                      id: debt.id,
-                      type: debt.type,
-                      title: debt.title,
-                      amount: debt.amount,
-                      personName: debt.personName,
-                      personType: debt.personType,
-                      createdDate: debt.createdDate,
-                      dueDate: debt.dueDate,
-                      description: debt.description,
-                      walletId: debt.walletId,
-                      attachmentName: debt.attachmentName,
-                      attachmentUrl: debt.attachmentUrl,
-                    }}
-                  />
-                </div>
-              </details>
-            ) : null}
-          </section>
-        </div>
-
-        <div className="charts" style={{ marginTop: 16, gridTemplateColumns: "1fr 1fr" }}>
-          <section className="card flat" style={{ padding: 0, overflow: "hidden" }}>
-            <div className="ch-h" style={{ padding: "16px 16px 0" }}>
-              <h3>تاریخچه پرداخت و وصول</h3>
-            </div>
-            {payments.length === 0 ? (
-              <div className="empty" style={{ padding: 24 }}>
-                هنوز پرداخت یا وصولی ثبت نشده است.
-              </div>
-            ) : (
-              <div className="tw">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>تاریخ</th>
-                      <th>مبلغ</th>
-                      <th>کیف پول</th>
-                      <th>وضعیت</th>
-                      <th aria-label="عملیات" />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {payments.map((payment) => (
-                      <tr key={payment.id}>
-                        <td>{formatJalali(payment.date)}</td>
-                        <td>{formatMoney(payment.amount, currency)}</td>
-                        <td>{payment.walletName ?? "—"}</td>
-                        <td>
-                          <span className={`pill ${payment.reversedAt ? "n" : "g"}`}>
-                            {payment.reversedAt ? "برگشت‌خورده" : "ثبت‌شده"}
-                          </span>
-                        </td>
-                        <td>
-                          {payment.reversedAt ? null : (
-                            <ReverseDebtPaymentButton
-                              paymentId={payment.id}
-                              amount={payment.amount}
-                              currency={currency}
-                            />
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-
-          <section className="card flat" style={{ padding: 0, overflow: "hidden" }}>
-            <div className="ch-h" style={{ padding: "16px 16px 0" }}>
-              <h3>تراکنش‌های مرتبط</h3>
-            </div>
-            {linkedTransactions.length === 0 ? (
-              <div className="empty" style={{ padding: 24 }}>
-                تراکنش سیستمی مرتبطی وجود ندارد.
-              </div>
-            ) : (
-              <div className="tw">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>عنوان</th>
-                      <th>نوع</th>
-                      <th>مبلغ</th>
-                      <th>اثر نقدی</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {linkedTransactions.map((transaction) => (
-                      <tr key={transaction.id}>
-                        <td>
-                          <b>{transaction.title}</b>
-                          <small style={{ display: "block" }} className="muted">
-                            {formatJalali(transaction.date)}
-                          </small>
-                        </td>
-                        <td>
-                          <span className="tag">{transaction.kind}</span>
-                        </td>
-                        <td>{formatMoney(transaction.amount, currency)}</td>
-                        <td>
-                          <span className={`pill ${transaction.affectsCash ? "b" : "n"}`}>
-                            {transaction.affectsCash ? "دارد" : "ندارد"}
-                          </span>
-                          {transaction.deletedAt ? (
-                            <small className="muted" style={{ display: "block" }}>
-                              حذف نرم‌شده
-                            </small>
-                          ) : null}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-        </div>
-      </ProGate>
-    </div>
+    </Suspense>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   Archive,
   ArrowLeftRight,
@@ -14,14 +13,9 @@ import {
   Scale,
   Trash2,
 } from "lucide-react";
-import {
-  archiveWallet,
-  deleteWallet,
-  restoreWallet,
-  setPrimaryWallet,
-  setWalletVisibility,
-} from "@/lib/pro-actions";
-import { useModal } from "@/components/modals/ModalProvider";
+import { useDataAdapter } from "@/lib/adapter/context";
+import { walletDetailHref } from "@/lib/adapter/routes";
+import { useModal } from "@/components/modals/ModalContext";
 import { useToast } from "@/components/providers/ToastProvider";
 import { formatMoney, type Currency } from "@/lib/currency";
 import { fa } from "@/lib/format";
@@ -56,7 +50,7 @@ export interface WalletCardProps {
 export function WalletCard({ wallet, currency, onTransfer }: WalletCardProps) {
   const { toast } = useToast();
   const { open } = useModal();
-  const router = useRouter();
+  const adapter = useDataAdapter();
   const [busy, setBusy] = useState(false);
   const meta = walletDisplayMeta(
     wallet.type,
@@ -72,7 +66,7 @@ export function WalletCard({ wallet, currency, onTransfer }: WalletCardProps) {
     try {
       const result = await fn();
       if (result.ok) {
-        router.refresh();
+        adapter.refresh();
       } else {
         toast(result.error ?? "خطا در انجام عملیات", "error");
       }
@@ -89,7 +83,7 @@ export function WalletCard({ wallet, currency, onTransfer }: WalletCardProps) {
       style={{ ["--wc" as string]: meta.color }}
     >
       <div className="wal-card-top">
-        <Link className="wal-card-id" href={`/wallets/${wallet.id}`}>
+        <Link className="wal-card-id" href={walletDetailHref(wallet.id, adapter.mode)}>
           <span className="wal-card-ic">
             <NamedIcon name={wallet.icon ?? meta.icon} />
           </span>
@@ -110,7 +104,7 @@ export function WalletCard({ wallet, currency, onTransfer }: WalletCardProps) {
                 className="tact"
                 title="بازگردانی از بایگانی"
                 aria-label="بازگردانی از بایگانی"
-                onClick={() => run(() => restoreWallet(wallet.id))}
+                onClick={() => run(() => adapter.wallets.restoreWallet(wallet.id))}
                 disabled={busy}
               >
                 <RotateCcw />
@@ -128,7 +122,8 @@ export function WalletCard({ wallet, currency, onTransfer }: WalletCardProps) {
                       data: {
                         title: "حذف کامل کیف پول",
                         message: `کیف پول «${wallet.name}» برای همیشه حذف شود؟ این کیف پول سابقه مالی ندارد، ولی حذف قابل بازگشت نیست.`,
-                        run: () => deleteWallet(wallet.id),
+                        run: () => adapter.wallets.deleteWallet(wallet.id),
+                        local: adapter.mode === "local",
                       },
                     })
                   }
@@ -144,7 +139,7 @@ export function WalletCard({ wallet, currency, onTransfer }: WalletCardProps) {
                 className={`tact${wallet.isPrimary ? " on" : ""}`}
                 title={wallet.isPrimary ? "کیف پول اصلی است" : "تعیین به عنوان کیف پول اصلی"}
                 aria-label="تعیین به عنوان کیف پول اصلی"
-                onClick={() => run(() => setPrimaryWallet(wallet.id))}
+                onClick={() => run(() => adapter.wallets.setPrimaryWallet(wallet.id))}
                 disabled={busy || wallet.isPrimary}
               >
                 <Pin />
@@ -154,7 +149,7 @@ export function WalletCard({ wallet, currency, onTransfer }: WalletCardProps) {
                 className={`tact${wallet.isHidden ? " on" : ""}`}
                 title={wallet.isHidden ? "نمایش در داشبورد" : "مخفی کردن از داشبورد"}
                 aria-label="تغییر نمایش در داشبورد"
-                onClick={() => run(() => setWalletVisibility(wallet.id, !wallet.isHidden))}
+                onClick={() => run(() => adapter.wallets.setWalletVisibility(wallet.id, !wallet.isHidden))}
                 disabled={busy}
               >
                 {wallet.isHidden ? <EyeOff /> : <Eye />}
@@ -172,7 +167,8 @@ export function WalletCard({ wallet, currency, onTransfer }: WalletCardProps) {
                       data: {
                         title: "حذف کامل کیف پول",
                         message: `کیف پول «${wallet.name}» برای همیشه حذف شود؟ این کیف پول سابقه مالی ندارد، ولی حذف قابل بازگشت نیست.`,
-                        run: () => deleteWallet(wallet.id),
+                        run: () => adapter.wallets.deleteWallet(wallet.id),
+                        local: adapter.mode === "local",
                       },
                     })
                   }
@@ -192,7 +188,8 @@ export function WalletCard({ wallet, currency, onTransfer }: WalletCardProps) {
                       data: {
                         title: "بایگانی کیف پول",
                         message: `کیف پول «${wallet.name}» سابقه مالی دارد؛ به‌جای حذف بایگانی می‌شود. موجودی و سابقه آن حفظ می‌شود و فقط از گزینه‌های ثبت جدید حذف می‌شود.`,
-                        run: () => archiveWallet(wallet.id),
+                        run: () => adapter.wallets.archiveWallet(wallet.id),
+                        local: adapter.mode === "local",
                       },
                     })
                   }
@@ -205,7 +202,7 @@ export function WalletCard({ wallet, currency, onTransfer }: WalletCardProps) {
         </div>
       </div>
 
-      <Link className="wal-card-balance" href={`/wallets/${wallet.id}`}>
+      <Link className="wal-card-balance" href={walletDetailHref(wallet.id, adapter.mode)}>
         <small>موجودی حساب</small>
         <b className={wallet.balance < 0 ? "neg" : undefined}>
           {formatMoney(wallet.balance, currency)}

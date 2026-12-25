@@ -5,7 +5,7 @@ import { CalendarClock, Plus, SlidersHorizontal, X } from "lucide-react";
 import { useToast } from "@/components/providers/ToastProvider";
 import { Field } from "@/components/ui/Field";
 import { JalaliDateInput } from "@/components/ui/JalaliDateInput";
-import { createTask, updateTask } from "@/lib/task-actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import {
   TASK_COLORS,
   TASK_KIND_LABELS,
@@ -18,7 +18,7 @@ import {
   type TaskRecurrence,
 } from "@/lib/task-defs";
 import { todayInput } from "@/lib/format";
-import type { TaskDto } from "@/lib/tasks";
+import type { TaskDto } from "@/lib/types";
 
 const REMINDER_OPTIONS = [
   { value: 0, label: "روز موعد" },
@@ -40,6 +40,7 @@ export function TaskForm({
   onCancel: () => void;
 }) {
   const { toast } = useToast();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -129,9 +130,10 @@ export function TaskForm({
     };
 
     startTransition(async () => {
-      const result = initial ? await updateTask(payload) : await createTask(payload);
+      const result = initial ? await adapter.tasks.update(payload) : await adapter.tasks.create(payload);
       if (result.ok) {
         toast(initial ? "تسک ویرایش شد" : "تسک اضافه شد");
+        adapter.refresh();
         onDone();
         return;
       }

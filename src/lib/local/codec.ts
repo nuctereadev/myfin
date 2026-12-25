@@ -38,6 +38,18 @@ export function dateFromDb(value: SqlValue, column = "date"): Date | null {
   throw new DbError("invalid_date", `Invalid date value in column ${column}`);
 }
 
+export function requireDateFromDb(value: SqlValue | undefined, column = "date"): Date {
+  const parsed = dateFromDb(value ?? null, column);
+  if (!parsed) {
+    throw new DbError("invalid_date", `Missing required date in column ${column}`);
+  }
+  return parsed;
+}
+
+export function optDateFromDb(value: SqlValue | undefined, column = "date"): Date | null {
+  return dateFromDb(value ?? null, column);
+}
+
 export function boolToDb(value: boolean): number {
   return value ? 1 : 0;
 }

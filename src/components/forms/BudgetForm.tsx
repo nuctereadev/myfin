@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { saveBudget, updateBudget } from "@/lib/actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import {
   toDisplayInput,
   toStorageAmount,
@@ -10,7 +10,7 @@ import {
 } from "@/lib/currency";
 import { parseAmountInput } from "@/lib/validations";
 import { useToast } from "@/components/providers/ToastProvider";
-import { useModal } from "@/components/modals/ModalProvider";
+import { useModal } from "@/components/modals/ModalContext";
 import { Field } from "@/components/ui/Field";
 import { AmountInput } from "@/components/ui/AmountInput";
 import { FormAlert, amountLabel } from "./formUtils";
@@ -33,6 +33,7 @@ export function BudgetForm({
 }) {
   const { toast } = useToast();
   const { categories } = useModal();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -74,8 +75,8 @@ export function BudgetForm({
 
     startTransition(async () => {
       const result = initial
-        ? await updateBudget(initial.id, payload)
-        : await saveBudget(payload);
+        ? await adapter.budgets.update(initial.id, payload)
+        : await adapter.budgets.save(payload);
 
       if (result.ok) {
         toast(initial ? "بودجه به‌روزرسانی شد" : "بودجه ساخته شد");

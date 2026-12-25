@@ -1,8 +1,8 @@
 "use client";
 
 import { Archive, Trash2 } from "lucide-react";
-import { useModal } from "@/components/modals/ModalProvider";
-import { archiveWallet, deleteWallet } from "@/lib/pro-actions";
+import { useModal } from "@/components/modals/ModalContext";
+import { useDataAdapter } from "@/lib/adapter/context";
 
 /**
  * Wallets with no financial history can be deleted forever. Wallets with
@@ -20,6 +20,7 @@ export function WalletLifecycleButton({
   canDelete: boolean;
 }) {
   const { open } = useModal();
+  const adapter = useDataAdapter();
 
   if (archived && !canDelete) return null;
 
@@ -36,7 +37,8 @@ export function WalletLifecycleButton({
             data: {
               title: "حذف کامل کیف پول",
               message: `کیف پول «${name}» برای همیشه حذف شود؟ این کیف پول سابقه مالی ندارد، ولی حذف قابل بازگشت نیست.`,
-              run: () => deleteWallet(id),
+              local: adapter.mode === "local",
+              run: () => adapter.wallets.deleteWallet(id),
             },
           })
         }
@@ -58,7 +60,8 @@ export function WalletLifecycleButton({
           data: {
             title: "بایگانی کیف پول",
             message: `کیف پول «${name}» سابقه مالی دارد؛ به‌جای حذف بایگانی می‌شود. موجودی و سابقه آن حفظ می‌شود و فقط از گزینه‌های ثبت جدید حذف می‌شود.`,
-            run: () => archiveWallet(id),
+            local: adapter.mode === "local",
+            run: () => adapter.wallets.archiveWallet(id),
           },
         })
       }

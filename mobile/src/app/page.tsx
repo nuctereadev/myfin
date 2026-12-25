@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 export default function MobileHomePage() {
   const router = useRouter();
   useEffect(() => {
-    router.replace("/transactions");
+    router.replace("/dashboard");
   }, [router]);
   return null;
 }

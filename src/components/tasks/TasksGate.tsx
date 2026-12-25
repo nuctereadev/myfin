@@ -1,26 +1,25 @@
 "use client";
 
 import { useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { ListChecks, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useToast } from "@/components/providers/ToastProvider";
-import { setTasksFeature } from "@/lib/task-actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 
 export function TasksGate() {
-  const router = useRouter();
+  const adapter = useDataAdapter();
   const { toast } = useToast();
   const [pending, startTransition] = useTransition();
 
   function enable() {
     startTransition(async () => {
-      const result = await setTasksFeature(true);
+      const result = await adapter.tasks.setFeature(true);
       if (!result.ok) {
         toast(result.error, "error");
         return;
       }
       toast("تسک‌ها و یادآورها فعال شد", "success");
-      router.refresh();
+      adapter.refresh();
     });
   }
 

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FileText, RotateCcw, Search } from "lucide-react";
-import type { AccountingDocumentCenter } from "@/lib/pro-data";
+import type { AccountingDocumentCenter } from "@/lib/types";
 import { RECONCILIATION_STATUS_LABELS } from "@/lib/pro-constants";
 import { ADJUSTMENT_REASON_LABELS } from "@/lib/validations";
 import { formatJalali } from "@/lib/format";

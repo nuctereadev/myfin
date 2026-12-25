@@ -49,10 +49,15 @@ function resolveLocal(fromFile: string, specifier: string): string | null {
 const FORBIDDEN = [
   "@/lib/db",
   "@/lib/actions",
+  "@/lib/pro-actions",
+  "@/lib/task-actions",
+  "@/lib/feature-actions",
   "@/lib/data",
   "@/lib/session",
   "@/lib/auth",
+  "@/lib/auth-client",
   "@/lib/pro-data",
+  "@/lib/tasks",
   "@/lib/categories",
   "@/lib/features",
   "@/lib/plans",
@@ -70,22 +75,43 @@ function forbiddenSpecifier(specifier: string): boolean {
   );
 }
 
-const ENTRIES = [
+const MOBILE_PAGES = [
   "mobile/src/app/layout.tsx",
+  "mobile/src/app/page.tsx",
   "mobile/src/app/(local)/layout.tsx",
+  "mobile/src/app/(local)/dashboard/page.tsx",
   "mobile/src/app/(local)/transactions/page.tsx",
+  "mobile/src/app/(local)/payments/page.tsx",
+  "mobile/src/app/(local)/goals/page.tsx",
+  "mobile/src/app/(local)/budgets/page.tsx",
+  "mobile/src/app/(local)/investments/page.tsx",
+  "mobile/src/app/(local)/wallets/page.tsx",
+  "mobile/src/app/(local)/wallets/detail/page.tsx",
+  "mobile/src/app/(local)/debts/page.tsx",
+  "mobile/src/app/(local)/debts/detail/page.tsx",
+  "mobile/src/app/(local)/reconciliation/page.tsx",
+  "mobile/src/app/(local)/documents/page.tsx",
+  "mobile/src/app/(local)/net-worth/page.tsx",
+  "mobile/src/app/(local)/reports/page.tsx",
+  "mobile/src/app/(local)/reports/pro/page.tsx",
+  "mobile/src/app/(local)/activity/page.tsx",
+  "mobile/src/app/(local)/tasks/page.tsx",
+  "mobile/src/app/(local)/settings/page.tsx",
+  "mobile/src/app/(local)/settings/features/page.tsx",
+  "mobile/src/app/(local)/billing/page.tsx",
+];
+
+const ENTRIES = [
+  ...MOBILE_PAGES,
   "src/lib/adapter/local-adapter.tsx",
   "src/lib/adapter/context.tsx",
   "src/components/shell/LocalAppShell.tsx",
-  "src/components/modals/TransactionModalProvider.tsx",
+  "src/components/modals/ModalProvider.tsx",
   "src/components/modals/ModalContext.tsx",
   "src/components/providers/BalancePrivacyProvider.tsx",
-  "src/lib/local/reference-client.ts",
-  "src/lib/local/reference-store.ts",
-  "src/lib/local/reference.ts",
-  "src/lib/local/reference-events.ts",
-  "src/lib/local/transaction-client.ts",
-  "src/lib/local/transactions.ts",
+  "src/lib/local/index.ts",
+  "src/lib/local/client-store.ts",
+  "src/lib/local/store.ts",
 ];
 
 function collectGraph(entries: string[]) {
@@ -115,20 +141,20 @@ function collectGraph(entries: string[]) {
 }
 
 describe("local reference architecture", () => {
-  it("has no runtime import path from local routes to Prisma, server actions or server data", () => {
+  it("has no runtime import path from any local mobile route to Prisma, server actions or server data", () => {
     const { visited, forbidden, unresolved } = collectGraph(ENTRIES);
     expect(forbidden).toEqual([]);
     expect(unresolved).toEqual([]);
     expect(visited.has("src/lib/local/transactions.ts")).toBe(true);
-    expect(visited.has("src/lib/local/reference.ts")).toBe(true);
+    expect(visited.has("src/lib/local/store.ts")).toBe(true);
     expect(visited.has("src/components/shell/AppShell.tsx")).toBe(true);
-    expect(visited.has("src/components/modals/TransactionModalProvider.tsx")).toBe(true);
-    // The full server-backed modal host and server layout are not in this path.
-    expect(visited.has("src/components/modals/ModalProvider.tsx")).toBe(false);
+    expect(visited.has("src/components/modals/ModalProvider.tsx")).toBe(true);
     expect(visited.has("src/app/(app)/layout.tsx")).toBe(false);
     expect(visited.has("src/lib/actions.ts")).toBe(false);
+    expect(visited.has("src/lib/pro-actions.ts")).toBe(false);
     expect(visited.has("src/lib/db.ts")).toBe(false);
     expect(visited.has("src/lib/data.ts")).toBe(false);
+    expect(visited.has("src/lib/pro-data.ts")).toBe(false);
     for (const file of visited) {
       const source = read(file);
       expect(source, file).not.toContain('"use server"');
@@ -138,14 +164,42 @@ describe("local reference architecture", () => {
     }
   });
 
-  it("keeps the Web transactions route intact and uses the mobile local layout for offline export", () => {
-    expect(existsSync(path.join(root, "src/app/(app)/transactions/page.tsx"))).toBe(true);
+  it("keeps all Web (app) SSR routes intact and mobile local routes isolated for static export", () => {
+    const webPages = [
+      "src/app/(app)/dashboard/page.tsx",
+      "src/app/(app)/transactions/page.tsx",
+      "src/app/(app)/payments/page.tsx",
+      "src/app/(app)/goals/page.tsx",
+      "src/app/(app)/budgets/page.tsx",
+      "src/app/(app)/investments/page.tsx",
+      "src/app/(app)/wallets/page.tsx",
+      "src/app/(app)/wallets/[id]/page.tsx",
+      "src/app/(app)/debts/page.tsx",
+      "src/app/(app)/debts/[id]/page.tsx",
+      "src/app/(app)/reconciliation/page.tsx",
+      "src/app/(app)/documents/page.tsx",
+      "src/app/(app)/net-worth/page.tsx",
+      "src/app/(app)/reports/page.tsx",
+      "src/app/(app)/reports/pro/page.tsx",
+      "src/app/(app)/activity/page.tsx",
+      "src/app/(app)/tasks/page.tsx",
+      "src/app/(app)/settings/page.tsx",
+      "src/app/(app)/settings/features/page.tsx",
+      "src/app/(app)/billing/page.tsx",
+    ];
+    for (const pagePath of webPages) {
+      expect(existsSync(path.join(root, pagePath)), pagePath).toBe(true);
+      const src = read(pagePath);
+      expect(src, pagePath).toContain("requireUser");
+      expect(src, pagePath).not.toContain("@/lib/local");
+    }
     expect(existsSync(path.join(root, "src/app/(local)"))).toBe(false);
-    expect(existsSync(path.join(root, "mobile/src/app/(local)/layout.tsx"))).toBe(true);
-    expect(existsSync(path.join(root, "mobile/src/app/(local)/transactions/page.tsx"))).toBe(true);
-    const page = read("mobile/src/app/(local)/transactions/page.tsx");
-    expect(page).not.toContain("@/lib/data");
-    expect(page).not.toContain("@/lib/session");
-    expect(page).not.toContain("requireUser");
+    for (const mobilePage of MOBILE_PAGES) {
+      expect(existsSync(path.join(root, mobilePage)), mobilePage).toBe(true);
+      const src = read(mobilePage);
+      expect(src, mobilePage).not.toContain("@/lib/data");
+      expect(src, mobilePage).not.toContain("@/lib/session");
+      expect(src, mobilePage).not.toContain("requireUser");
+    }
   });
 });

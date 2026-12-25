@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { createCategory } from "@/lib/actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { GOAL_COLORS } from "@/lib/constants";
 import { useToast } from "@/components/providers/ToastProvider";
 import { Field } from "@/components/ui/Field";
@@ -9,6 +9,7 @@ import { FormAlert } from "./formUtils";
 
 export function CategoryForm({ onDone }: { onDone: () => void }) {
   const { toast } = useToast();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -22,7 +23,7 @@ export function CategoryForm({ onDone }: { onDone: () => void }) {
     setErrors({});
 
     startTransition(async () => {
-      const result = await createCategory({ name, type, color });
+      const result = await adapter.categories.create({ name, type, color });
       if (result.ok) {
         toast("دسته‌بندی ساخته شد");
         onDone();

@@ -16,55 +16,13 @@ import {
   type TaskRecurrence,
   type TaskStatus,
 } from "./task-defs";
+import type { TaskBoardData, TaskDto, TaskStats } from "./types";
 
 /**
  * Read model for the Tasks module. Mutations live in `task-actions.ts`.
  */
 
-export interface TaskDto {
-  id: string;
-  title: string;
-  description: string | null;
-  kind: TaskKind;
-  status: TaskStatus;
-  priority: TaskPriority;
-  recurrence: TaskRecurrence;
-  dueDate: string | null;
-  dueTime: string | null;
-  reminderDays: number;
-  targetCount: number | null;
-  tags: string[];
-  color: string | null;
-  createdAt: string;
-  lastCompletedAt: string | null;
-  completionCount: number;
-  bucket: TaskBucket;
-  done: boolean;
-  doneToday: boolean;
-  progress: { done: number; target: number; percent: number } | null;
-  streak: number | null;
-  daysUntil: number | null;
-}
-
-export interface TaskStats {
-  open: number;
-  today: number;
-  overdue: number;
-  doneToday: number;
-  goals: number;
-  goalsDone: number;
-  streak: number;
-  total: number;
-}
-
-export interface TaskBoardData {
-  tasks: TaskDto[];
-  stats: TaskStats;
-  history: { key: string; label: number; count: number; isToday: boolean }[];
-  todayKey: string;
-  todayISO: string;
-  monthLabel: string;
-}
+export type { TaskBoardData, TaskDto, TaskStats };
 
 const BUCKET_ORDER: Record<TaskBucket, number> = {
   overdue: 0,

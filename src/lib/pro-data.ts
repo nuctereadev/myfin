@@ -25,362 +25,71 @@ import {
 import { jalaliMonthName, parseDateInput, tehranCalendarDate } from "./format";
 import type { MonthSeriesPoint } from "./finance";
 import { getCategoryMap, resolveCategory } from "./categories";
+import type {
+  AccountingDocument,
+  AccountingDocumentCenter,
+  ActivityRow,
+  AdvancedRange,
+  AdvancedReportsData,
+  DebtDetail,
+  DebtDto,
+  DebtOverview,
+  DebtPaymentDto,
+  DebtSummary,
+  DocumentSearchInput,
+  NetWorthOverview,
+  ReconciliationData,
+  ReconciliationDuplicate,
+  ReconciliationRow,
+  ReconciliationTransaction,
+  WalletCategorySlice,
+  WalletDetail,
+  WalletDetailFilters,
+  WalletDto,
+  WalletDuplicate,
+  WalletGroupDto,
+  WalletHistoryPoint,
+  WalletOptionDto,
+  WalletOverview,
+  WalletReconciliationItem,
+  WalletStats,
+  WalletTransactionDto,
+  WalletTransferItem,
+} from "./types";
+
+export type {
+  AccountingDocument,
+  AccountingDocumentCenter,
+  ActivityRow,
+  AdvancedRange,
+  AdvancedReportsData,
+  DebtDetail,
+  DebtDto,
+  DebtOverview,
+  DebtPaymentDto,
+  DebtSummary,
+  DocumentSearchInput,
+  NetWorthOverview,
+  ReconciliationData,
+  ReconciliationDuplicate,
+  ReconciliationRow,
+  ReconciliationTransaction,
+  WalletCategorySlice,
+  WalletDetail,
+  WalletDetailFilters,
+  WalletDto,
+  WalletDuplicate,
+  WalletGroupDto,
+  WalletHistoryPoint,
+  WalletOptionDto,
+  WalletOverview,
+  WalletReconciliationItem,
+  WalletStats,
+  WalletTransactionDto,
+  WalletTransferItem,
+};
 
 const DAY = 86_400_000;
-
-export interface WalletDto {
-  id: string;
-  name: string;
-  type: string;
-  customType: string | null;
-  icon: string | null;
-  color: string | null;
-  currency: string;
-  initialBalance: number;
-  balance: number;
-  /** Outstanding credit-card debt (never part of available cash). */
-  outstanding: number;
-  description: string | null;
-  accountNumber: string | null;
-  groupId: string | null;
-  groupName: string | null;
-  isPrimary: boolean;
-  isHidden: boolean;
-  allowNegative: boolean;
-  creditLimit: number | null;
-  sortOrder: number;
-  role: WalletRole;
-  archivedAt: string | null;
-  createdAt: string;
-  transactionCount: number;
-  /** True when the wallet has no financial history and can be deleted forever. */
-  canDelete: boolean;
-}
-
-export interface WalletGroupDto {
-  id: string;
-  name: string;
-  icon: string | null;
-  color: string | null;
-  sortOrder: number;
-  walletCount: number;
-}
-
-export interface WalletOverview {
-  wallets: WalletDto[];
-  groups: WalletGroupDto[];
-  unassignedCash: number;
-  totalCash: number;
-  totalBank: number;
-  totalSavings: number;
-  totalInvestments: number;
-  totalAssets: number;
-  totalLiabilities: number;
-  activeCount: number;
-  archivedCount: number;
-  primaryWalletId: string | null;
-}
-
-export interface WalletOptionDto {
-  id: string;
-  name: string;
-  type: string;
-  currency: string;
-  balance: number;
-  isPrimary: boolean;
-}
-
-export interface DebtDto {
-  id: string;
-  type: "PAYABLE" | "RECEIVABLE";
-  title: string;
-  amount: number;
-  paidAmount: number;
-  remaining: number;
-  personName: string;
-  personType: string;
-  status: DebtDisplayStatus;
-  storedStatus: string;
-  createdDate: string;
-  dueDate: string | null;
-  description: string | null;
-  walletId: string | null;
-  walletName: string | null;
-  attachmentName: string | null;
-  attachmentUrl: string | null;
-  paymentCount: number;
-  lastPaymentDate: string | null;
-}
-
-export interface DebtSummary {
-  totalPayable: number;
-  totalReceivable: number;
-  overdueCount: number;
-  openCount: number;
-  netPosition: number;
-}
-
-export interface DebtOverview {
-  debts: DebtDto[];
-  summary: DebtSummary;
-  wallets: { id: string; name: string }[];
-}
-
-export interface DebtPaymentDto {
-  id: string;
-  amount: number;
-  date: string;
-  walletId: string | null;
-  walletName: string | null;
-  transactionId: string | null;
-  note: string | null;
-  reversedAt: string | null;
-}
-
-export interface DebtDetail {
-  debt: DebtDto;
-  payments: DebtPaymentDto[];
-  linkedTransactions: {
-    id: string;
-    title: string;
-    amount: number;
-    date: string;
-    type: string;
-    kind: string;
-    affectsCash: boolean;
-    deletedAt: string | null;
-  }[];
-  wallets: { id: string; name: string }[];
-}
-
-export interface NetWorthOverview {
-  totalCash: number;
-  unassignedCash: number;
-  investments: number;
-  investmentWallets: number;
-  creditCardLiabilities: number;
-  totalAssets: number;
-  totalLiabilities: number;
-  receivables: number;
-  payables: number;
-  netPosition: number;
-  netWorth: number;
-  wallets: WalletDto[];
-  receivableCount: number;
-  payableCount: number;
-  overdueCount: number;
-}
-
-export interface ReconciliationRow {
-  id: string;
-  walletId: string;
-  walletName: string;
-  calculatedBalance: number;
-  actualBalance: number;
-  difference: number;
-  status: string;
-  /** Reason chosen by the user for the correction (MiAD reason list). */
-  reason: string | null;
-  /** Cumulative amount already corrected; `difference - adjustedAmount` remains. */
-  adjustedAmount: number;
-  /** What is still outstanding on this document (0 when fully adjusted). */
-  remaining: number;
-  /** Unique accounting-document number, assigned on first confirmation. */
-  documentNumber: string | null;
-  reversalTransactionId: string | null;
-  /** Difference is big enough that the UI must warn before adjusting. */
-  largeDifference: boolean;
-  note: string | null;
-  reconciliationDate: string;
-  adjustmentTransactionId: string | null;
-  createdAt: string;
-  /** Drafts (no posted adjustment) can still be edited or deleted. */
-  isDraft: boolean;
-}
-
-export interface ReconciliationTransaction {
-  id: string;
-  title: string;
-  amount: number;
-  type: string;
-  kind: string;
-  category: string;
-  date: string;
-  verifiedAt: string | null;
-  walletId: string | null;
-}
-
-export interface ReconciliationDuplicate {
-  title: string;
-  amount: number;
-  type: string;
-  date: string;
-  count: number;
-}
-
-export interface ReconciliationData {
-  wallets: WalletDto[];
-  selected: WalletDto | null;
-  transactions: ReconciliationTransaction[];
-  history: ReconciliationRow[];
-  unverifiedCount: number;
-  duplicates: ReconciliationDuplicate[];
-  lastReconciliation: ReconciliationRow | null;
-}
-
-export interface AdvancedRange {
-  key: "today" | "week" | "month" | "last-month" | "year" | "custom";
-  label: string;
-  start: Date;
-  end: Date;
-}
-
-export interface WalletHistoryPoint {
-  key: string;
-  label: string;
-  cash: number;
-  receivables: number;
-  payables: number;
-  netWorth: number;
-}
-
-export interface AdvancedReportsData {
-  range: AdvancedRange;
-  income: number;
-  expense: number;
-  savings: number;
-  cashFlow: number;
-  thirdPartyExpenses: number;
-  categories: { key: string; label: string; color: string; amount: number; percent: number }[];
-  thirdPartyList: {
-    id: string;
-    title: string;
-    amount: number;
-    date: string;
-    personName: string | null;
-  }[];
-  series: MonthSeriesPoint[];
-  history: WalletHistoryPoint[];
-  receivables: number;
-  payables: number;
-  outstandingLiabilities: number;
-  debtCreated: number;
-  debtPayments: number;
-  receivableCreated: number;
-  receivableCollected: number;
-  walletBalances: WalletDto[];
-}
-
-export interface ActivityRow {
-  id: string;
-  action: string;
-  targetType: string | null;
-  targetId: string | null;
-  actorEmail: string | null;
-  before: unknown;
-  after: unknown;
-  note: string | null;
-  createdAt: string;
-}
-
-/* -------------------------------------------------------------------------- */
-/* Wallet detail models                                                        */
-/* -------------------------------------------------------------------------- */
-
-export interface WalletDetailFilters {
-  from?: string;
-  to?: string;
-  type?: string;
-  category?: string;
-  min?: number;
-  max?: number;
-}
-
-export interface WalletTransactionDto {
-  id: string;
-  title: string;
-  amount: number;
-  type: string;
-  kind: string;
-  category: string;
-  categoryLabel: string;
-  categoryColor: string;
-  date: string;
-  note: string | null;
-  verifiedAt: string | null;
-  affectsCash: boolean;
-  affectsReports: boolean;
-}
-
-export interface WalletTransferItem {
-  id: string;
-  direction: "IN" | "OUT";
-  otherWalletId: string;
-  otherWalletName: string;
-  amount: number;
-  date: string;
-  note: string | null;
-  reference: string | null;
-  cancelledAt: string | null;
-}
-
-export interface WalletReconciliationItem {
-  id: string;
-  calculatedBalance: number;
-  actualBalance: number;
-  difference: number;
-  status: string;
-  reason: string | null;
-  adjustedAmount: number;
-  remaining: number;
-  documentNumber: string | null;
-  reversalTransactionId: string | null;
-  note: string | null;
-  reconciliationDate: string;
-  adjustmentTransactionId: string | null;
-  createdAt: string;
-}
-
-export interface WalletStats {
-  opening: number;
-  income: number;
-  expenses: number;
-  transfersIn: number;
-  transfersOut: number;
-  netCashFlow: number;
-  monthIncome: number;
-  monthExpense: number;
-}
-
-export interface WalletCategorySlice {
-  key: string;
-  label: string;
-  color: string;
-  amount: number;
-  percent: number;
-}
-
-export interface WalletDuplicate {
-  title: string;
-  amount: number;
-  date: string;
-  count: number;
-}
-
-export interface WalletDetail {
-  wallet: WalletDto;
-  stats: WalletStats;
-  transactions: WalletTransactionDto[];
-  totalTransactions: number;
-  outgoingTransfers: WalletTransferItem[];
-  incomingTransfers: WalletTransferItem[];
-  reconciliations: WalletReconciliationItem[];
-  series: MonthSeriesPoint[];
-  categories: WalletCategorySlice[];
-  categoryOptions: { key: string; label: string }[];
-  filters: WalletDetailFilters;
-  suggestedDuplicates: WalletDuplicate[];
-}
 
 function atNoon(date: Date): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12));
@@ -1404,50 +1113,6 @@ export async function getReconciliationData(
 /* -------------------------------------------------------------------------- */
 /* Accounting documents (MiAD: documents center)                              */
 /* -------------------------------------------------------------------------- */
-
-export interface AccountingDocument {
-  id: string;
-  documentNumber: string | null;
-  walletId: string;
-  walletName: string;
-  calculatedBalance: number;
-  actualBalance: number;
-  difference: number;
-  adjustedAmount: number;
-  remaining: number;
-  direction: "INCREASE" | "DECREASE" | "NONE";
-  reason: string | null;
-  status: string;
-  note: string | null;
-  date: string;
-  createdAt: string;
-  isDraft: boolean;
-  isReversed: boolean;
-  adjustmentTransactionId: string | null;
-  reversalTransactionId: string | null;
-}
-
-export interface DocumentSearchInput {
-  number?: string;
-  walletId?: string;
-  reason?: string;
-  status?: string;
-  dateFrom?: string;
-  dateTo?: string;
-  minAmount?: number;
-  maxAmount?: number;
-  direction?: "ALL" | "INCREASE" | "DECREASE";
-}
-
-export interface AccountingDocumentCenter {
-  documents: AccountingDocument[];
-  wallets: { id: string; name: string }[];
-  totals: {
-    count: number;
-    adjusted: number;
-    outstanding: number;
-  };
-}
 
 /** Searchable, filterable list of reconciliation accounting documents. */
 export async function getAccountingDocuments(

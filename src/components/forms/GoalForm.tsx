@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { createGoal, updateGoal } from "@/lib/actions";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { GOAL_COLORS } from "@/lib/constants";
 import { toDisplayInput, toStorageAmount, type Currency } from "@/lib/currency";
 import { parseAmountInput } from "@/lib/validations";
@@ -22,6 +22,7 @@ export function GoalForm({
   onDone: () => void;
 }) {
   const { toast } = useToast();
+  const adapter = useDataAdapter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -56,8 +57,8 @@ export function GoalForm({
 
     startTransition(async () => {
       const result = initial
-        ? await updateGoal(initial.id, payload)
-        : await createGoal(payload);
+        ? await adapter.goals.update(initial.id, payload)
+        : await adapter.goals.create(payload);
 
       if (result.ok) {
         toast(initial ? "هدف ویرایش شد" : "هدف مالی ثبت شد");
