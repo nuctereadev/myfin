@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { PiggyBank, Target, TrendingUp, Wallet } from "lucide-react";
+import { useDataAdapter } from "@/lib/adapter/context";
 import { useAdapterQuery } from "@/lib/local/use-local-query";
 import { getLocalClientStore } from "@/lib/local/client-store";
+import { AdSlot } from "@/components/ads/AdSlot";
 import { readLocalProfileName } from "@/lib/adapter/local-adapter";
 import type { DashboardData } from "@/lib/types";
 import type { Entitlements } from "@/lib/plan-defs";
@@ -55,6 +57,7 @@ export function DashboardView({
   initialCurrency,
   initialFirstName,
 }: DashboardViewProps = {}) {
+  const adapter = useDataAdapter();
   const initialState: DashboardState | undefined =
     initialData && initialEntitlements && initialFeatures && initialCurrency
       ? {
@@ -342,6 +345,10 @@ export function DashboardView({
 
         <NewTransactionButton />
       </div>
+
+      {adapter.mode === "local" ? (
+        <AdSlot placement="dashboardBanner" plan={entitlements.plan} />
+      ) : null}
     </PrivacyScope>
   );
 }
