@@ -1,6 +1,6 @@
 "use client";
 
-import { useModal } from "@/components/modals/ModalProvider";
+import { useModal } from "@/components/modals/ModalContext";
 import { categoryMeta, categoryTypeLabel } from "@/lib/constants";
 import { currencyLabel, formatMoney, type Currency } from "@/lib/currency";
 import { formatJalali } from "@/lib/format";

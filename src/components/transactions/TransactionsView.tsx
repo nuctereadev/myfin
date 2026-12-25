@@ -14,7 +14,7 @@ import type {
   RangeKey,
   TransactionListResult,
 } from "@/lib/local/transactions";
-import { useModal } from "@/components/modals/ModalProvider";
+import { useModal } from "@/components/modals/ModalContext";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { OpenModalButton } from "@/components/ui/OpenModalButton";

@@ -8,12 +8,20 @@ import {
   useTransition,
   type ReactNode,
 } from "react";
-import { setHideBalance } from "@/lib/actions";
 
 interface BalancePrivacyValue {
   hidden: boolean;
   toggle: () => void;
 }
+
+export interface BalancePersistResult {
+  ok: boolean;
+  error?: string;
+}
+
+export type BalancePersist = (
+  next: boolean,
+) => Promise<BalancePersistResult | void> | BalancePersistResult | void;
 
 const BalancePrivacyContext = createContext<BalancePrivacyValue>({
   hidden: false,
@@ -26,15 +34,18 @@ export function useBalancePrivacy() {
 
 export function BalancePrivacyProvider({
   initialHidden,
+  persist,
   children,
 }: {
   initialHidden: boolean;
+  /** Optional writer; server layout injects the action, local layout SQLite. */
+  persist?: BalancePersist;
   children: ReactNode;
 }) {
   const [hidden, setHidden] = useState(initialHidden);
   const [, startTransition] = useTransition();
 
-  // Settings changes arrive as a new server prop after router.refresh().
+  // Reference updates (server props or local store) arrive as a new prop.
   useEffect(() => {
     setHidden(initialHidden);
   }, [initialHidden]);
@@ -42,9 +53,16 @@ export function BalancePrivacyProvider({
   function toggle() {
     const next = !hidden;
     setHidden(next);
+    if (!persist) return;
     startTransition(async () => {
-      const result = await setHideBalance(next);
-      if (!result.ok) setHidden(!next);
+      try {
+        const result = await persist(next);
+        if (result && typeof result === "object" && result.ok === false) {
+          setHidden(!next);
+        }
+      } catch {
+        setHidden(!next);
+      }
     });
   }
 

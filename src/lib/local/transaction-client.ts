@@ -1,6 +1,7 @@
 import type { ActionResult } from "@/lib/validations";
 import { getLocalDriver } from "./database-client";
 import { LOCAL_USER_ID } from "./tables";
+import { notifyReferenceChanged } from "./reference-events";
 import {
   createLocalTransactions,
   type LocalTransactions,
@@ -24,6 +25,8 @@ export function subscribeTransactions(listener: Listener): () => void {
 function emitChange(change: TransactionChange): void {
   void change;
   for (const listener of Array.from(listeners)) listener();
+  // Wallet balances, cash totals and notifications depend on transactions.
+  notifyReferenceChanged("transactions");
 }
 
 let storePromise: Promise<LocalTransactions> | null = null;

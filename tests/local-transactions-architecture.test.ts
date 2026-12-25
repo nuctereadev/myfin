@@ -25,6 +25,10 @@ const LOCAL_MODULES = [
   "src/lib/local/database-client.ts",
   "src/lib/local/database.ts",
   "src/lib/local/driver.native.ts",
+  "src/lib/local/reference.ts",
+  "src/lib/local/reference-events.ts",
+  "src/lib/local/reference-store.ts",
+  "src/lib/local/reference-client.ts",
 ];
 
 const CLIENT_FILES = [
@@ -34,7 +38,12 @@ const CLIENT_FILES = [
   "src/components/transactions/TransactionRowActions.tsx",
   "src/components/transactions/TransactionTable.tsx",
   "src/components/forms/TransactionForm.tsx",
-  "src/app/(app)/transactions/page.tsx",
+  "src/app/(local)/layout.tsx",
+  "src/app/(local)/transactions/page.tsx",
+  "src/components/modals/ModalContext.tsx",
+  "src/components/modals/TransactionModalProvider.tsx",
+  "src/components/providers/BalancePrivacyProvider.tsx",
+  "src/components/shell/LocalAppShell.tsx",
 ];
 
 const FORBIDDEN_SERVER_IMPORTS = [
@@ -91,6 +100,10 @@ describe("local transactions architecture", () => {
       "src/components/forms/TransactionForm.tsx",
       "src/components/transactions/TransactionDetail.tsx",
       "src/components/transactions/TransactionRowActions.tsx",
+      "src/components/modals/ModalContext.tsx",
+      "src/components/modals/TransactionModalProvider.tsx",
+      "src/components/providers/BalancePrivacyProvider.tsx",
+      "src/components/shell/LocalAppShell.tsx",
     ]) {
       const source = read(file);
       expect(source, file).not.toContain("@/lib/actions");
@@ -125,7 +138,7 @@ describe("local transactions architecture", () => {
     expect(actions).not.toMatch(/export async function deleteTransaction\b/);
     const data = read("src/lib/data.ts");
     expect(data).not.toMatch(/export async function getTransactions\b/);
-    const page = read("src/app/(app)/transactions/page.tsx");
+    const page = read("src/app/(local)/transactions/page.tsx");
     expect(page).not.toContain("requireUser");
     expect(page).not.toContain("@/lib/data");
     expect(page).not.toContain("@/lib/session");

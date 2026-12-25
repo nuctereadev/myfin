@@ -27,7 +27,7 @@ import { currencyLabel, formatMoney } from "@/lib/currency";
 import type { Currency } from "@/lib/currency";
 import { authClient } from "@/lib/auth-client";
 import { useToast } from "@/components/providers/ToastProvider";
-import { useModal } from "@/components/modals/ModalProvider";
+import { useModal } from "@/components/modals/ModalContext";
 import { NamedIcon } from "@/components/ui/Icon";
 import { LogoMark } from "@/components/brand/Brand";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";

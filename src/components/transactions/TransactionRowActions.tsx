@@ -1,7 +1,7 @@
 "use client";
 
 import { Pencil, Trash2 } from "lucide-react";
-import { useModal } from "@/components/modals/ModalProvider";
+import { useModal } from "@/components/modals/ModalContext";
 import { deleteTransaction } from "@/lib/local/transaction-client";
 import { toISODateInput } from "@/lib/format";
 import type { TransactionDto } from "@/lib/local/transactions";

@@ -6,7 +6,7 @@ import { getWalletOptions, getWalletOverview } from "@/lib/pro-data";
 import { getEnabledFeatureKeys, type FeatureKey } from "@/lib/features";
 import { ModalProvider } from "@/components/modals/ModalProvider";
 import { AppShell } from "@/components/shell/AppShell";
-import { BalancePrivacyProvider } from "@/components/providers/BalancePrivacyProvider";
+import { ServerBalancePrivacyProvider } from "@/components/providers/ServerBalancePrivacyProvider";
 
 /**
  * Modules whose notifications disappear when the module is disabled.
@@ -75,7 +75,7 @@ export default async function AppLayout({
       multipleWallets={entitlements.multipleWallets}
       thirdPartyPurchases={entitlements.thirdPartyPurchases}
     >
-      <BalancePrivacyProvider initialHidden={preferences.hideBalance}>
+      <ServerBalancePrivacyProvider initialHidden={preferences.hideBalance}>
       <AppShell
         user={{ name: user.name, email: user.email, role: user.role }}
         plan={entitlements.plan}
@@ -100,7 +100,7 @@ export default async function AppLayout({
       >
         {children}
       </AppShell>
-      </BalancePrivacyProvider>
+      </ServerBalancePrivacyProvider>
     </ModalProvider>
   );
 }

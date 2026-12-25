@@ -13,7 +13,7 @@ import type { Currency } from "@/lib/currency";
 import { parseAmountInput } from "@/lib/validations";
 import { PAYMENT_SOURCE_LABELS } from "@/lib/pro-constants";
 import { useToast } from "@/components/providers/ToastProvider";
-import { useModal } from "@/components/modals/ModalProvider";
+import { useModal } from "@/components/modals/ModalContext";
 import { Field } from "@/components/ui/Field";
 import { NamedIcon } from "@/components/ui/Icon";
 import { AmountInput } from "@/components/ui/AmountInput";

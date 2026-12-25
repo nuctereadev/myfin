@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useModal } from "@/components/modals/ModalProvider";
+import { useModal } from "@/components/modals/ModalContext";
 
 type CreateModalState =
   | { kind: "transaction" }

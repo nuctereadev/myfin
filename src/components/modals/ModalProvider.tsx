@@ -1,9 +1,7 @@
 "use client";
 
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -24,26 +22,11 @@ import { DeleteForm } from "@/components/forms/DeleteForm";
 import { PayPaymentForm } from "@/components/forms/PayPaymentForm";
 import { TransferForm } from "@/components/forms/TransferForm";
 import { CategoryForm } from "@/components/forms/CategoryForm";
-import type { CategoryOption } from "@/lib/categories";
+import type { CategoryOption } from "@/lib/local/categories";
+import { ModalContext, type ModalContextValue, type WalletOption } from "./ModalContext";
 
-interface ModalContextValue {
-  open: (state: ModalState) => void;
-  close: () => void;
-  currency: Currency;
-  categories: CategoryOption[];
-  wallets: WalletOption[];
-  advancedTransactions: boolean;
-  multipleWallets: boolean;
-  thirdPartyPurchases: boolean;
-}
-
-export interface WalletOption {
-  id: string;
-  name: string;
-  isPrimary?: boolean;
-}
-
-const ModalContext = createContext<ModalContextValue | null>(null);
+export { useModal } from "./ModalContext";
+export type { WalletOption } from "./ModalContext";
 
 function modalTitle(state: ModalState | null): string {
   if (!state) return "";
@@ -211,12 +194,4 @@ export function ModalProvider({
       </div>
     </ModalContext.Provider>
   );
-}
-
-export function useModal() {
-  const context = useContext(ModalContext);
-  if (!context) {
-    throw new Error("useModal must be used inside ModalProvider");
-  }
-  return context;
 }
