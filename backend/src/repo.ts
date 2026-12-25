@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import type { Pool } from "pg";
+import { SCHEMA_SQL, MIGRATION_SQL } from "./sql-embedded.ts";
 import { sanitizeAuditDetails } from "./auth-crypto.ts";
 import type {
   AdPlacementsConfig,
@@ -663,11 +662,8 @@ export class PostgresControlPlaneRepo implements ControlPlaneRepo {
   }
 
   async applySchema(): Promise<void> {
-    const sqlDir = path.resolve(import.meta.dirname ?? process.cwd(), "../sql");
-    const baseSql = readFileSync(path.join(sqlDir, "schema.sql"), "utf8");
-    const migSql = readFileSync(path.join(sqlDir, "002_accounts_and_licenses.sql"), "utf8");
-    await this.pool.query(baseSql);
-    await this.pool.query(migSql);
+    await this.pool.query(SCHEMA_SQL);
+    await this.pool.query(MIGRATION_SQL);
     await this.detectEnumColumns();
   }
 
