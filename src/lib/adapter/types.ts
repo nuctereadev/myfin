@@ -128,6 +128,10 @@ export interface DataAdapter {
   mode: AppMode;
   refresh(): void;
   signOut?: () => Promise<boolean>;
+  exportEndpoints?: {
+    backupUrl: string;
+    exportUrl: string;
+  };
   transactions: TransactionsAdapter;
   payments: PaymentsAdapter;
   goals: GoalsAdapter;

@@ -217,9 +217,9 @@ export function ReportsView({
         </div>
       </div>
       <div className="export-list">
-        {adapter.mode === "web" ? (
+        {adapter.exportEndpoints ? (
           <>
-            <a className="export-row" href="/api/backup">
+            <a className="export-row" href={adapter.exportEndpoints.backupUrl}>
               <span className="export-row-ic">
                 <FileJson />
               </span>
@@ -229,7 +229,7 @@ export function ReportsView({
               </span>
               <ChevronLeft className="export-arrow" />
             </a>
-            <a className="export-row" href="/api/export">
+            <a className="export-row" href={adapter.exportEndpoints.exportUrl}>
               <span className="export-row-ic">
                 <FileSpreadsheet />
               </span>

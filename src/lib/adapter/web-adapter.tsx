@@ -25,6 +25,10 @@ export function WebAdapterProvider({ children }: { children: ReactNode }) {
         const result = await authClient.signOut();
         return !result.error;
       },
+      exportEndpoints: {
+        backupUrl: "/api/backup",
+        exportUrl: "/api/export",
+      },
       transactions: {
         list: async () => {
           throw new Error(
