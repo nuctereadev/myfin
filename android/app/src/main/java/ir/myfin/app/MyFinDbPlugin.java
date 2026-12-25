@@ -36,7 +36,7 @@ public class MyFinDbPlugin extends Plugin {
     private static final String DB_FILE_NAME = "myfin.db";
     private static final String BACKUP_DIR = "backups";
     private static final String PRE_RESTORE_FILE = "myfin.db.pre-restore";
-    private static final String SAFE_FILE_NAME = "[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.db";
+    private static final String SAFE_FILE_NAME = "[A-Za-z0-9][A-Za-z0-9._-]{0,80}\\.db";
 
     /** Keep corrupt files for recovery instead of letting SQLite delete them. */
     private static final DatabaseErrorHandler CORRUPTION_HANDLER = (db, exception) -> {
@@ -282,6 +282,32 @@ public class MyFinDbPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void listBackups(PluginCall call) {
+        synchronized (lock) {
+            try {
+                File dir = backupDir();
+                File[] files = dir.listFiles((d, name) -> isSafeBackupFileName(name));
+                JSArray items = new JSArray();
+                if (files != null) {
+                    java.util.Arrays.sort(files, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+                    for (File f : files) {
+                        JSObject item = new JSObject();
+                        item.put("fileName", f.getName());
+                        item.put("bytes", f.length());
+                        item.put("modifiedAt", f.lastModified());
+                        items.put(item);
+                    }
+                }
+                JSObject result = new JSObject();
+                result.put("files", items);
+                call.resolve(result);
+            } catch (Exception error) {
+                call.reject("Could not list backups: " + safeMessage(error), "db_backup_list_failed");
+            }
+        }
+    }
+
+    @PluginMethod
     public void status(PluginCall call) {
         synchronized (lock) {
             JSObject result = new JSObject();
@@ -418,8 +444,12 @@ public class MyFinDbPlugin extends Plugin {
         return dir;
     }
 
+    static boolean isSafeBackupFileName(String fileName) {
+        return fileName != null && !fileName.contains("..") && fileName.matches(SAFE_FILE_NAME);
+    }
+
     private String safeFileName(String fileName) {
-        if (fileName == null || fileName.contains("..") || !fileName.matches(SAFE_FILE_NAME)) {
+        if (!isSafeBackupFileName(fileName)) {
             throw new IllegalArgumentException("Invalid backup file name");
         }
         return fileName;

@@ -3,7 +3,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const config: CapacitorConfig = {
   appId: "ir.myfin.app",
   appName: "MyFin",
-  webDir: "public",
+  webDir: "mobile/out",
   android: {
     allowMixedContent: false,
   },
