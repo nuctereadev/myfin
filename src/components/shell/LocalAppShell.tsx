@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { notificationEnabled } from "@/lib/local/reference";
 import { getLocalClientStore, subscribeLocalStore } from "@/lib/local/client-store";
+import { initLocalLicenseProvider } from "@/lib/licensing/client-store";
 import type { LocalStore } from "@/lib/local/store";
 import { ModalProvider } from "@/components/modals/ModalProvider";
 import { LocalAdapterProvider, readLocalProfileName } from "@/lib/adapter/local-adapter";
@@ -23,6 +24,7 @@ export function LocalAppShell({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    initLocalLicenseProvider();
     let active = true;
     let unsubscribe: (() => void) | null = null;
     let loading = false;
